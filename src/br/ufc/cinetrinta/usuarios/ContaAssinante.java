@@ -1,6 +1,7 @@
 // Responsável pelo código e apresentação: João Cauã Barbosa Silva (RF02 / RN01 / RN02)
 package br.ufc.cinetrinta.usuarios;
 
+import java.util.Collections;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -10,6 +11,7 @@ import br.ufc.cinetrinta.exceptions.LimitePerfisExcedidoException;
  * Representa a Conta de um cliente assinante do CineTrinta.
  * Gerencia o plano contratado e a lista de perfis vinculados (aplicando a RN01).
  */
+
 public class ContaAssinante {
 
     private String email;
@@ -19,11 +21,33 @@ public class ContaAssinante {
     private List<Perfil> perfis;
 
     public ContaAssinante(String email, String senha, String nomeTitular, TipoPlano plano) {
-        this.email = email != null ? email.trim() : "";
-        this.senha = senha != null ? senha : "";
-        this.nomeTitular = nomeTitular != null ? nomeTitular.trim() : "";
-        this.plano = plano != null ? plano : TipoPlano.BASICO;
+        this.email = validarTexto(email, "O e-mail");
+        this.senha = validarSenha(senha);
+        this.nomeTitular = validarTexto(nomeTitular, "O nome do titular");
+        this.plano = validarPlano(plano);
         this.perfis = new ArrayList<>();
+    }
+
+    //Validações reutilizáveis
+    private static String validarTexto(String valor, String campo) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(campo + " não pode ser vazio.");
+        }
+        return valor.trim();
+    }
+
+    private static String validarSenha(String senha) {
+        if (senha == null || senha.isEmpty()) {
+            throw new IllegalArgumentException("A senha não pode ser vazia.");
+        }
+        return senha; // sem trim: espaços podem fazer parte da senha
+    }
+
+    private static TipoPlano validarPlano(TipoPlano plano) {
+        if (plano == null) {
+            throw new IllegalArgumentException("O plano não pode ser nulo.");
+        }
+        return plano;
     }
 
     public String getEmail() {
@@ -31,9 +55,7 @@ public class ContaAssinante {
     }
 
     public void setEmail(String email) {
-        if (email != null) {
-            this.email = email.trim();
-        }
+            this.email = validarTexto(email, "O e-mail");
     }
 
     public String getSenha() {
@@ -41,9 +63,7 @@ public class ContaAssinante {
     }
 
     public void setSenha(String senha) {
-        if (senha != null) {
-            this.senha = senha;
-        }
+            this.senha = validarSenha(senha);
     }
 
     public String getNomeTitular() {
@@ -51,27 +71,28 @@ public class ContaAssinante {
     }
 
     public void setNomeTitular(String nomeTitular) {
-        if (nomeTitular != null) {
-            this.nomeTitular = nomeTitular.trim();
-        }
+            this.nomeTitular =validarTexto(nomeTitular, "O nome do titular");
     }
 
     public TipoPlano getPlano() {
         return plano;
     }
 
+    // Só permite trocar de plano se os perfis atuais couberem no novo limite
     public void setPlano(TipoPlano plano) {
-        if (plano != null) {
-            this.plano = plano;
+        validarPlano(plano);
+        if (perfis.size() > plano.getLimiteMaximoPerfis()) {
+            throw new IllegalStateException(
+                "Não é possível mudar para o " + plano.getNome()
+                + ": a conta tem " + perfis.size() + " perfis e o limite é "
+                + plano.getLimiteMaximoPerfis() + ". Remova perfis antes.");
         }
+        this.plano = plano;
     }
 
+    // Somente leitura: alterações passam por adicionarPerfil/removerPerfil
     public List<Perfil> getPerfis() {
-        return perfis;
-    }
-
-    public void setPerfis(List<Perfil> perfis) {
-        this.perfis = perfis != null ? new ArrayList<>(perfis) : new ArrayList<>();
+        return Collections.unmodifiableList(perfis);
     }
 
     public void adicionarPerfil(Perfil novoPerfil) throws LimitePerfisExcedidoException {
@@ -118,5 +139,15 @@ public class ContaAssinante {
             }
         }
         return null;
+    }
+
+    public boolean verificarSenha(String tentativa) {
+        return senha.equals(tentativa);
+    }
+
+    @Override
+    public String toString() {
+        return "ContaAssinante[email=" + email + ", titular=" + nomeTitular
+            + ", plano=" + plano.getNome() + ", perfis=" + perfis.size() + "]";
     }
 }
