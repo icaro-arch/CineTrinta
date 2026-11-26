@@ -2,27 +2,48 @@ package br.ufc.cinetrinta.catalogo;
 
 /**
  * Subclasse concreta que representa um Filme (obra de duração única).
- * 
- * @author Davi Osugi Alencar Ferreira Gomes (RF01)
  */
 public class Filme extends Midia {
 
-    // TODO (Davi Osugi - RF01):
-    // 1. Declare os atributos específicos de Filme:
-    //    - private String diretor;
-    //    - private int duracaoMinutos;
-    //
-    // 2. Crie o construtor chamando 'super(...)' com os dados da classe mãe Midia
-    //    e inicializando 'diretor' e 'duracaoMinutos'.
-    //
-    // 3. Crie os Getters e Setters para diretor e duracaoMinutos.
-    //
-    // 4. Sobrescreva (@Override) os métodos abstratos de Midia abaixo:
+    private String diretor;
+    private int duracaoMinutos;
+
+    public Filme(
+        String id,
+        String titulo,
+        String sinopse,
+        Genero genero,
+        ClassificacaoIndicativa classificacao,
+        int anoLancamento,
+        String caminhoPoster,
+        String caminhoMidia,
+        String diretor,
+        int duracaoMinutos
+    ) {
+        super(id, titulo, sinopse, genero, classificacao, anoLancamento, caminhoPoster, caminhoMidia);
+        this.diretor = diretor != null ? diretor.trim() : "";
+        this.duracaoMinutos = Math.max(1, duracaoMinutos);
+    }
+
+    public String getDiretor() {
+        return diretor;
+    }
+
+    public void setDiretor(String diretor) {
+        this.diretor = diretor != null ? diretor.trim() : "";
+    }
+
+    public int getDuracaoMinutos() {
+        return duracaoMinutos;
+    }
+
+    public void setDuracaoMinutos(int duracaoMinutos) {
+        this.duracaoMinutos = Math.max(1, duracaoMinutos);
+    }
 
     @Override
     public int getDuracaoTotalMinutos() {
-        // TODO: Retornar this.duracaoMinutos
-        return 0;
+        return this.duracaoMinutos;
     }
 
     @Override

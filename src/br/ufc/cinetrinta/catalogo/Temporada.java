@@ -1,22 +1,44 @@
 package br.ufc.cinetrinta.catalogo;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Representa uma Temporada pertencente a uma Série, contendo uma lista de Episódios.
- * 
- * @author Davi Osugi Alencar Ferreira Gomes (RF01)
  */
 public class Temporada {
 
-    // TODO (Davi Osugi - RF01):
-    // 1. Declare os atributos privados:
-    //    - private int numeroTemporada; (ex: 1, 2, 3...)
-    //    - private List<Episodio> episodios; (inicialize com new ArrayList<>())
-    //
-    // 2. Crie o construtor recebendo numeroTemporada.
-    //
-    // 3. Implemente os métodos:
-    //    - public void adicionarEpisodio(Episodio ep)
-    //    - public List<Episodio> getEpisodios()
-    //    - public int getNumeroTemporada()
-    //    - public int getDuracaoTotalTemporada() -> soma a duração dos episódios desta temporada
+    private int numeroTemporada;
+    private final List<Episodio> episodios;
+
+    public Temporada(int numeroTemporada) {
+        this.numeroTemporada = Math.max(1, numeroTemporada);
+        this.episodios = new ArrayList<>();
+    }
+
+    public void adicionarEpisodio(Episodio ep) {
+        if (ep != null) {
+            this.episodios.add(ep);
+        }
+    }
+
+    public List<Episodio> getEpisodios() {
+        return episodios;
+    }
+
+    public int getNumeroTemporada() {
+        return numeroTemporada;
+    }
+
+    public void setNumeroTemporada(int numeroTemporada) {
+        this.numeroTemporada = Math.max(1, numeroTemporada);
+    }
+
+    public int getDuracaoTotalTemporada() {
+        int soma = 0;
+        for (Episodio ep : episodios) {
+            soma += ep.getDuracaoMinutos();
+        }
+        return soma;
+    }
 }

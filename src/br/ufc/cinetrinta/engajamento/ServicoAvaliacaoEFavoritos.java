@@ -10,45 +10,95 @@ import br.ufc.cinetrinta.usuarios.Perfil;
 /**
  * Serviço responsável por gerenciar as avaliações dos títulos, recalcular médias
  * e manipular a lista de favoritos ("Minha Lista") aplicando a RN03.
- * 
- * @author Gustavo Nicolas Teixeira Pinheiro (RF03)
  */
 public class ServicoAvaliacaoEFavoritos {
 
-    // TODO (Gustavo Nicolas - RF03):
-    // 1. Declare uma estrutura para armazenar as avaliações de cada mídia:
-    //    Sugestão: private List<Avaliacao> todasAvaliacoes = new ArrayList<>();
-    //
-    // 2. Implemente o método 'registrarAvaliacao' aplicando a Regra de Negócio RN03:
-    //    - Verifique quantos minutos o 'perfil' já assistiu da 'midia'.
-    //    - Calcule se os minutos assistidos representam pelo menos 20% (0.20) de midia.getDuracaoTotalMinutos().
-    //    - Se for menor que 20%, lance 'new ConsumoMinimoInsuficienteException(...)'.
-    //    - Se atingir >= 20%, crie e salve a Avaliacao e atualize a nota média da mídia!
+    private final List<Avaliacao> todasAvaliacoes = new ArrayList<>();
 
-    public void registrarAvaliacao(Perfil perfil, Midia midia, int estrelas, String comentario)
+    public synchronized void registrarAvaliacao(Perfil perfil, Midia midia, int estrelas, String comentario)
             throws ConsumoMinimoInsuficienteException {
-        // TODO: Validar RN03 (>= 20% assistido), registrar avaliação e recalcular média da mídia
+        if (perfil == null || midia == null) {
+            throw new IllegalArgumentException("Perfil e mídia são obrigatórios para avaliar.");
+        }
+
+        int minutosAssistidos = perfil.getMinutosAssistidos(midia.getId());
+        int duracaoTotal = midia.getDuracaoTotalMinutos();
+        int minimoNecessario = duracaoTotal > 0 ? (int) Math.ceil(duracaoTotal * 0.20) : 1;
+
+        if (duracaoTotal <= 0 || minutosAssistidos * 5 < duracaoTotal) {
+            double pct = duracaoTotal > 0 ? (minutosAssistidos * 100.0 / duracaoTotal) : 0.0;
+            throw new ConsumoMinimoInsuficienteException(
+                String.format(
+                    "Consumo mínimo insuficiente (RN03): \"%s\" teve %.0f%% assistido (%d/%d min). "
+                        + "É necessário assistir pelo menos 20%% (%d min) para avaliar.",
+                    midia.getTitulo(), pct, minutosAssistidos, duracaoTotal, minimoNecessario
+                )
+            );
+        }
+
+        Avaliacao nova = new Avaliacao(midia.getId(), perfil.getNome(), estrelas, comentario);
+        todasAvaliacoes.add(nova);
+        midia.setMediaAvaliacoes(calcularMediaAvaliacoes(midia.getId()));
     }
 
-    public double calcularMediaAvaliacoes(String idMidia) {
-        // TODO: Percorrer as avaliações da mídia informada e retornar a média aritmética das estrelas
-        return 0.0;
+    public synchronized double calcularMediaAvaliacoes(String idMidia) {
+        if (idMidia == null || idMidia.isBlank()) {
+            return 0.0;
+        }
+        int soma = 0;
+        int quantidade = 0;
+        for (Avaliacao av : todasAvaliacoes) {
+            if (av.getIdMidia().equalsIgnoreCase(idMidia.trim())) {
+                soma += av.getEstrelas();
+                quantidade++;
+            }
+        }
+        return quantidade == 0 ? 0.0 : (double) soma / quantidade;
     }
 
-    public List<Avaliacao> listarAvaliacoesDaMidia(String idMidia) {
-        // TODO: Retornar todas as avaliações referentes ao idMidia
-        return new ArrayList<>();
+    public synchronized List<Avaliacao> listarAvaliacoesDaMidia(String idMidia) {
+        List<Avaliacao> resultado = new ArrayList<>();
+        if (idMidia == null || idMidia.isBlank()) {
+            return resultado;
+        }
+        for (Avaliacao av : todasAvaliacoes) {
+            if (av.getIdMidia().equalsIgnoreCase(idMidia.trim())) {
+                resultado.add(av);
+            }
+        }
+        return resultado;
+    }
+
+    public synchronized List<Avaliacao> listarTodasAvaliacoes() {
+        return new ArrayList<>(todasAvaliacoes);
+    }
+
+    public synchronized void carregarAvaliacoes(List<Avaliacao> avaliacoes) {
+        todasAvaliacoes.clear();
+        if (avaliacoes != null) {
+            todasAvaliacoes.addAll(avaliacoes);
+        }
     }
 
     /**
      * Adiciona uma mídia à lista de favoritos do perfil garantindo unicidade (RN03).
      */
     public void adicionarAosFavoritos(Perfil perfil, Midia midia) throws FavoritoDuplicadoException {
-        // TODO: Verificar se a mídia já está em perfil.getMinhaListaFavoritos().
-        // Se já estiver, lançar FavoritoDuplicadoException. Caso contrário, adicionar ao Set!
+        if (perfil == null || midia == null) {
+            throw new IllegalArgumentException("Perfil e mídia são obrigatórios.");
+        }
+        if (perfil.getMinhaListaFavoritos().contains(midia)) {
+            throw new FavoritoDuplicadoException(
+                "A obra \"" + midia.getTitulo() + "\" já está na Minha Lista do perfil \"" + perfil.getNome() + "\"."
+            );
+        }
+        perfil.getMinhaListaFavoritos().add(midia);
     }
 
     public void removerDosFavoritos(Perfil perfil, Midia midia) {
-        // TODO: Remover a mídia da coleção de favoritos do perfil
+        if (perfil == null || midia == null) {
+            return;
+        }
+        perfil.getMinhaListaFavoritos().remove(midia);
     }
 }

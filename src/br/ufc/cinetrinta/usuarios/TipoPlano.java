@@ -3,8 +3,6 @@ package br.ufc.cinetrinta.usuarios;
 /**
  * Enumeração dos planos de assinatura do CineTrinta.
  * Define o limite máximo de perfis permitidos na conta (RN01) e o valor mensal.
- * 
- * @author João Cauã Barbosa Silva (RF02)
  */
 public enum TipoPlano {
     BASICO("Plano Básico", 1, 19.90),
@@ -31,5 +29,11 @@ public enum TipoPlano {
 
     public double getValorMensalidade() {
         return valorMensalidade;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%s (até %d %s - R$ %.2f/mês)",
+            nome, limiteMaximoPerfis, limiteMaximoPerfis == 1 ? "perfil" : "perfis", valorMensalidade);
     }
 }

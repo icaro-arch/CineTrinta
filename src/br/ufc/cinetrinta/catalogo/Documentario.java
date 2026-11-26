@@ -2,24 +2,48 @@ package br.ufc.cinetrinta.catalogo;
 
 /**
  * Subclasse concreta que representa um Documentário ou Curta-Metragem Temático.
- * 
- * @author Davi Osugi Alencar Ferreira Gomes (RF01)
  */
 public class Documentario extends Midia {
 
-    // TODO (Davi Osugi - RF01):
-    // 1. Declare os atributos específicos de Documentario:
-    //    - private String temaAbordado;
-    //    - private int duracaoMinutos;
-    //
-    // 2. Crie o construtor chamando 'super(...)' e inicializando os atributos específicos.
-    //
-    // 3. Crie os Getters e Setters.
+    private String temaAbordado;
+    private int duracaoMinutos;
+
+    public Documentario(
+        String id,
+        String titulo,
+        String sinopse,
+        Genero genero,
+        ClassificacaoIndicativa classificacao,
+        int anoLancamento,
+        String caminhoPoster,
+        String caminhoMidia,
+        String temaAbordado,
+        int duracaoMinutos
+    ) {
+        super(id, titulo, sinopse, genero, classificacao, anoLancamento, caminhoPoster, caminhoMidia);
+        this.temaAbordado = temaAbordado != null ? temaAbordado.trim() : "";
+        this.duracaoMinutos = Math.max(1, duracaoMinutos);
+    }
+
+    public String getTemaAbordado() {
+        return temaAbordado;
+    }
+
+    public void setTemaAbordado(String temaAbordado) {
+        this.temaAbordado = temaAbordado != null ? temaAbordado.trim() : "";
+    }
+
+    public int getDuracaoMinutos() {
+        return duracaoMinutos;
+    }
+
+    public void setDuracaoMinutos(int duracaoMinutos) {
+        this.duracaoMinutos = Math.max(1, duracaoMinutos);
+    }
 
     @Override
     public int getDuracaoTotalMinutos() {
-        // TODO: Retornar this.duracaoMinutos
-        return 0;
+        return this.duracaoMinutos;
     }
 
     @Override

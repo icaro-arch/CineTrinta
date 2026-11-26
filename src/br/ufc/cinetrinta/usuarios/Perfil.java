@@ -1,37 +1,60 @@
 package br.ufc.cinetrinta.usuarios;
 
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
 import br.ufc.cinetrinta.catalogo.Midia;
 
 /**
  * Classe Abstrata que representa um Perfil de Visualização dentro da conta de um assinante.
- * 
- * Conceitos POO: Herança, Polimorfismo (validação de acesso por idade) e Coleções.
- * 
- * @author João Cauã Barbosa Silva (RF02)
  */
 public abstract class Perfil {
 
-    // TODO (João Cauã - RF02):
-    // 1. Declare os atributos privados do Perfil:
-    //    - private String nome;
-    //    - private Set<Midia> minhaListaFavoritos; (usar LinkedHashSet ou HashSet para garantir RN03!)
-    //    - private Map<String, Integer> historicoTempoAssistido; (guarda idMidia -> minutos assistidos)
-    //
-    // 2. Crie o construtor recebendo o nome do perfil e inicializando as coleções.
-    //
-    // 3. Implemente os Getters e métodos auxiliares:
-    //    - public String getNome()
-    //    - public Set<Midia> getMinhaListaFavoritos()
-    //    - public Map<String, Integer> getHistoricoTempoAssistido()
-    //    - public void registrarProgresso(String idMidia, int minutosAssistidos)
-    //    - public int getMinutosAssistidos(String idMidia)
-    //
-    // 4. Mantenha o método abstrato polimórfico abaixo para validar a RN02:
+    private String nome;
+    private final Set<Midia> minhaListaFavoritos;
+    private final Map<String, Integer> historicoTempoAssistido;
+
+    public Perfil(String nome) {
+        this.nome = nome != null ? nome.trim() : "Perfil";
+        this.minhaListaFavoritos = new LinkedHashSet<>();
+        this.historicoTempoAssistido = new LinkedHashMap<>();
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        if (nome != null && !nome.isBlank()) {
+            this.nome = nome.trim();
+        }
+    }
+
+    public Set<Midia> getMinhaListaFavoritos() {
+        return minhaListaFavoritos;
+    }
+
+    public Map<String, Integer> getHistoricoTempoAssistido() {
+        return historicoTempoAssistido;
+    }
+
+    public void registrarProgresso(String idMidia, int minutosAssistidos) {
+        if (idMidia == null || idMidia.isBlank()) {
+            return;
+        }
+        historicoTempoAssistido.put(idMidia.trim(), Math.max(0, minutosAssistidos));
+    }
+
+    public int getMinutosAssistidos(String idMidia) {
+        if (idMidia == null) {
+            return 0;
+        }
+        return historicoTempoAssistido.getOrDefault(idMidia.trim(), 0);
+    }
 
     /**
      * Verifica polimorficamente se este perfil tem permissão etária para acessar a mídia.
-     * - Em PerfilAdulto: retorna sempre true.
-     * - Em PerfilInfantil: retorna true APENAS se a classificação da mídia for <= 12 anos (RN02).
      */
     public abstract boolean podeAcessarMidia(Midia midia);
 

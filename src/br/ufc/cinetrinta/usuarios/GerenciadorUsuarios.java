@@ -1,50 +1,69 @@
 package br.ufc.cinetrinta.usuarios;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import br.ufc.cinetrinta.catalogo.Midia;
 import br.ufc.cinetrinta.exceptions.ClassificacaoIndicativaException;
 
 /**
  * Controlador responsável pelo cadastro, consulta e autenticação de contas de assinantes,
  * além da verificação das permissões de acesso de perfis (RF02).
- * 
- * @author João Cauã Barbosa Silva (RF02)
  */
 public class GerenciadorUsuarios {
 
-    // TODO (João Cauã - RF02):
-    // 1. Declare uma coleção privada para armazenar as contas:
-    //    Sugestão: private Map<String, ContaAssinante> contasPorEmail = new LinkedHashMap<>();
-    //
-    // 2. Implemente os métodos de gerenciamento de contas abaixo:
+    private final Map<String, ContaAssinante> contasPorEmail = new LinkedHashMap<>();
 
-    public boolean cadastrarConta(ContaAssinante novaConta) {
-        // TODO: Verificar se o e-mail já não está cadastrado e salvar no Map
-        return false;
+    private String normalizarEmail(String email) {
+        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
 
-    public ContaAssinante autenticar(String email, String senha) {
-        // TODO: Buscar a conta pelo e-mail e verificar se a senha confere (.equals)
+    public synchronized boolean cadastrarConta(ContaAssinante novaConta) {
+        if (novaConta == null) {
+            return false;
+        }
+        String chaveEmail = normalizarEmail(novaConta.getEmail());
+        if (chaveEmail.isEmpty() || contasPorEmail.containsKey(chaveEmail)) {
+            return false;
+        }
+        contasPorEmail.put(chaveEmail, novaConta);
+        return true;
+    }
+
+    public synchronized ContaAssinante autenticar(String email, String senha) {
+        if (email == null || senha == null) {
+            return null;
+        }
+        ContaAssinante conta = contasPorEmail.get(normalizarEmail(email));
+        if (conta != null && conta.getSenha().equals(senha)) {
+            return conta;
+        }
         return null;
     }
 
-    public ContaAssinante buscarPorEmail(String email) {
-        // TODO: Retornar a conta correspondente ao e-mail
-        return null;
+    public synchronized ContaAssinante buscarPorEmail(String email) {
+        return contasPorEmail.get(normalizarEmail(email));
     }
 
-    public List<ContaAssinante> listarTodasContas() {
-        // TODO: Retornar lista com todas as contas cadastradas
-        return new ArrayList<>();
+    public synchronized List<ContaAssinante> listarTodasContas() {
+        return new ArrayList<>(contasPorEmail.values());
     }
 
     /**
      * Valida a Regra de Negócio RN02 antes de abrir ou reproduzir uma mídia.
-     * Caso o perfil seja Infantil e a mídia tenha classificação > 12 anos,
-     * lança ClassificacaoIndicativaException!
      */
     public void validarAcessoEtario(Perfil perfil, Midia midia) throws ClassificacaoIndicativaException {
-        // TODO: Chamar perfil.podeAcessarMidia(midia). Se retornar false, lançar ClassificacaoIndicativaException!
+        if (perfil == null || midia == null) {
+            throw new ClassificacaoIndicativaException("Perfil ou mídia inválida para verificação etária.");
+        }
+        if (!perfil.podeAcessarMidia(midia)) {
+            int idadeExigida = midia.getClassificacao() != null ? midia.getClassificacao().getIdadeMinima() : 18;
+            throw new ClassificacaoIndicativaException(
+                "Acesso bloqueado para o perfil infantil \"" + perfil.getNome() + "\": "
+                    + "\"" + midia.getTitulo() + "\" exige classificação de " + idadeExigida + " anos (limite Kids: até 12 anos)."
+            );
+        }
     }
 }

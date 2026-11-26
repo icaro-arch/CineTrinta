@@ -1,33 +1,121 @@
 package br.ufc.cinetrinta.usuarios;
 
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 import br.ufc.cinetrinta.exceptions.LimitePerfisExcedidoException;
 
 /**
  * Representa a Conta de um cliente assinante do CineTrinta.
  * Gerencia o plano contratado e a lista de perfis vinculados (aplicando a RN01).
- * 
- * @author João Cauã Barbosa Silva (RF02)
  */
 public class ContaAssinante {
 
-    // TODO (João Cauã - RF02):
-    // 1. Declare os atributos privados:
-    //    - private String email;
-    //    - private String senha;
-    //    - private String nomeTitular;
-    //    - private TipoPlano plano;
-    //    - private List<Perfil> perfis; (inicialize com new ArrayList<>())
-    //
-    // 2. Crie o construtor recebendo email, senha, nomeTitular e plano.
-    //
-    // 3. Implemente o método 'adicionarPerfil(Perfil novoPerfil)' validando a RN01:
-    //    - Verifique se 'perfis.size() >= plano.getLimiteMaximoPerfis()'.
-    //    - Se já atingiu o limite do plano, lance 'new LimitePerfisExcedidoException(...)'.
-    //    - Caso contrário, adicione o perfil na lista!
-    //
-    // 4. Implemente métodos para remover perfil, buscar perfil pelo nome e Getters/Setters.
+    private String email;
+    private String senha;
+    private String nomeTitular;
+    private TipoPlano plano;
+    private List<Perfil> perfis;
+
+    public ContaAssinante(String email, String senha, String nomeTitular, TipoPlano plano) {
+        this.email = email != null ? email.trim() : "";
+        this.senha = senha != null ? senha : "";
+        this.nomeTitular = nomeTitular != null ? nomeTitular.trim() : "";
+        this.plano = plano != null ? plano : TipoPlano.BASICO;
+        this.perfis = new ArrayList<>();
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        if (email != null) {
+            this.email = email.trim();
+        }
+    }
+
+    public String getSenha() {
+        return senha;
+    }
+
+    public void setSenha(String senha) {
+        if (senha != null) {
+            this.senha = senha;
+        }
+    }
+
+    public String getNomeTitular() {
+        return nomeTitular;
+    }
+
+    public void setNomeTitular(String nomeTitular) {
+        if (nomeTitular != null) {
+            this.nomeTitular = nomeTitular.trim();
+        }
+    }
+
+    public TipoPlano getPlano() {
+        return plano;
+    }
+
+    public void setPlano(TipoPlano plano) {
+        if (plano != null) {
+            this.plano = plano;
+        }
+    }
+
+    public List<Perfil> getPerfis() {
+        return perfis;
+    }
+
+    public void setPerfis(List<Perfil> perfis) {
+        this.perfis = perfis != null ? new ArrayList<>(perfis) : new ArrayList<>();
+    }
 
     public void adicionarPerfil(Perfil novoPerfil) throws LimitePerfisExcedidoException {
-        // TODO: Implementar validação da RN01 e inserção na lista de perfis
+        if (novoPerfil == null) {
+            throw new IllegalArgumentException("O perfil não pode ser nulo.");
+        }
+        if (perfis.size() >= plano.getLimiteMaximoPerfis()) {
+            throw new LimitePerfisExcedidoException(
+                "Limite de perfis atingido para o " + plano.getNome()
+                    + " (máximo de " + plano.getLimiteMaximoPerfis()
+                    + (plano.getLimiteMaximoPerfis() == 1 ? " perfil)." : " perfis).")
+            );
+        }
+        if (buscarPerfil(novoPerfil.getNome()) != null) {
+            throw new IllegalArgumentException("Já existe um perfil chamado \"" + novoPerfil.getNome() + "\" nesta conta.");
+        }
+        perfis.add(novoPerfil);
+    }
+
+    public boolean removerPerfil(String nomePerfil) {
+        if (nomePerfil == null || nomePerfil.isBlank()) {
+            return false;
+        }
+        String alvo = nomePerfil.trim();
+        Iterator<Perfil> it = perfis.iterator();
+        while (it.hasNext()) {
+            Perfil p = it.next();
+            if (p.getNome().equalsIgnoreCase(alvo)) {
+                it.remove();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public Perfil buscarPerfil(String nomePerfil) {
+        if (nomePerfil == null || nomePerfil.isBlank()) {
+            return null;
+        }
+        String alvo = nomePerfil.trim();
+        for (Perfil p : perfis) {
+            if (p.getNome().equalsIgnoreCase(alvo)) {
+                return p;
+            }
+        }
+        return null;
     }
 }
