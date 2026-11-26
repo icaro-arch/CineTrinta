@@ -1,3 +1,4 @@
+// Responsável pelo código e apresentação: Gustavo Nicolas Teixeira Pinheiro (RN03)
 package br.ufc.cinetrinta.exceptions;
 
 /**

@@ -1,3 +1,4 @@
+// Responsável pelo código e apresentação: João Cauã Barbosa Silva (RF02 / RN01 / RN02)
 package br.ufc.cinetrinta.usuarios;
 
 import java.util.ArrayList;

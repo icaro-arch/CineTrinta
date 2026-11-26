@@ -1,3 +1,4 @@
+// Responsável pelo código e apresentação: João Cauã Barbosa Silva / Paulo Ícaro Matias Franco (RN02)
 package br.ufc.cinetrinta.exceptions;
 
 /**

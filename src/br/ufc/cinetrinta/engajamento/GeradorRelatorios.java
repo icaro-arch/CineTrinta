@@ -1,3 +1,4 @@
+// Responsável pelo código e apresentação: Gustavo Nicolas Teixeira Pinheiro (RF03 / RN03)
 package br.ufc.cinetrinta.engajamento;
 
 import java.util.ArrayList;

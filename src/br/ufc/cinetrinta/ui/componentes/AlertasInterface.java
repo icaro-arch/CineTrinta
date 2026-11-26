@@ -1,3 +1,4 @@
+// Responsável pelo código e apresentação: Paulo Ícaro Matias Franco (RF05 / RF06)
 package br.ufc.cinetrinta.ui.componentes;
 
 import java.awt.BorderLayout;

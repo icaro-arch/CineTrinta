@@ -1,3 +1,4 @@
+// Responsável pelo código e apresentação: Davi Osugi Alencar Ferreira Gomes (RF01)
 package br.ufc.cinetrinta.catalogo;
 
 import java.util.ArrayList;

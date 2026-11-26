@@ -1,9 +1,19 @@
-# Compilados Java
+# Compilados Java e arquivos temporários de build
 *.class
+*.log
 bin/
+bin-test/
 out/
 target/
 build/
+sources.txt
+sources-test.txt
+
+# Runtime extraído automaticamente do VLC portátil e dados locais
+lib/.vlc-runtime/
+dados/
+dados_teste/
+*.tmp
 
 # IDEs
 .idea/
@@ -16,7 +26,3 @@ build/
 # Sistema Operacional
 .DS_Store
 Thumbs.db
-
-# Arquivos temporários de persistência local de teste
-dados_teste/
-*.tmp

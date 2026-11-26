@@ -1,3 +1,4 @@
+// Responsável pelo código e apresentação: Samuel Lucas Oliveira Santos (RF04)
 package br.ufc.cinetrinta.persistencia;
 
 import java.util.ArrayList;
