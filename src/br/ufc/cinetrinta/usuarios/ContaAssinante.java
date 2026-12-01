@@ -5,30 +5,36 @@ import java.util.Collections;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
+
 import br.ufc.cinetrinta.exceptions.LimitePerfisExcedidoException;
+
+/*  List: interface de uma lista ordenada que aceita repetidos e permite acessar por posição. Diferente do Set.
+ *  Iterator: objeto que percorre uma coleção e permite remover itens com segurança durante o percurso 
+ */
 
 /**
  * Representa a Conta de um cliente assinante do CineTrinta.
- * Gerencia o plano contratado e a lista de perfis vinculados (aplicando a RN01).
+ * Gerencia o plano contratado e a lista de perfis vinculados (aplicando a
+ * RN01).
  */
-
 public class ContaAssinante {
 
     private String email;
     private String senha;
     private String nomeTitular;
     private TipoPlano plano;
-    private List<Perfil> perfis;
+    private final List<Perfil> perfis;
 
     public ContaAssinante(String email, String senha, String nomeTitular, TipoPlano plano) {
-        this.email = validarTexto(email, "O e-mail");
+        this.email = validarTexto(email, "O e-mail").toLowerCase(Locale.ROOT);
         this.senha = validarSenha(senha);
         this.nomeTitular = validarTexto(nomeTitular, "O nome do titular");
         this.plano = validarPlano(plano);
         this.perfis = new ArrayList<>();
     }
 
-    //Validações reutilizáveis
+    // Validações reutilizáveis
     private static String validarTexto(String valor, String campo) {
         if (valor == null || valor.isBlank()) {
             throw new IllegalArgumentException(campo + " não pode ser vazio.");
@@ -52,10 +58,6 @@ public class ContaAssinante {
 
     public String getEmail() {
         return email;
-    }
-
-    public void setEmail(String email) {
-            this.email = validarTexto(email, "O e-mail");
     }
 
     public String getSenha() {
@@ -83,9 +85,9 @@ public class ContaAssinante {
         validarPlano(plano);
         if (perfis.size() > plano.getLimiteMaximoPerfis()) {
             throw new IllegalStateException(
-                "Não é possível mudar para o " + plano.getNome()
-                + ": a conta tem " + perfis.size() + " perfis e o limite é "
-                + plano.getLimiteMaximoPerfis() + ". Remova perfis antes.");
+                    "Não é possível mudar para o " + plano.getNome()
+                            + ": a conta tem " + perfis.size() + " perfis e o limite é "
+                            + plano.getLimiteMaximoPerfis() + ". Remova perfis antes.");
         }
         this.plano = plano;
     }
@@ -99,17 +101,23 @@ public class ContaAssinante {
         if (novoPerfil == null) {
             throw new IllegalArgumentException("O perfil não pode ser nulo.");
         }
+
+        if (novoPerfil.getConta() != null) {
+            throw new IllegalArgumentException("Este perfil já pertence a uma conta.");
+        }
+
         if (perfis.size() >= plano.getLimiteMaximoPerfis()) {
             throw new LimitePerfisExcedidoException(
-                "Limite de perfis atingido para o " + plano.getNome()
-                    + " (máximo de " + plano.getLimiteMaximoPerfis()
-                    + (plano.getLimiteMaximoPerfis() == 1 ? " perfil)." : " perfis).")
-            );
+                    "Limite de perfis atingido para o " + plano.getNome()
+                            + " (máximo de " + plano.getLimiteMaximoPerfis()
+                            + (plano.getLimiteMaximoPerfis() == 1 ? " perfil)." : " perfis)."));
         }
         if (buscarPerfil(novoPerfil.getNome()) != null) {
-            throw new IllegalArgumentException("Já existe um perfil chamado \"" + novoPerfil.getNome() + "\" nesta conta.");
+            throw new IllegalArgumentException(
+                    "Já existe um perfil chamado \"" + novoPerfil.getNome() + "\" nesta conta.");
         }
         perfis.add(novoPerfil);
+        novoPerfil.setConta(this);
     }
 
     public boolean removerPerfil(String nomePerfil) {
@@ -122,6 +130,7 @@ public class ContaAssinante {
             Perfil p = it.next();
             if (p.getNome().equalsIgnoreCase(alvo)) {
                 it.remove();
+                p.setConta(null);
                 return true;
             }
         }
@@ -141,13 +150,9 @@ public class ContaAssinante {
         return null;
     }
 
-    public boolean verificarSenha(String tentativa) {
-        return senha.equals(tentativa);
-    }
-
     @Override
     public String toString() {
         return "ContaAssinante[email=" + email + ", titular=" + nomeTitular
-            + ", plano=" + plano.getNome() + ", perfis=" + perfis.size() + "]";
+                + ", plano=" + plano.getNome() + ", perfis=" + perfis.size() + "]";
     }
 }

@@ -14,6 +14,7 @@ public abstract class Perfil {
     private String nome;
     private final Set<Midia> minhaListaFavoritos;
     private final Map<String, Integer> historicoTempoAssistido;
+    private ContaAssinante conta; // conta dona do perfil (null = perfil ainda sem conta)
 
     public Perfil(String nome) {
         this.nome = validarNome(nome);
@@ -32,9 +33,12 @@ public abstract class Perfil {
         return nome;
     }
 
-    //Não pode ter Nomes repetidos
-    public void setNome(String nome) {
-        this.nome = validarNome(nome);
+    ContaAssinante getConta() {
+        return conta;
+    }
+
+    void setConta(ContaAssinante conta) {
+        this.conta = conta;
     }
 
     // Somente leitura das coleções
@@ -57,10 +61,6 @@ public abstract class Perfil {
     public boolean removerFavorito(Midia midia) {
         return minhaListaFavoritos.remove(midia);
     }
-
-    /*public boolean isFavorito(Midia midia) {
-        return minhaListaFavoritos.contains(midia);
-    }*/
 
     // E se idMidia não existir?
     public void registrarProgresso(String idMidia, int minutosAssistidos) {

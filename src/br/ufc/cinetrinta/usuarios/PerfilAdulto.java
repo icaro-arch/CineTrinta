@@ -14,6 +14,9 @@ public class PerfilAdulto extends Perfil {
 
     @Override
     public boolean podeAcessarMidia(Midia midia) {
+        if (midia == null) {
+            throw new IllegalArgumentException("A mídia não pode ser nula.");
+        }
         return true;
     }
 

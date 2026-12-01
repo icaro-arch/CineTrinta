@@ -14,14 +14,19 @@ import br.ufc.cinetrinta.exceptions.ClassificacaoIndicativaException;
  * além da verificação das permissões de acesso de perfis (RF02).
  */
 public class GerenciadorUsuarios {
-
+    public static final int LIMITE_IDADE_KIDS = 12;
+    public static final int IDADE_PADRAO_BLOQUEIO = 18;
     private final Map<String, ContaAssinante> contasPorEmail = new LinkedHashMap<>();
 
-    private String normalizarEmail(String email) {
-        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+    private static String normalizarEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return "";
+        }
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 
-    public synchronized boolean cadastrarConta(ContaAssinante novaConta) {
+    //return false é conta nula, o e-mail vazio ou o e-mail já está em uso.
+    public boolean cadastrarConta(ContaAssinante novaConta) {
         if (novaConta == null) {
             return false;
         }
@@ -33,8 +38,16 @@ public class GerenciadorUsuarios {
         return true;
     }
 
-    public synchronized ContaAssinante autenticar(String email, String senha) {
-        if (email == null || senha == null) {
+    public boolean removerConta(String email) {
+    String chave = normalizarEmail(email);
+    if (chave.isEmpty()) {
+        return false;
+    }
+    return contasPorEmail.remove(chave) != null;
+    }
+
+    public ContaAssinante autenticar(String email, String senha) {
+        if (email == null || email.isBlank() || senha == null || senha.isBlank()) {
             return null;
         }
         ContaAssinante conta = contasPorEmail.get(normalizarEmail(email));
@@ -44,11 +57,11 @@ public class GerenciadorUsuarios {
         return null;
     }
 
-    public synchronized ContaAssinante buscarPorEmail(String email) {
+    public ContaAssinante buscarPorEmail(String email) {
         return contasPorEmail.get(normalizarEmail(email));
     }
 
-    public synchronized List<ContaAssinante> listarTodasContas() {
+    public List<ContaAssinante> listarTodasContas() {
         return new ArrayList<>(contasPorEmail.values());
     }
 
@@ -60,10 +73,10 @@ public class GerenciadorUsuarios {
             throw new ClassificacaoIndicativaException("Perfil ou mídia inválida para verificação etária.");
         }
         if (!perfil.podeAcessarMidia(midia)) {
-            int idadeExigida = midia.getClassificacao() != null ? midia.getClassificacao().getIdadeMinima() : 18;
+            int idadeExigida = midia.getClassificacao() != null ? midia.getClassificacao().getIdadeMinima() : IDADE_PADRAO_BLOQUEIO;
             throw new ClassificacaoIndicativaException(
                 "Acesso bloqueado para o perfil infantil \"" + perfil.getNome() + "\": "
-                    + "\"" + midia.getTitulo() + "\" exige classificação de " + idadeExigida + " anos (limite Kids: até 12 anos)."
+                    + "\"" + midia.getTitulo() + "\" exige classificação de " + idadeExigida + " anos (limite Kids: até " + LIMITE_IDADE_KIDS + " anos)."
             );
         }
     }
