@@ -5,41 +5,51 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Representa uma Temporada pertencente a uma Série, contendo uma lista de Episódios.
+ * Representa uma Temporada pertencente a uma Série, contendo uma lista de
+ * Episódios.
  */
 public class Temporada {
 
     private int numeroTemporada;
-    private final List<Episodio> episodios;
+    private List<Episodio> episodios = new ArrayList<>();
 
     public Temporada(int numeroTemporada) {
-        this.numeroTemporada = Math.max(1, numeroTemporada);
-        this.episodios = new ArrayList<>();
+
+        if (numeroTemporada <= 0) {
+            throw new IllegalArgumentException("Número da temporada inválido.");
+        } else {
+            this.numeroTemporada = numeroTemporada;
+        }
     }
 
     public void adicionarEpisodio(Episodio ep) {
-        if (ep != null) {
-            this.episodios.add(ep);
+
+        if (ep == null) {
+            throw new IllegalArgumentException("Episódio inválido.");
+        } else {
+            episodios.add(ep);
         }
     }
 
     public List<Episodio> getEpisodios() {
-        return episodios;
+        return this.episodios;
     }
 
     public int getNumeroTemporada() {
         return numeroTemporada;
     }
 
-    public void setNumeroTemporada(int numeroTemporada) {
-        this.numeroTemporada = Math.max(1, numeroTemporada);
+    public int getDuracaoTotalTemporada() {
+        int total = 0;
+
+        for (Episodio ep : this.episodios) {
+
+            if (ep != null) {
+                total += ep.getDuracaoMinutos();
+            }
+        }
+        // * for (Episodio ep : episodios) { total += ep.getDuracaoMinutos()} */
+        return total;
     }
 
-    public int getDuracaoTotalTemporada() {
-        int soma = 0;
-        for (Episodio ep : episodios) {
-            soma += ep.getDuracaoMinutos();
-        }
-        return soma;
-    }
 }

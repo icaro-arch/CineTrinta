@@ -10,37 +10,30 @@ import java.util.List;
  */
 public class Serie extends Midia {
 
-    private List<Temporada> temporadas;
+    private List<Temporada> temporadas = new ArrayList<>();
     private String criador;
 
-    public Serie(
-        String id,
-        String titulo,
-        String sinopse,
-        Genero genero,
-        ClassificacaoIndicativa classificacao,
-        int anoLancamento,
-        String caminhoPoster,
-        String caminhoMidia,
-        String criador
-    ) {
+    public Serie(String id,
+            String titulo,
+            String sinopse,
+            Genero genero,
+            ClassificacaoIndicativa classificacao,
+            int anoLancamento,
+            String caminhoPoster,
+            String caminhoMidia,
+            String criador) {
+
         super(id, titulo, sinopse, genero, classificacao, anoLancamento, caminhoPoster, caminhoMidia);
-        this.temporadas = new ArrayList<>();
-        this.criador = criador != null ? criador.trim() : "";
+
+        setCriador(criador);
     }
 
     public void adicionarTemporada(Temporada t) {
-        if (t != null) {
+        if (t == null) {
+            throw new IllegalArgumentException("Temporada inválida.");
+        } else {
             this.temporadas.add(t);
         }
-    }
-
-    public List<Temporada> getTemporadas() {
-        return temporadas;
-    }
-
-    public void setTemporadas(List<Temporada> temporadas) {
-        this.temporadas = temporadas != null ? new ArrayList<>(temporadas) : new ArrayList<>();
     }
 
     public String getCriador() {
@@ -48,24 +41,51 @@ public class Serie extends Midia {
     }
 
     public void setCriador(String criador) {
-        this.criador = criador != null ? criador.trim() : "";
+
+        if (criador == null || criador.isBlank()) {
+            throw new IllegalArgumentException("Nome do criador inválido.");
+        } else {
+            this.criador = criador.trim();
+        }
+    }
+
+    public List<Temporada> getTemporadas() {
+        return this.temporadas;
+    }
+
+    public void setTemporadas(List<Temporada> temporadas) {
+
+        List<Temporada> novaLista = new ArrayList<>();
+        if (temporadas != null) {
+            for (Temporada t : temporadas) {
+                if (t != null) {
+                    novaLista.add(t);
+                }
+            }
+        }
+        this.temporadas = novaLista;
     }
 
     public int getQuantidadeTotalEpisodios() {
-        int total = 0;
-        for (Temporada t : temporadas) {
-            total += t.getEpisodios().size();
+        int totalEpisodios = 0;
+        for (Temporada t : this.temporadas) {
+            if (t != null && t.getEpisodios() != null) {
+                totalEpisodios += t.getEpisodios().size();
+            }
         }
-        return total;
+        return totalEpisodios;
     }
 
     @Override
     public int getDuracaoTotalMinutos() {
-        int total = 0;
-        for (Temporada t : temporadas) {
-            total += t.getDuracaoTotalTemporada();
+        int totalDuracao = 0;
+
+        for (Temporada t : this.temporadas) {
+            if (t != null) {
+                totalDuracao += t.getDuracaoTotalTemporada();
+            }
         }
-        return total;
+        return totalDuracao;
     }
 
     @Override
