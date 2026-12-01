@@ -26,6 +26,7 @@ import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JPasswordField;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
@@ -45,6 +46,7 @@ import br.ufc.cinetrinta.usuarios.ContaAssinante;
 import br.ufc.cinetrinta.usuarios.Perfil;
 import br.ufc.cinetrinta.usuarios.PerfilAdulto;
 import br.ufc.cinetrinta.usuarios.PerfilInfantil;
+import br.ufc.cinetrinta.usuarios.TipoPlano;
 
 /**
  * Tela 2: Seleção, Criação (RN01) e Remoção de Perfis da Conta Assinante.
@@ -56,6 +58,8 @@ public class PainelSelecaoPerfil extends JPanel {
 
     private final Consumer<Perfil> aoSelecionarPerfil;
     private final Runnable aoSair;
+    private final Consumer<ContaAssinante> aoExcluirConta;
+    private final Runnable aoSolicitarSalvamento;
 
     private final JLabel rotuloInfoConta = new JLabel();
     private final PainelRolavel linhaCartoes = new PainelRolavel();
@@ -63,8 +67,20 @@ public class PainelSelecaoPerfil extends JPanel {
     private final BotaoEstilizado botaoGerenciar;
 
     public PainelSelecaoPerfil(Consumer<Perfil> aoSelecionarPerfil, Runnable aoSair, Runnable aoAbrirAdmin) {
+        this(aoSelecionarPerfil, aoSair, aoAbrirAdmin, null, null);
+    }
+
+    public PainelSelecaoPerfil(
+        Consumer<Perfil> aoSelecionarPerfil,
+        Runnable aoSair,
+        Runnable aoAbrirAdmin,
+        Consumer<ContaAssinante> aoExcluirConta,
+        Runnable aoSolicitarSalvamento
+    ) {
         this.aoSelecionarPerfil = aoSelecionarPerfil;
         this.aoSair = aoSair;
+        this.aoExcluirConta = aoExcluirConta;
+        this.aoSolicitarSalvamento = aoSolicitarSalvamento;
 
         setLayout(new BorderLayout());
         setBackground(TemaCineTrinta.FUNDO_ESCURO);
@@ -77,11 +93,11 @@ public class PainelSelecaoPerfil extends JPanel {
         marca.setFont(TemaCineTrinta.FONTE_MARCA_30);
         marca.setForeground(TemaCineTrinta.VERMELHO_MARCA);
 
-        JPanel cantoDireito = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        JPanel cantoDireito = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         cantoDireito.setOpaque(false);
 
-        rotuloInfoConta.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
-        rotuloInfoConta.setForeground(TemaCineTrinta.TEXTO_CINZA);
+        BotaoEstilizado botaoConta = new BotaoEstilizado("Minha Conta", new Color(46, 48, 58), Color.WHITE, BotaoEstilizado.TipoIcone.NENHUM);
+        botaoConta.addActionListener(evento -> abrirDialogoGerenciarConta());
 
         botaoGerenciar = new BotaoEstilizado("Gerenciar Perfis", new Color(46, 48, 58), Color.WHITE, BotaoEstilizado.TipoIcone.NENHUM);
         botaoGerenciar.addActionListener(evento -> {
@@ -98,7 +114,7 @@ public class PainelSelecaoPerfil extends JPanel {
             }
         });
 
-        cantoDireito.add(rotuloInfoConta);
+        cantoDireito.add(botaoConta);
         cantoDireito.add(botaoGerenciar);
         if (aoAbrirAdmin != null) {
             BotaoEstilizado botaoAdmin = new BotaoEstilizado("Modo Administrador", new Color(40, 42, 54), TemaCineTrinta.TEXTO_BRANCO, BotaoEstilizado.TipoIcone.NENHUM);
@@ -124,15 +140,21 @@ public class PainelSelecaoPerfil extends JPanel {
         titulo.setForeground(TemaCineTrinta.TEXTO_BRANCO);
         titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel subtitulo = new JLabel("Cada perfil possui sua própria área Minhas Mídias, histórico e controle etário (RN01 / RN02)");
+        JLabel subtitulo = new JLabel("Escolha um perfil para acessar seu catálogo personalizado");
         subtitulo.setFont(new Font("SansSerif", Font.PLAIN, 15));
         subtitulo.setForeground(TemaCineTrinta.TEXTO_CINZA);
         subtitulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        rotuloInfoConta.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
+        rotuloInfoConta.setForeground(TemaCineTrinta.TEXTO_CINZA);
+        rotuloInfoConta.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         caixaCabecalho.add(Box.createVerticalStrut(10));
         caixaCabecalho.add(titulo);
         caixaCabecalho.add(Box.createVerticalStrut(8));
         caixaCabecalho.add(subtitulo);
+        caixaCabecalho.add(Box.createVerticalStrut(6));
+        caixaCabecalho.add(rotuloInfoConta);
 
         linhaCartoes.setLayout(new GerenciadorLayoutQuebra(FlowLayout.CENTER, 24, 18));
         linhaCartoes.setOpaque(false);
@@ -177,6 +199,12 @@ public class PainelSelecaoPerfil extends JPanel {
             return;
         }
         Window proprietario = SwingUtilities.getWindowAncestor(this);
+        try {
+            contaAtiva.validarLimitePerfis();
+        } catch (LimitePerfisExcedidoException ex) {
+            AlertasInterface.exibirErro(proprietario, "Limite de Perfis Atingido", ex.getMessage());
+            return;
+        }
         JDialog dialogo = new JDialog(proprietario, "Novo Perfil", Dialog.ModalityType.APPLICATION_MODAL);
         dialogo.setUndecorated(true);
         dialogo.setSize(420, 290);
@@ -202,7 +230,7 @@ public class PainelSelecaoPerfil extends JPanel {
         campoNome.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
 
         JRadioButton opcaoAdulto = new JRadioButton("Perfil Adulto (acesso irrestrito)", true);
-        JRadioButton opcaoInfantil = new JRadioButton("Perfil Infantil / Kids (RN02: até 12 anos)", false);
+        JRadioButton opcaoInfantil = new JRadioButton("Perfil Infantil / Kids (até 12 anos)", false);
         for (JRadioButton botaoOpcao : new JRadioButton[]{opcaoAdulto, opcaoInfantil}) {
             botaoOpcao.setOpaque(false);
             TemaCineTrinta.estilizarBotaoOpcao(botaoOpcao);
@@ -236,9 +264,10 @@ public class PainelSelecaoPerfil extends JPanel {
                 contaAtiva.adicionarPerfil(novo);
                 dialogo.dispose();
                 reconstruirCartoes();
+                notificarSalvamento();
             } catch (LimitePerfisExcedidoException ex) {
                 dialogo.dispose();
-                AlertasInterface.exibirErro(proprietario, "Limite de Perfis Atingido (RN01)", ex.getMessage());
+                AlertasInterface.exibirErro(proprietario, "Limite de Perfis Atingido", ex.getMessage());
             } catch (IllegalArgumentException ex) {
                 AlertasInterface.exibirErro(dialogo, "Perfil Duplicado", ex.getMessage());
             }
@@ -260,6 +289,199 @@ public class PainelSelecaoPerfil extends JPanel {
 
         dialogo.setContentPane(raiz);
         dialogo.setVisible(true);
+    }
+
+    private void abrirDialogoGerenciarConta() {
+        if (contaAtiva == null) {
+            return;
+        }
+        Window proprietario = SwingUtilities.getWindowAncestor(this);
+        JDialog dialogo = new JDialog(proprietario, "Minha Conta", Dialog.ModalityType.APPLICATION_MODAL);
+        dialogo.setUndecorated(true);
+        dialogo.setSize(490, 560);
+        dialogo.setLocationRelativeTo(this);
+
+        JPanel raiz = new JPanel(new BorderLayout(0, 14));
+        raiz.setBackground(new Color(22, 22, 28));
+        raiz.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(74, 76, 90), 1),
+            new EmptyBorder(20, 24, 20, 24)
+        ));
+
+        JPanel cabecalho = new JPanel(new BorderLayout());
+        cabecalho.setOpaque(false);
+        JLabel rotuloTitulo = new JLabel("Minha Conta");
+        rotuloTitulo.setFont(new Font("SansSerif", Font.BOLD, 20));
+        rotuloTitulo.setForeground(TemaCineTrinta.TEXTO_BRANCO);
+        cabecalho.add(rotuloTitulo, BorderLayout.WEST);
+        cabecalho.add(TemaCineTrinta.criarPainelBotaoFechar(dialogo::dispose), BorderLayout.EAST);
+
+        JPanel formulario = new JPanel();
+        formulario.setLayout(new BoxLayout(formulario, BoxLayout.Y_AXIS));
+        formulario.setOpaque(false);
+
+        JLabel rotuloEmailLabel = TemaCineTrinta.criarRotuloFormulario("E-mail da Conta");
+        JLabel rotuloEmailValor = new JLabel(contaAtiva.getEmail());
+        rotuloEmailValor.setFont(TemaCineTrinta.FONTE_MENU_NEGRITO);
+        rotuloEmailValor.setForeground(TemaCineTrinta.TEXTO_BRANCO);
+        rotuloEmailValor.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel rotuloNome = TemaCineTrinta.criarRotuloFormulario("Nome do Titular");
+        JTextField campoNome = TemaCineTrinta.estilizarCampoTexto(new JTextField(contaAtiva.getNomeTitular()));
+        campoNome.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        campoNome.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel rotuloNovaSenha = TemaCineTrinta.criarRotuloFormulario("Nova Senha (deixe em branco para manter)");
+        JPasswordField campoNovaSenha = TemaCineTrinta.estilizarCampoTexto(new JPasswordField());
+        campoNovaSenha.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        campoNovaSenha.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel rotuloConfirmarSenha = TemaCineTrinta.criarRotuloFormulario("Confirmar Nova Senha");
+        JPasswordField campoConfirmarSenha = TemaCineTrinta.estilizarCampoTexto(new JPasswordField());
+        campoConfirmarSenha.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        campoConfirmarSenha.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel rotuloPlano = TemaCineTrinta.criarRotuloFormulario("Plano de Assinatura");
+        JPanel caixaPlanos = new JPanel();
+        caixaPlanos.setLayout(new BoxLayout(caixaPlanos, BoxLayout.Y_AXIS));
+        caixaPlanos.setOpaque(false);
+        caixaPlanos.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        ButtonGroup grupoPlanos = new ButtonGroup();
+        JRadioButton[] opcoesPlanos = new JRadioButton[TipoPlano.values().length];
+        TipoPlano[] tiposPlano = TipoPlano.values();
+        for (int i = 0; i < tiposPlano.length; i++) {
+            TipoPlano plano = tiposPlano[i];
+            String textoPlano = String.format(
+                "%s — até %d %s (R$ %.2f/mês)",
+                plano.getNome(),
+                plano.getLimiteMaximoPerfis(),
+                plano.getLimiteMaximoPerfis() == 1 ? "perfil" : "perfis",
+                plano.getValorMensalidade()
+            );
+            JRadioButton opcao = new JRadioButton(textoPlano, plano == contaAtiva.getPlano());
+            opcao.setOpaque(false);
+            opcao.setAlignmentX(Component.LEFT_ALIGNMENT);
+            TemaCineTrinta.estilizarBotaoOpcao(opcao);
+            grupoPlanos.add(opcao);
+            caixaPlanos.add(opcao);
+            caixaPlanos.add(Box.createVerticalStrut(4));
+            opcoesPlanos[i] = opcao;
+        }
+
+        formulario.add(rotuloEmailLabel);
+        formulario.add(Box.createVerticalStrut(4));
+        formulario.add(rotuloEmailValor);
+        formulario.add(Box.createVerticalStrut(12));
+        formulario.add(rotuloNome);
+        formulario.add(Box.createVerticalStrut(6));
+        formulario.add(campoNome);
+        formulario.add(Box.createVerticalStrut(12));
+        formulario.add(rotuloNovaSenha);
+        formulario.add(Box.createVerticalStrut(6));
+        formulario.add(campoNovaSenha);
+        formulario.add(Box.createVerticalStrut(12));
+        formulario.add(rotuloConfirmarSenha);
+        formulario.add(Box.createVerticalStrut(6));
+        formulario.add(campoConfirmarSenha);
+        formulario.add(Box.createVerticalStrut(14));
+        formulario.add(rotuloPlano);
+        formulario.add(Box.createVerticalStrut(6));
+        formulario.add(caixaPlanos);
+
+        JPanel rodape = new JPanel(new BorderLayout(10, 0));
+        rodape.setOpaque(false);
+
+        BotaoEstilizado botaoExcluir = new BotaoEstilizado("Excluir Conta", new Color(115, 28, 34), Color.WHITE, BotaoEstilizado.TipoIcone.NENHUM);
+        botaoExcluir.addActionListener(evento -> {
+            if (AlertasInterface.confirmarAcao(
+                dialogo,
+                "Excluir Conta",
+                "Tem certeza que deseja excluir a conta \"" + contaAtiva.getEmail() + "\" e todos os seus perfis?"
+            )) {
+                ContaAssinante contaExcluida = contaAtiva;
+                this.contaAtiva = null;
+                this.modoGerenciar = false;
+                dialogo.dispose();
+                if (aoExcluirConta != null) {
+                    aoExcluirConta.accept(contaExcluida);
+                }
+            }
+        });
+
+        JPanel acoesDireita = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        acoesDireita.setOpaque(false);
+        BotaoEstilizado botaoCancelar = new BotaoEstilizado("Cancelar", new Color(56, 58, 70), Color.WHITE, BotaoEstilizado.TipoIcone.NENHUM);
+        botaoCancelar.addActionListener(evento -> dialogo.dispose());
+
+        BotaoEstilizado botaoSalvar = new BotaoEstilizado("Salvar Alterações", TemaCineTrinta.VERMELHO_MARCA, Color.WHITE, BotaoEstilizado.TipoIcone.CONFIRMADO);
+        botaoSalvar.addActionListener(evento -> {
+            String novoNome = campoNome.getText().trim();
+            if (novoNome.isEmpty()) {
+                AlertasInterface.exibirErro(dialogo, "Nome inválido", "O nome do titular não pode ficar vazio.");
+                return;
+            }
+            String novaSenha = new String(campoNovaSenha.getPassword());
+            String confirmacao = new String(campoConfirmarSenha.getPassword());
+            if (!novaSenha.isEmpty() || !confirmacao.isEmpty()) {
+                if (novaSenha.isBlank()) {
+                    AlertasInterface.exibirErro(dialogo, "Senha inválida", "Informe uma nova senha válida.");
+                    return;
+                }
+                if (!novaSenha.equals(confirmacao)) {
+                    AlertasInterface.exibirErro(dialogo, "Senhas diferentes", "A confirmação não confere com a nova senha.");
+                    return;
+                }
+            }
+
+            TipoPlano planoEscolhido = contaAtiva.getPlano();
+            for (int i = 0; i < tiposPlano.length; i++) {
+                if (opcoesPlanos[i].isSelected()) {
+                    planoEscolhido = tiposPlano[i];
+                    break;
+                }
+            }
+            if (planoEscolhido != contaAtiva.getPlano()) {
+                try {
+                    contaAtiva.alterarPlano(planoEscolhido);
+                } catch (LimitePerfisExcedidoException ex) {
+                    AlertasInterface.exibirErro(dialogo, "Alteração de Plano Bloqueada", ex.getMessage());
+                    return;
+                }
+            }
+
+            contaAtiva.setNomeTitular(novoNome);
+            if (!novaSenha.isEmpty()) {
+                contaAtiva.setSenha(novaSenha);
+            }
+            dialogo.dispose();
+            reconstruirCartoes();
+            notificarSalvamento();
+            AlertasInterface.exibirInformacao(proprietario, "Conta Atualizada", "Os dados e o plano da conta foram salvos.");
+        });
+
+        acoesDireita.add(botaoCancelar);
+        acoesDireita.add(botaoSalvar);
+        rodape.add(botaoExcluir, BorderLayout.WEST);
+        rodape.add(acoesDireita, BorderLayout.EAST);
+
+        raiz.add(cabecalho, BorderLayout.NORTH);
+        raiz.add(formulario, BorderLayout.CENTER);
+        raiz.add(rodape, BorderLayout.SOUTH);
+        raiz.registerKeyboardAction(
+            evento -> dialogo.dispose(),
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
+            JComponent.WHEN_IN_FOCUSED_WINDOW
+        );
+
+        dialogo.setContentPane(raiz);
+        dialogo.setVisible(true);
+    }
+
+    private void notificarSalvamento() {
+        if (aoSolicitarSalvamento != null) {
+            aoSolicitarSalvamento.run();
+        }
     }
 
     @Override
@@ -311,6 +533,7 @@ public class PainelSelecaoPerfil extends JPanel {
                         if (AlertasInterface.confirmarAcao(proprietario, "Remover Perfil", "Deseja remover o perfil \"" + perfil.getNome() + "\"?")) {
                             contaAtiva.removerPerfil(perfil.getNome());
                             reconstruirCartoes();
+                            notificarSalvamento();
                         }
                     } else if (aoSelecionarPerfil != null) {
                         aoSelecionarPerfil.accept(perfil);
@@ -432,18 +655,8 @@ public class PainelSelecaoPerfil extends JPanel {
             g2.setStroke(TemaCineTrinta.TRACO_2_ARREDONDADO);
             g2.drawRoundRect(espaco, deslocamentoY, tamanho, tamanho, 18, 18);
 
-            if (cotaCheia) {
-                g2.setColor(new Color(250, 204, 21, 225));
-                g2.fillRoundRect(espaco + 14, deslocamentoY + 12, tamanho - 28, 22, 8, 8);
-                g2.setColor(Color.BLACK);
-                g2.setFont(TemaCineTrinta.FONTE_SELO_9);
-                FontMetrics fmSelo = g2.getFontMetrics();
-                String textoSelo = "COTA RN01 CHEIA";
-                g2.drawString(textoSelo, espaco + (tamanho - fmSelo.stringWidth(textoSelo)) / 2, deslocamentoY + 26);
-            }
-
             int cx = espaco + tamanho / 2;
-            int cy = deslocamentoY + tamanho / 2 + (cotaCheia ? 8 : 0);
+            int cy = deslocamentoY + tamanho / 2;
             g2.setColor(cotaCheia ? TemaCineTrinta.DOURADO_ESTRELA : (sobreposto ? Color.WHITE : TemaCineTrinta.TEXTO_CINZA));
             g2.setStroke(TemaCineTrinta.TRACO_3_2_ARREDONDADO);
             g2.drawLine(cx - 18, cy, cx + 18, cy);

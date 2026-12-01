@@ -23,7 +23,11 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.KeyStroke;
 import javax.swing.border.EmptyBorder;
+import br.ufc.cinetrinta.catalogo.Midia;
+import br.ufc.cinetrinta.engajamento.ServicoAvaliacaoEFavoritos;
+import br.ufc.cinetrinta.exceptions.FavoritoDuplicadoException;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
+import br.ufc.cinetrinta.usuarios.Perfil;
 
 /**
  * Diálogos modais padronizados com o tema escuro do CineTrinta e seletor nativo de arquivos.
@@ -39,6 +43,25 @@ public final class AlertasInterface {
 
     public static void exibirInformacao(Window proprietario, String titulo, String mensagem) {
         exibirDialogo(proprietario, titulo, mensagem, TemaCineTrinta.VERDE_DESTAQUE);
+    }
+
+    /**
+     * Alterna uma mídia na lista de favoritos do perfil sem duplicar a lógica entre controlador e modais.
+     */
+    public static boolean alternarFavorito(Window proprietario, Perfil perfil, Midia midia, ServicoAvaliacaoEFavoritos engajamento) {
+        if (perfil == null || midia == null || engajamento == null) {
+            return false;
+        }
+        if (perfil.getMinhaListaFavoritos().contains(midia)) {
+            engajamento.removerDosFavoritos(perfil, midia);
+            return false;
+        }
+        try {
+            engajamento.adicionarAosFavoritos(perfil, midia);
+        } catch (FavoritoDuplicadoException ex) {
+            exibirErro(proprietario, "Minha Lista", ex.getMessage());
+        }
+        return perfil.getMinhaListaFavoritos().contains(midia);
     }
 
     /**

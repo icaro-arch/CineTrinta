@@ -26,6 +26,7 @@ import javax.swing.border.EmptyBorder;
 import br.ufc.cinetrinta.catalogo.Episodio;
 import br.ufc.cinetrinta.catalogo.Serie;
 import br.ufc.cinetrinta.catalogo.Temporada;
+import br.ufc.cinetrinta.player.MotorReproducao;
 import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
 import br.ufc.cinetrinta.ui.componentes.GerenciadorLayoutQuebra;
 import br.ufc.cinetrinta.ui.componentes.RenderizadorArteProcedural;
@@ -143,10 +144,7 @@ final class SecaoTemporadasMidia extends JPanel {
         }
 
         Temporada temp = temporadas.get(indiceTemporadaSelecionada);
-        int minutosAnteriores = 0;
-        for (int t = 0; t < indiceTemporadaSelecionada; t++) {
-            minutosAnteriores += temporadas.get(t).getDuracaoTotalTemporada();
-        }
+        int minutosAnteriores = MotorReproducao.calcularMinutosAnteriores(serie, indiceTemporadaSelecionada, 0);
         int totalAssistido = perfilAtivo != null ? perfilAtivo.getMinutosAssistidos(serie.getId()) : 0;
 
         List<Episodio> episodios = temp.getEpisodios();
@@ -244,22 +242,21 @@ final class SecaoTemporadasMidia extends JPanel {
             linhaTopo.add(rotuloTituloEp, BorderLayout.WEST);
             linhaTopo.add(rotuloDuracao, BorderLayout.EAST);
 
-            String resumo = episodio.getResumo() != null && !episodio.getResumo().isBlank()
-                ? episodio.getResumo()
-                : "Episódio " + episodio.getNumeroEpisodio() + " de " + serie.getTitulo() + ".";
-            JTextArea areaResumo = new JTextArea(resumo);
-            areaResumo.setEditable(false);
-            areaResumo.setFocusable(false);
-            areaResumo.setOpaque(false);
-            areaResumo.setLineWrap(true);
-            areaResumo.setWrapStyleWord(true);
-            areaResumo.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
-            areaResumo.setForeground(TemaCineTrinta.TEXTO_CINZA);
-            areaResumo.setBorder(null);
-
             colunaInfo.add(linhaTopo);
-            colunaInfo.add(Box.createRigidArea(new Dimension(0, 6)));
-            colunaInfo.add(areaResumo);
+            String resumo = episodio.getResumo() != null ? episodio.getResumo().trim() : "";
+            if (!resumo.isEmpty()) {
+                JTextArea areaResumo = new JTextArea(resumo);
+                areaResumo.setEditable(false);
+                areaResumo.setFocusable(false);
+                areaResumo.setOpaque(false);
+                areaResumo.setLineWrap(true);
+                areaResumo.setWrapStyleWord(true);
+                areaResumo.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
+                areaResumo.setForeground(TemaCineTrinta.TEXTO_CINZA);
+                areaResumo.setBorder(null);
+                colunaInfo.add(Box.createRigidArea(new Dimension(0, 6)));
+                colunaInfo.add(areaResumo);
+            }
 
             add(grupoEsquerda, BorderLayout.WEST);
             add(colunaInfo, BorderLayout.CENTER);

@@ -38,11 +38,9 @@ public class GerenciadorGradeResponsiva implements LayoutManager {
 
     private int resolverColunas(Container conteiner) {
         int largura = conteiner.getWidth();
-        if (largura <= 0 || SwingUtilities.getAncestorOfClass(JViewport.class, conteiner) != null) {
-            Container areaVisivel = SwingUtilities.getAncestorOfClass(JViewport.class, conteiner);
-            if (areaVisivel != null && areaVisivel.getWidth() > 0) {
-                largura = areaVisivel.getWidth();
-            }
+        Container areaVisivel = SwingUtilities.getAncestorOfClass(JViewport.class, conteiner);
+        if (areaVisivel != null && areaVisivel.getWidth() > 0) {
+            largura = areaVisivel.getWidth();
         }
         return (largura > 0 && largura < larguraQuebra) ? colunasEstreitas : colunasLargas;
     }

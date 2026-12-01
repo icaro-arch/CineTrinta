@@ -5,11 +5,13 @@ import java.awt.AWTEvent;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GraphicsEnvironment;
+import java.awt.GridLayout;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
@@ -29,13 +31,14 @@ import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
-import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
@@ -75,9 +78,9 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
     private final BotaoEstilizado botaoAbrirExterno = new BotaoEstilizado("Abrir Vídeo Real", TemaCineTrinta.VERMELHO_MARCA, Color.WHITE, BotaoEstilizado.TipoIcone.REPRODUZIR);
     private final BotaoEstilizado botaoProximoEpisodio = new BotaoEstilizado("Próximo Episódio →", TemaCineTrinta.VERMELHO_MARCA, Color.WHITE, BotaoEstilizado.TipoIcone.REPRODUZIR);
     private final BarraLinhaTempo barraLinhaTempo;
-    private final BotaoControleReprodutor botaoReproduzirPausar = new BotaoControleReprodutor(TipoIconeHud.PAUSAR, 44, "Reproduzir / Pausar (Espaço)");
+    private final BotaoControleReprodutor botaoReproduzirPausar = new BotaoControleReprodutor(TipoIconeHud.PAUSAR, 44);
     private final ControleBarraVolume controleVolume;
-    private final BotaoControleReprodutor botaoEpisodios = new BotaoControleReprodutor(TipoIconeHud.EPISODIOS, 36, "Episódios");
+    private final BotaoControleReprodutor botaoEpisodios = new BotaoControleReprodutor(TipoIconeHud.EPISODIOS, 36);
 
     private final Timer temporizadorAtualizacao;
     private final AWTEventListener ouvinteGlobalMouse;
@@ -144,7 +147,7 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
 
         JPanel barraSuperiorEsquerda = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         barraSuperiorEsquerda.setOpaque(false);
-        BotaoControleReprodutor botaoVoltar = new BotaoControleReprodutor(TipoIconeHud.VOLTAR, 40, "Voltar ao Catálogo (ESC)");
+        BotaoControleReprodutor botaoVoltar = new BotaoControleReprodutor(TipoIconeHud.VOLTAR, 40);
         botaoVoltar.addActionListener(evento -> fecharReprodutor());
 
         JPanel titulos = new JPanel();
@@ -210,8 +213,8 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
 
         JPanel controlesEsquerda = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         controlesEsquerda.setOpaque(false);
-        BotaoControleReprodutor voltar10Btn = new BotaoControleReprodutor(TipoIconeHud.RETROCEDER_10, 38, "Retroceder 10s (←)");
-        BotaoControleReprodutor avancar10Btn = new BotaoControleReprodutor(TipoIconeHud.AVANCAR_10, 38, "Avançar 10s (→)");
+        BotaoControleReprodutor voltar10Btn = new BotaoControleReprodutor(TipoIconeHud.RETROCEDER_10, 38);
+        BotaoControleReprodutor avancar10Btn = new BotaoControleReprodutor(TipoIconeHud.AVANCAR_10, 38);
         botaoReproduzirPausar.addActionListener(evento -> alternarReproducaoPausa());
         voltar10Btn.addActionListener(evento -> deslocarSegundos(-10));
         avancar10Btn.addActionListener(evento -> deslocarSegundos(10));
@@ -225,11 +228,10 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
         controlesDireita.setOpaque(false);
         botaoVelocidade.setFont(TemaCineTrinta.FONTE_CARTAO_SUBTITULO);
         botaoVelocidade.setBorder(new EmptyBorder(7, 12, 7, 12));
-        botaoVelocidade.setToolTipText("Alterar velocidade de reprodução");
         botaoVelocidade.addActionListener(evento -> alternarVelocidade());
 
         botaoEpisodios.addActionListener(evento -> exibirMenuEpisodios(botaoEpisodios));
-        BotaoControleReprodutor botaoTelaCheia = new BotaoControleReprodutor(TipoIconeHud.TELA_CHEIA, 38, "Tela Cheia (F)");
+        BotaoControleReprodutor botaoTelaCheia = new BotaoControleReprodutor(TipoIconeHud.TELA_CHEIA, 38);
         botaoTelaCheia.addActionListener(evento -> alternarTelaCheia());
 
         controlesDireita.add(botaoVelocidade);
@@ -340,7 +342,7 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
 
         int duracaoMin = Math.max(1, motor.getDuracaoSessaoAtual());
         double fracaoInicial = Math.min(0.98, Math.max(0.0, motor.getMinutoAtual() / (double) duracaoMin));
-        segundosSimulados = fracaoInicial * obterDuracaoSimuladaSeg();
+        segundosSimulados = fracaoInicial * DURACAO_DEMONSTRACAO_SEG;
 
         if (ehArquivoReproduzivelNaoVazio(arquivoLocalAtual) && MotorVlcEmbutido.estaDisponivel()) {
             try {
@@ -365,7 +367,7 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
             botaoAbrirExterno.setVisible(arquivoLocalAtual != null);
         }
 
-        telaCinema.definirContexto(midia, subtitulo, construirDicaLocal(), motor.getEstadoAtual() == EstadoPlayer.REPRODUZINDO);
+        telaCinema.definirContexto(midia, construirDicaLocal(), motor.getEstadoAtual() == EstadoPlayer.REPRODUZINDO);
         sincronizarIconeBotaoPlay();
     }
 
@@ -412,7 +414,7 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
                 botaoProximoEpisodio.setVisible(durMs > 0 && (totalSeg - atualSeg) <= 15.0 && motor.temProximoEpisodio());
             }
         } else {
-            totalSeg = obterDuracaoSimuladaSeg();
+            totalSeg = DURACAO_DEMONSTRACAO_SEG;
             if (estado == EstadoPlayer.REPRODUZINDO) {
                 segundosSimulados = Math.min(totalSeg, segundosSimulados + 0.033 * VELOCIDADES_DISPONIVEIS[indiceVelocidade]);
                 if (segundosSimulados >= totalSeg) {
@@ -431,17 +433,13 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
             botaoProximoEpisodio.setVisible((totalSeg - segundosSimulados) <= 15.0 && motor.temProximoEpisodio());
         }
 
-        telaCinema.definirContexto(motor.getMidiaEmReproducao(), rotuloEpisodio.getText(), construirDicaLocal(), estado == EstadoPlayer.REPRODUZINDO);
+        telaCinema.definirContexto(motor.getMidiaEmReproducao(), construirDicaLocal(), estado == EstadoPlayer.REPRODUZINDO);
         telaCinema.atualizarQuadro(0.033);
         controleVolume.atualizarAnimacao();
 
         if (hudVisivel && estado == EstadoPlayer.REPRODUZINDO && (System.currentTimeMillis() - ultimaAtividadeMs) > 3200) {
             definirHudVisivel(false);
         }
-    }
-
-    private int obterDuracaoSimuladaSeg() {
-        return Math.max(30, DURACAO_DEMONSTRACAO_SEG);
     }
 
     private void alternarReproducaoPausa() {
@@ -477,7 +475,7 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
                 motorVlc.buscarPosicao(motorVlc.obterTempoMs() + deslocamento * 1000L);
             }
         } else {
-            double total = obterDuracaoSimuladaSeg();
+            double total = DURACAO_DEMONSTRACAO_SEG;
             segundosSimulados = Math.max(0.0, Math.min(total, segundosSimulados + deslocamento));
             int minutoAlvo = (int) Math.round((segundosSimulados / total) * motor.getDuracaoSessaoAtual());
             motor.definirMinutoAtual(minutoAlvo);
@@ -496,7 +494,7 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
             motor.definirMinutoAtual(minutoAlvo);
             return;
         }
-        segundosSimulados = limitada * obterDuracaoSimuladaSeg();
+        segundosSimulados = limitada * DURACAO_DEMONSTRACAO_SEG;
         int minutoAlvo = (int) Math.round(limitada * motor.getDuracaoSessaoAtual());
         motor.definirMinutoAtual(minutoAlvo);
     }
@@ -529,6 +527,10 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
         JPopupMenu menu = new JPopupMenu();
         menu.setBackground(TemaCineTrinta.FUNDO_SUPERFICIE);
         menu.setBorder(BorderFactory.createLineBorder(new Color(64, 66, 82)));
+        JPanel listaItens = new JPanel(new GridLayout(0, 1, 0, 2));
+        listaItens.setBackground(TemaCineTrinta.FUNDO_SUPERFICIE);
+        listaItens.setBorder(new EmptyBorder(4, 4, 4, 4));
+
         List<Temporada> temporadas = serie.getTemporadas();
         for (int t = 0; t < temporadas.size(); t++) {
             Temporada temp = temporadas.get(t);
@@ -538,17 +540,41 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
                 final int idxT = t;
                 final int idxE = e;
                 boolean atual = (t == motor.getIndiceTemporadaAtual() && e == motor.getIndiceEpisodioAtual());
-                JMenuItem item = new JMenuItem(
+                JButton item = new JButton(
                     (atual ? "▶ " : "") + "T" + temp.getNumeroTemporada() + ":E" + ep.getNumeroEpisodio()
                         + " — " + ep.getTitulo() + " (" + ep.getDuracaoMinutos() + "m)"
                 );
-                item.setBackground(atual ? TemaCineTrinta.VERMELHO_MARCA : TemaCineTrinta.FUNDO_SUPERFICIE);
+                Color corNormal = atual ? TemaCineTrinta.VERMELHO_MARCA : TemaCineTrinta.FUNDO_SUPERFICIE;
+                Color corHover = atual ? TemaCineTrinta.VERMELHO_MARCA : new Color(52, 54, 68);
+                item.setHorizontalAlignment(SwingConstants.LEFT);
+                item.setOpaque(true);
+                item.setContentAreaFilled(true);
+                item.setBorderPainted(false);
+                item.setFocusPainted(false);
+                item.setBackground(corNormal);
                 item.setForeground(Color.WHITE);
                 item.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
-                item.addActionListener(ev -> motor.selecionarEpisodio(idxT, idxE));
-                menu.add(item);
+                item.setBorder(new EmptyBorder(7, 12, 7, 14));
+                item.setCursor(new Cursor(Cursor.HAND_CURSOR));
+                item.addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseEntered(MouseEvent ev) {
+                        item.setBackground(corHover);
+                    }
+
+                    @Override
+                    public void mouseExited(MouseEvent ev) {
+                        item.setBackground(corNormal);
+                    }
+                });
+                item.addActionListener(ev -> {
+                    menu.setVisible(false);
+                    motor.selecionarEpisodio(idxT, idxE);
+                });
+                listaItens.add(item);
             }
         }
+        menu.add(listaItens);
         menu.show(ancora, 0, -Math.min(280, menu.getPreferredSize().height));
     }
 
@@ -620,7 +646,6 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
 
     @Override
     public void onProgressoAtualizado(int minutoAtual, int duracaoTotal) {
-        // Atualizado continuamente no temporizador do HUD
     }
 
     @Override

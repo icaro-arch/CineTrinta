@@ -15,7 +15,6 @@ import java.awt.Shape;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.geom.RoundRectangle2D;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -120,10 +119,10 @@ public class PainelAdministracao extends JPanel {
 
         JPanel titulos = new JPanel(new BorderLayout(0, 2));
         titulos.setOpaque(false);
-        JLabel titulo = new JLabel("Painel Administrativo & Relatórios Gerenciais");
+        JLabel titulo = new JLabel("Painel Administrativo");
         titulo.setFont(new Font("SansSerif", Font.BOLD, 19));
         titulo.setForeground(TemaCineTrinta.TEXTO_BRANCO);
-        JLabel subtitulo = new JLabel("CineTrinta — Gestão de Catálogo (RF01) e Métricas de Audiência e Faturamento (RF03)");
+        JLabel subtitulo = new JLabel("Gerencie o acervo e acompanhe indicadores de audiência e assinaturas");
         subtitulo.setFont(TemaCineTrinta.FONTE_CARTAO_META);
         subtitulo.setForeground(TemaCineTrinta.TEXTO_CINZA);
         titulos.add(titulo, BorderLayout.NORTH);
@@ -138,7 +137,7 @@ public class PainelAdministracao extends JPanel {
         botaoAtualizar.setBorder(new EmptyBorder(8, 13, 8, 13));
         botaoAtualizar.addActionListener(evento -> atualizarTudo());
 
-        BotaoEstilizado botaoSalvar = new BotaoEstilizado("Salvar Dados (RF04)", new Color(34, 158, 82), Color.WHITE, BotaoEstilizado.TipoIcone.CONFIRMADO);
+        BotaoEstilizado botaoSalvar = new BotaoEstilizado("Salvar Dados", new Color(34, 158, 82), Color.WHITE, BotaoEstilizado.TipoIcone.CONFIRMADO);
         botaoSalvar.setFont(TemaCineTrinta.FONTE_MENU_NEGRITO);
         botaoSalvar.setBorder(new EmptyBorder(8, 32, 8, 14));
         botaoSalvar.addActionListener(evento -> {
@@ -156,7 +155,7 @@ public class PainelAdministracao extends JPanel {
     }
 
     private JPanel construirCartaoMetricas() {
-        JPanel cartao = TemaCineTrinta.criarCartaoSuperficie("Relatórios Gerenciais (RF03)");
+        JPanel cartao = TemaCineTrinta.criarCartaoSuperficie("Relatórios e Indicadores");
 
         PainelRolavel conteudo = new PainelRolavel();
         conteudo.setLayout(new BoxLayout(conteudo, BoxLayout.Y_AXIS));
@@ -166,7 +165,7 @@ public class PainelAdministracao extends JPanel {
 
         JPanel caixaTop10 = new JPanel(new BorderLayout(0, 8));
         caixaTop10.setOpaque(false);
-        JLabel tituloTop10 = new JLabel("1. Top 10 Mais Assistidos");
+        JLabel tituloTop10 = new JLabel("Top 10 Mais Assistidos");
         tituloTop10.setFont(fonteSubTitulo);
         tituloTop10.setForeground(TemaCineTrinta.TEXTO_BRANCO);
 
@@ -180,7 +179,7 @@ public class PainelAdministracao extends JPanel {
 
         JPanel caixaGenero = new JPanel(new BorderLayout(0, 8));
         caixaGenero.setOpaque(false);
-        JLabel tituloGenero = new JLabel("2. Consumo por Gênero (Visualizações)");
+        JLabel tituloGenero = new JLabel("Consumo por Gênero");
         tituloGenero.setFont(fonteSubTitulo);
         tituloGenero.setForeground(TemaCineTrinta.TEXTO_BRANCO);
         graficoGenero.setPreferredSize(new Dimension(220, 240));
@@ -218,7 +217,7 @@ public class PainelAdministracao extends JPanel {
         secaoFinanceira.setOpaque(false);
         secaoFinanceira.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel tituloFin = new JLabel("3. Relatório Financeiro de Assinaturas");
+        JLabel tituloFin = new JLabel("Assinaturas e Faturamento");
         tituloFin.setFont(fonteSubTitulo);
         tituloFin.setForeground(TemaCineTrinta.TEXTO_BRANCO);
 
@@ -265,29 +264,14 @@ public class PainelAdministracao extends JPanel {
         graficoGenero.definirDados(geradorRelatorios.gerarConsumoPorGenero(todas));
 
         List<ContaAssinante> contas = gerenciadorUsuarios.listarTodasContas();
-        String textoFinanceiro = geradorRelatorios.gerarRelatorioFinanceiro(contas);
-        secaoFinanceira.setToolTipText("<html><pre>" + textoFinanceiro.replace("\n", "<br>") + "</pre></html>");
+        GeradorRelatorios.ResumoFinanceiro resumo = geradorRelatorios.calcularResumoFinanceiro(contas);
 
-        Map<TipoPlano, Integer> contagemPlanos = new EnumMap<>(TipoPlano.class);
-        for (TipoPlano plano : TipoPlano.values()) {
-            contagemPlanos.put(plano, 0);
-        }
-        int totalContas = 0;
-        double faturamentoTotal = 0.0;
-        for (ContaAssinante conta : contas) {
-            if (conta != null && conta.getPlano() != null) {
-                contagemPlanos.merge(conta.getPlano(), 1, Integer::sum);
-                totalContas++;
-                faturamentoTotal += conta.getPlano().getValorMensalidade();
-            }
-        }
-
-        rotuloValorFaturamento.setText(String.format(PORTUGUES_BR, "R$ %.2f", faturamentoTotal));
-        rotuloTotalContas.setText(String.valueOf(totalContas));
+        rotuloValorFaturamento.setText(String.format(PORTUGUES_BR, "R$ %.2f", resumo.faturamentoTotal()));
+        rotuloTotalContas.setText(String.valueOf(resumo.totalContas()));
 
         gradeCartoesPlanos.removeAll();
         for (TipoPlano plano : TipoPlano.values()) {
-            gradeCartoesPlanos.add(criarCartaoPlano(plano, contagemPlanos.getOrDefault(plano, 0)));
+            gradeCartoesPlanos.add(criarCartaoPlano(plano, resumo.contasPorPlano().getOrDefault(plano, 0)));
         }
         gradeCartoesPlanos.revalidate();
         gradeCartoesPlanos.repaint();

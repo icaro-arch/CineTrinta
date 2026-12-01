@@ -50,10 +50,8 @@ public class PainelDestaque extends JPanel {
     private static final double DURACAO_SLIDE_SEG = 8.0;
 
     private final List<Midia> itensDestaque = new ArrayList<>();
-    private final CarregadorImagemAssincrono carregadorImagens;
     private final Supplier<Perfil> fornecedorPerfil;
     private final Supplier<Boolean> fornecedorModalAberto;
-    private final Supplier<Float> fornecedorBrilho;
     private final Consumer<Midia> aoReproduzir;
     private final Consumer<Midia> aoAlternarMinhaLista;
     private final Consumer<Midia> aoAbrirDetalhes;
@@ -81,18 +79,14 @@ public class PainelDestaque extends JPanel {
 
     public PainelDestaque(
         List<Midia> itensIniciais,
-        CarregadorImagemAssincrono carregadorImagens,
         Supplier<Perfil> fornecedorPerfil,
         Supplier<Boolean> fornecedorModalAberto,
-        Supplier<Float> fornecedorBrilho,
         Consumer<Midia> aoReproduzir,
         Consumer<Midia> aoAlternarMinhaLista,
         Consumer<Midia> aoAbrirDetalhes
     ) {
-        this.carregadorImagens = carregadorImagens;
         this.fornecedorPerfil = fornecedorPerfil;
         this.fornecedorModalAberto = fornecedorModalAberto;
-        this.fornecedorBrilho = fornecedorBrilho;
         this.aoReproduzir = aoReproduzir;
         this.aoAlternarMinhaLista = aoAlternarMinhaLista;
         this.aoAbrirDetalhes = aoAbrirDetalhes;
@@ -222,7 +216,7 @@ public class PainelDestaque extends JPanel {
 
         temporizadorAnimacao = new Timer(16, evento -> aoAtualizarQuadro());
         if (!itensDestaque.isEmpty()) {
-            aplicarConteudoSlide(0, false);
+            aplicarConteudoSlide(0);
         }
     }
 
@@ -235,7 +229,7 @@ public class PainelDestaque extends JPanel {
             indiceAtivo = 0;
         }
         if (!itensDestaque.isEmpty()) {
-            aplicarConteudoSlide(indiceAtivo, true);
+            aplicarConteudoSlide(indiceAtivo);
         }
     }
 
@@ -295,10 +289,10 @@ public class PainelDestaque extends JPanel {
         }
         indiceAtivo = proximoIndice;
         tempoDecorridoSlideSeg = 0.0;
-        aplicarConteudoSlide(indiceAtivo, true);
+        aplicarConteudoSlide(indiceAtivo);
     }
 
-    private void aplicarConteudoSlide(int indice, boolean atualizarBotaoLista) {
+    private void aplicarConteudoSlide(int indice) {
         if (itensDestaque.isEmpty()) {
             return;
         }
@@ -331,17 +325,7 @@ public class PainelDestaque extends JPanel {
         seloClassificacao.setBorder(BorderFactory.createMatteBorder(
             0, 3, 0, 0, TemaCineTrinta.obterCorClassificacao(midia.getClassificacao())
         ));
-        if (carregadorImagens != null && midia.getCaminhoPoster() != null && !midia.getCaminhoPoster().isEmpty()) {
-            carregadorImagens.solicitarImagem(midia.getCaminhoPoster(), this::repaint);
-        }
-        if (atualizarBotaoLista) {
-            sincronizarBotoesSlideAtual();
-        } else {
-            Perfil perfil = fornecedorPerfil != null ? fornecedorPerfil.get() : null;
-            boolean salvo = perfil != null && perfil.getMinhaListaFavoritos().contains(midia);
-            botaoLista.setText(salvo ? "Na Minha Lista" : "Minha Lista");
-            botaoLista.definirTipoIcone(salvo ? BotaoEstilizado.TipoIcone.CONFIRMADO : BotaoEstilizado.TipoIcone.ADICIONAR);
-        }
+        sincronizarBotoesSlideAtual();
         revalidate();
         repaint();
     }
@@ -418,7 +402,7 @@ public class PainelDestaque extends JPanel {
         g2.setPaint(gradienteBase);
         g2.fillRect(0, 0, largura, altura);
 
-        BufferedImage fundoLocal = carregadorImagens != null ? carregadorImagens.obterSePronta(item.getCaminhoPoster()) : null;
+        BufferedImage fundoLocal = RenderizadorArteProcedural.carregarImagemLocal(item.getCaminhoPoster());
         if (fundoLocal != null) {
             int altDesenho = Math.max(100, altura - 24);
             int largDesenho = Math.min(largura / 2, Math.max(160, Math.round(altDesenho * (fundoLocal.getWidth() / (float) Math.max(1, fundoLocal.getHeight())))));
@@ -480,11 +464,6 @@ public class PainelDestaque extends JPanel {
             gCartao.fillRoundRect(centroArtX - 100, centroArtY - 34, 155, 10, 5, 5);
             gCartao.fillRoundRect(centroArtX - 100, centroArtY - 16, 115, 10, 5, 5);
             gCartao.dispose();
-
-            if (carregadorImagens != null && carregadorImagens.estaCarregando(item.getCaminhoPoster())) {
-                float brilho = fornecedorBrilho != null ? fornecedorBrilho.get() : 0.0f;
-                CarregadorImagemAssincrono.pintarBrilhoDeslizante(g2, 0, 0, largura, altura, brilho, 14);
-            }
         }
 
         GradientPaint sombraEsquerda = new GradientPaint(

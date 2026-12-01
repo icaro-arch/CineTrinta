@@ -20,21 +20,17 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import br.ufc.cinetrinta.catalogo.Midia;
 import br.ufc.cinetrinta.catalogo.RepositorioCatalogo;
 import br.ufc.cinetrinta.engajamento.Avaliacao;
 import br.ufc.cinetrinta.engajamento.ServicoAvaliacaoEFavoritos;
-import br.ufc.cinetrinta.ui.componentes.AlertasInterface;
 import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
-import br.ufc.cinetrinta.ui.componentes.CarregadorImagemAssincrono;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
-import br.ufc.cinetrinta.usuarios.GerenciadorUsuarios;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
 /**
- * Painel dedicado à área pessoal "Minhas Mídias" (Continuar Assistindo, Favoritos, Histórico RN03 e Importação Local).
+ * Painel dedicado à área pessoal "Minhas Mídias" (Continuar Assistindo, Favoritos e Histórico).
  */
 class PainelMinhasMidias extends JPanel {
 
@@ -46,18 +42,13 @@ class PainelMinhasMidias extends JPanel {
         List<Midia> todosItens,
         Perfil perfil,
         RepositorioCatalogo repositorio,
-        GerenciadorUsuarios gerenciadorUsuarios,
         ServicoAvaliacaoEFavoritos servicoEngajamento,
-        CarregadorImagemAssincrono carregadorImagens,
         Supplier<Perfil> fornecedorPerfil,
-        Supplier<Float> fornecedorBrilho,
         Consumer<Midia> aoAlternarMinhaLista,
         Consumer<Midia> aoAbrirDetalhes,
         Consumer<Midia> aoReproduzirDireto,
         List<JComponent> cartoesAtivos,
-        JScrollPane rolagemHospedeira,
-        Runnable aoSolicitarSalvamento,
-        Runnable aoAtualizarCatalogo
+        JScrollPane rolagemHospedeira
     ) {
         this.servicoEngajamento = servicoEngajamento;
         this.aoAbrirDetalhes = aoAbrirDetalhes;
@@ -67,20 +58,18 @@ class PainelMinhasMidias extends JPanel {
         setBackground(TemaCineTrinta.FUNDO_ESCURO);
         setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        add(construirBannerSuperior(
-            perfil, repositorio, gerenciadorUsuarios, servicoEngajamento, aoSolicitarSalvamento, aoAtualizarCatalogo
-        ));
+        add(construirBannerSuperior(perfil));
 
         List<Midia> emAndamento = FabricaSecoesCatalogo.obterContinuarAssistindo(todosItens, perfil);
         if (!emAndamento.isEmpty()) {
             add(FabricaSecoesCatalogo.criarSecaoCarrossel(
-                "1. Continuar Assistindo (Em Andamento)",
-                emAndamento, false, fornecedorPerfil, carregadorImagens, fornecedorBrilho,
+                "Continuar Assistindo",
+                emAndamento, false, fornecedorPerfil,
                 aoAlternarMinhaLista, aoAbrirDetalhes, cartoesAtivos, rolagemHospedeira
             ));
         } else {
             add(criarDicaSecao(
-                "1. Continuar Assistindo (Em Andamento)",
+                "Continuar Assistindo",
                 "Nenhum título pausado ou em andamento no momento. Inicie qualquer obra no catálogo."
             ));
         }
@@ -88,70 +77,30 @@ class PainelMinhasMidias extends JPanel {
         List<Midia> favoritos = FabricaSecoesCatalogo.obterFavoritosVisiveis(perfil, repositorio);
         if (!favoritos.isEmpty()) {
             add(FabricaSecoesCatalogo.criarSecaoCarrossel(
-                "2. Minha Lista (Favoritos)",
-                favoritos, false, fornecedorPerfil, carregadorImagens, fornecedorBrilho,
+                "Minha Lista",
+                favoritos, false, fornecedorPerfil,
                 aoAlternarMinhaLista, aoAbrirDetalhes, cartoesAtivos, rolagemHospedeira
             ));
         } else {
             add(criarDicaSecao(
-                "2. Minha Lista (Favoritos)",
-                "Clique no botão (+) em qualquer obra ou importe um vídeo local para salvá-lo aqui."
+                "Minha Lista",
+                "Clique no botão (+) em qualquer obra para salvá-la aqui."
             ));
         }
 
         add(construirSecaoHistoricoEAvaliacoes(todosItens, perfil));
     }
 
-    private JPanel construirBannerSuperior(
-        Perfil perfil,
-        RepositorioCatalogo repositorio,
-        GerenciadorUsuarios gerenciadorUsuarios,
-        ServicoAvaliacaoEFavoritos engajamento,
-        Runnable aoSolicitarSalvamento,
-        Runnable aoAtualizarCatalogo
-    ) {
+    private JPanel construirBannerSuperior(Perfil perfil) {
         JPanel bannerSuperior = new JPanel(new BorderLayout(16, 0));
         bannerSuperior.setBackground(TemaCineTrinta.FUNDO_ESCURO);
         bannerSuperior.setBorder(new EmptyBorder(22, 48, 12, 48));
         bannerSuperior.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel colunaTitulo = new JPanel();
-        colunaTitulo.setLayout(new BoxLayout(colunaTitulo, BoxLayout.Y_AXIS));
-        colunaTitulo.setOpaque(false);
-        colunaTitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
-        colunaTitulo.setMinimumSize(new Dimension(100, 44));
-
         JLabel rotuloTitulo = new JLabel("Minhas Mídias (" + (perfil != null ? perfil.getNome() : "Perfil") + ")");
         rotuloTitulo.setFont(new Font("SansSerif", Font.BOLD, 26));
         rotuloTitulo.setForeground(TemaCineTrinta.TEXTO_BRANCO);
-        rotuloTitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JLabel rotuloSub = new JLabel("Títulos em andamento, favoritos, histórico (RN03) e vídeos locais.");
-        rotuloSub.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
-        rotuloSub.setForeground(TemaCineTrinta.TEXTO_CINZA);
-        rotuloSub.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        colunaTitulo.add(rotuloTitulo);
-        colunaTitulo.add(Box.createVerticalStrut(4));
-        colunaTitulo.add(rotuloSub);
-
-        BotaoEstilizado botaoImportar = new BotaoEstilizado("Importar Vídeo Local", TemaCineTrinta.VERMELHO_MARCA, Color.WHITE, BotaoEstilizado.TipoIcone.ADICIONAR);
-        botaoImportar.addActionListener(evento -> {
-            if (perfil == null) {
-                AlertasInterface.exibirErro(SwingUtilities.getWindowAncestor(this), "Perfil não selecionado", "Selecione um perfil antes de importar vídeos.");
-                return;
-            }
-            DialogoImportarVideoLocal.exibir(
-                SwingUtilities.getWindowAncestor(this),
-                perfil, repositorio, gerenciadorUsuarios, engajamento, aoSolicitarSalvamento, aoAtualizarCatalogo
-            );
-        });
-        JPanel envoltorioBotao = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 8));
-        envoltorioBotao.setOpaque(false);
-        envoltorioBotao.add(botaoImportar);
-
-        bannerSuperior.add(colunaTitulo, BorderLayout.CENTER);
-        bannerSuperior.add(envoltorioBotao, BorderLayout.EAST);
+        bannerSuperior.add(rotuloTitulo, BorderLayout.WEST);
         return bannerSuperior;
     }
 
@@ -162,7 +111,7 @@ class PainelMinhasMidias extends JPanel {
         secao.setBorder(new EmptyBorder(14, 48, 16, 48));
         secao.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel titulo = new JLabel("3. Histórico & Avaliações (RN03)");
+        JLabel titulo = new JLabel("Histórico & Avaliações");
         titulo.setFont(new Font("SansSerif", Font.BOLD, 20));
         titulo.setForeground(TemaCineTrinta.TEXTO_BRANCO);
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -230,16 +179,22 @@ class PainelMinhasMidias extends JPanel {
             Locale.US,
             "Progresso: %d/%d min (%.0f%%) — %s  •  %s",
             assistido, durTotal, percentual,
-            concluido ? "Concluído (100%)" : "Em andamento",
-            rn03Liberado ? "RN03: Avaliação liberada (>=20%)" : "RN03: Faltam " + faltaMin + " min (<20%)"
+            concluido ? "Concluído" : "Em andamento",
+            rn03Liberado ? "Avaliação liberada" : "Faltam " + faltaMin + " min para avaliar"
         );
         JLabel rotuloSituacao = new JLabel(textoSituacao);
         rotuloSituacao.setFont(TemaCineTrinta.FONTE_CARTAO_SUBTITULO);
         rotuloSituacao.setForeground(rn03Liberado ? TemaCineTrinta.VERDE_DESTAQUE : TemaCineTrinta.DOURADO_ESTRELA);
 
-        String textoAvaliacao = avaliacao != null
-            ? ("Sua nota: " + "★".repeat(avaliacao.getEstrelas()) + "☆".repeat(5 - avaliacao.getEstrelas()) + " — \"" + avaliacao.getComentario() + "\"")
-            : "Ainda não avaliado por este perfil.";
+        String textoAvaliacao;
+        if (avaliacao != null) {
+            String estrelas = "★".repeat(avaliacao.getEstrelas()) + "☆".repeat(5 - avaliacao.getEstrelas());
+            textoAvaliacao = avaliacao.getComentario().isBlank()
+                ? "Sua nota: " + estrelas
+                : "Sua nota: " + estrelas + " — \"" + avaliacao.getComentario() + "\"";
+        } else {
+            textoAvaliacao = "Ainda não avaliado por este perfil.";
+        }
         JLabel rotuloAvaliacao = new JLabel(textoAvaliacao);
         rotuloAvaliacao.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
         rotuloAvaliacao.setForeground(avaliacao != null ? TemaCineTrinta.TEXTO_BRANCO : TemaCineTrinta.TEXTO_SUAVE);

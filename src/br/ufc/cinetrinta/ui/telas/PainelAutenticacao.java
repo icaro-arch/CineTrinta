@@ -137,11 +137,6 @@ public class PainelAutenticacao extends JPanel {
         titulo.setForeground(TemaCineTrinta.TEXTO_BRANCO);
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel subtitulo = new JLabel("Entre com seu e-mail e senha de assinante.");
-        subtitulo.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
-        subtitulo.setForeground(TemaCineTrinta.TEXTO_CINZA);
-        subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
-
         retornoEntrada.setFont(TemaCineTrinta.FONTE_CARTAO_SUBTITULO);
         retornoEntrada.setForeground(TemaCineTrinta.VERMELHO_BRILHO);
         retornoEntrada.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -169,7 +164,7 @@ public class PainelAutenticacao extends JPanel {
 
         JLabel preencherPremium = criarAtalhoDemonstracao("• Premium (5 perfis): icaro@cinetrinta.com / 123456",
             TemaCineTrinta.TEXTO_BRANCO, "icaro@cinetrinta.com", "123456");
-        JLabel preencherBasico = criarAtalhoDemonstracao("• Básico (1 perfil - RN01): demo@cinetrinta.com / 123456",
+        JLabel preencherBasico = criarAtalhoDemonstracao("• Básico (1 perfil): demo@cinetrinta.com / 123456",
             TemaCineTrinta.TEXTO_CINZA, "demo@cinetrinta.com", "123456");
 
         caixaDemonstracao.add(tituloDemonstracao);
@@ -179,9 +174,7 @@ public class PainelAutenticacao extends JPanel {
         caixaDemonstracao.add(preencherBasico);
 
         painel.add(titulo);
-        painel.add(Box.createVerticalStrut(4));
-        painel.add(subtitulo);
-        painel.add(Box.createVerticalStrut(20));
+        painel.add(Box.createVerticalStrut(18));
         painel.add(criarRotuloCampo("E-mail"));
         painel.add(Box.createVerticalStrut(6));
         painel.add(campoEmailEntrada);
@@ -280,7 +273,7 @@ public class PainelAutenticacao extends JPanel {
         painel.add(Box.createVerticalStrut(3));
         painel.add(campoSenhaCadastro);
         painel.add(Box.createVerticalStrut(8));
-        painel.add(criarRotuloCampo("Plano de Assinatura (RN01)"));
+        painel.add(criarRotuloCampo("Plano de Assinatura"));
         painel.add(Box.createVerticalStrut(4));
         painel.add(painelPlanos);
         painel.add(Box.createVerticalStrut(6));

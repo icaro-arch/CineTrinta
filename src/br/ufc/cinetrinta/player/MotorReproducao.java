@@ -10,11 +10,9 @@ import br.ufc.cinetrinta.catalogo.Temporada;
 import br.ufc.cinetrinta.exceptions.ClassificacaoIndicativaException;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Motor de Reprodução Integrado (RF06).
- * Controla a execução da mídia ativa, interrompendo qualquer vídeo anterior
- * automaticamente, registrando o progresso no perfil e avançando episódios em séries.
- */
+// motor de reproducao
+// controla a execucao da midia ativa, interrompendo qualquer video anterior automaticamente
+// registra o progresso no perfil e avanca episodios em series
 public class MotorReproducao {
 
     private EstadoPlayer estadoAtual = EstadoPlayer.PARADO;
@@ -25,21 +23,24 @@ public class MotorReproducao {
     private int indiceEpisodioAtual;
     private final List<PlayerListener> listeners = new ArrayList<>();
 
-    public synchronized void adicionarListener(PlayerListener ouvinte) {
+    // A interface gráfica aciona o motor pela EDT do Swing, sem concorrência direta entre threads
+    public void adicionarListener(PlayerListener ouvinte) {
         if (ouvinte != null && !listeners.contains(ouvinte)) {
             listeners.add(ouvinte);
         }
     }
 
-    public synchronized void removerListener(PlayerListener ouvinte) {
+    public void removerListener(PlayerListener ouvinte) {
         listeners.remove(ouvinte);
     }
 
-    public synchronized void iniciarReproducao(Perfil perfil, Midia midia) throws ClassificacaoIndicativaException {
+    // filme
+    public void iniciarReproducao(Perfil perfil, Midia midia) throws ClassificacaoIndicativaException {
         iniciarReproducaoInterno(perfil, midia, -1, -1);
     }
 
-    public synchronized void iniciarReproducao(Perfil perfil, Midia midia, int indiceTemporada, int indiceEpisodio)
+    // serie
+    public void iniciarReproducao(Perfil perfil, Midia midia, int indiceTemporada, int indiceEpisodio)
             throws ClassificacaoIndicativaException {
         iniciarReproducaoInterno(perfil, midia, Math.max(0, indiceTemporada), Math.max(0, indiceEpisodio));
     }
@@ -99,7 +100,7 @@ public class MotorReproducao {
         notificarProgresso();
     }
 
-    public synchronized void pausar() {
+    public void pausar() {
         if (midiaEmReproducao == null || estadoAtual != EstadoPlayer.REPRODUZINDO) {
             return;
         }
@@ -108,7 +109,7 @@ public class MotorReproducao {
         notificarEstado();
     }
 
-    public synchronized void retomar() {
+    public void retomar() {
         if (midiaEmReproducao == null || estadoAtual != EstadoPlayer.PAUSADO) {
             return;
         }
@@ -120,7 +121,7 @@ public class MotorReproducao {
      * Reinicia a reprodução da sessão atual (filme/documentário ou episódio atual) a partir do minuto 0,
      * independentemente de a mídia já ter alcançado 100% no histórico do perfil.
      */
-    public synchronized void reiniciarDoInicio() {
+    public void reiniciarDoInicio() {
         if (midiaEmReproducao == null || perfilAtivo == null) {
             return;
         }
@@ -130,7 +131,7 @@ public class MotorReproducao {
         notificarProgresso();
     }
 
-    public synchronized void avancar(int minutos) {
+    public void avancar(int minutos) {
         if (midiaEmReproducao == null || estadoAtual == EstadoPlayer.PARADO) {
             return;
         }
@@ -140,7 +141,7 @@ public class MotorReproducao {
         notificarProgresso();
     }
 
-    public synchronized void retroceder(int minutos) {
+    public void retroceder(int minutos) {
         if (midiaEmReproducao == null || estadoAtual == EstadoPlayer.PARADO) {
             return;
         }
@@ -149,7 +150,7 @@ public class MotorReproducao {
         notificarProgresso();
     }
 
-    public synchronized void definirMinutoAtual(int minuto) {
+    public void definirMinutoAtual(int minuto) {
         if (midiaEmReproducao == null || estadoAtual == EstadoPlayer.PARADO) {
             return;
         }
@@ -159,7 +160,7 @@ public class MotorReproducao {
         notificarProgresso();
     }
 
-    public synchronized void selecionarEpisodio(int indiceTemporada, int indiceEpisodio) {
+    public void selecionarEpisodio(int indiceTemporada, int indiceEpisodio) {
         if (!(midiaEmReproducao instanceof Serie serie) || serie.getTemporadas().isEmpty()) {
             return;
         }
@@ -175,7 +176,7 @@ public class MotorReproducao {
         notificarProgresso();
     }
 
-    public synchronized void parar() {
+    public void parar() {
         if (midiaEmReproducao == null) {
             this.estadoAtual = EstadoPlayer.PARADO;
             return;
@@ -185,7 +186,7 @@ public class MotorReproducao {
         notificarEstado();
     }
 
-    public synchronized void finalizar() {
+    public void finalizar() {
         if (midiaEmReproducao == null) {
             return;
         }
@@ -275,7 +276,10 @@ public class MotorReproducao {
         this.indiceEpisodioAtual = e;
     }
 
-    private int calcularMinutosAnteriores(Serie serie, int indiceTemporadaAlvo, int indiceEpisodioAlvo) {
+    public static int calcularMinutosAnteriores(Serie serie, int indiceTemporadaAlvo, int indiceEpisodioAlvo) {
+        if (serie == null) {
+            return 0;
+        }
         int soma = 0;
         List<Temporada> temporadas = serie.getTemporadas();
         for (int t = 0; t < temporadas.size() && t <= indiceTemporadaAlvo; t++) {
@@ -291,50 +295,29 @@ public class MotorReproducao {
     }
 
     private boolean avancarParaProximoEpisodio(Serie serie) {
-        List<Temporada> temporadas = serie.getTemporadas();
-        if (temporadas.isEmpty() || indiceTemporadaAtual >= temporadas.size()) {
+        int[] proximo = encontrarProximoEpisodio(serie);
+        if (proximo == null) {
             return false;
         }
-        List<Episodio> episodiosAtuais = temporadas.get(indiceTemporadaAtual).getEpisodios();
-        if (indiceEpisodioAtual + 1 < episodiosAtuais.size()) {
-            indiceEpisodioAtual++;
-            return true;
-        }
-        for (int proximaTemporada = indiceTemporadaAtual + 1; proximaTemporada < temporadas.size(); proximaTemporada++) {
-            if (!temporadas.get(proximaTemporada).getEpisodios().isEmpty()) {
-                indiceTemporadaAtual = proximaTemporada;
-                indiceEpisodioAtual = 0;
-                return true;
-            }
-        }
-        return false;
+        indiceTemporadaAtual = proximo[0];
+        indiceEpisodioAtual = proximo[1];
+        return true;
     }
 
-    public synchronized boolean temProximoEpisodio() {
-        if (!(midiaEmReproducao instanceof Serie serie)) {
-            return false;
-        }
-        List<Temporada> temporadas = serie.getTemporadas();
-        if (temporadas.isEmpty() || indiceTemporadaAtual >= temporadas.size()) {
-            return false;
-        }
-        if (indiceEpisodioAtual + 1 < temporadas.get(indiceTemporadaAtual).getEpisodios().size()) {
-            return true;
-        }
-        for (int proximaTemporada = indiceTemporadaAtual + 1; proximaTemporada < temporadas.size(); proximaTemporada++) {
-            if (!temporadas.get(proximaTemporada).getEpisodios().isEmpty()) {
-                return true;
-            }
-        }
-        return false;
+    public boolean temProximoEpisodio() {
+        return obterIndicesProximoEpisodio() != null;
     }
 
-    public synchronized int[] obterIndicesProximoEpisodio() {
+    public int[] obterIndicesProximoEpisodio() {
         if (!(midiaEmReproducao instanceof Serie serie)) {
             return null;
         }
+        return encontrarProximoEpisodio(serie);
+    }
+
+    private int[] encontrarProximoEpisodio(Serie serie) {
         List<Temporada> temporadas = serie.getTemporadas();
-        if (temporadas.isEmpty() || indiceTemporadaAtual >= temporadas.size()) {
+        if (temporadas.isEmpty() || indiceTemporadaAtual < 0 || indiceTemporadaAtual >= temporadas.size()) {
             return null;
         }
         if (indiceEpisodioAtual + 1 < temporadas.get(indiceTemporadaAtual).getEpisodios().size()) {
@@ -348,7 +331,7 @@ public class MotorReproducao {
         return null;
     }
 
-    public synchronized Temporada getTemporadaAtual() {
+    public Temporada getTemporadaAtual() {
         if (!(midiaEmReproducao instanceof Serie serie)) {
             return null;
         }
@@ -359,7 +342,7 @@ public class MotorReproducao {
         return null;
     }
 
-    public synchronized Episodio getEpisodioAtual() {
+    public Episodio getEpisodioAtual() {
         Temporada temp = getTemporadaAtual();
         if (temp == null) {
             return null;
@@ -371,7 +354,7 @@ public class MotorReproducao {
         return null;
     }
 
-    public synchronized int getDuracaoSessaoAtual() {
+    public int getDuracaoSessaoAtual() {
         if (midiaEmReproducao == null) {
             return 1;
         }
@@ -409,27 +392,23 @@ public class MotorReproducao {
         }
     }
 
-    public synchronized EstadoPlayer getEstadoAtual() {
+    public EstadoPlayer getEstadoAtual() {
         return estadoAtual;
     }
 
-    public synchronized Midia getMidiaEmReproducao() {
+    public Midia getMidiaEmReproducao() {
         return midiaEmReproducao;
     }
 
-    public synchronized Perfil getPerfilAtivo() {
-        return perfilAtivo;
-    }
-
-    public synchronized int getMinutoAtual() {
+    public int getMinutoAtual() {
         return minutoAtual;
     }
 
-    public synchronized int getIndiceTemporadaAtual() {
+    public int getIndiceTemporadaAtual() {
         return indiceTemporadaAtual;
     }
 
-    public synchronized int getIndiceEpisodioAtual() {
+    public int getIndiceEpisodioAtual() {
         return indiceEpisodioAtual;
     }
 }

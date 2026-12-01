@@ -55,9 +55,9 @@ public class GeradorRelatorios {
     }
 
     /**
-     * 3. Relatório Financeiro de Assinaturas Ativas e Faturamento Mensal Estimado.
+     * Calcula os totais financeiros e a contagem por plano sem duplicar lógica na interface.
      */
-    public String gerarRelatorioFinanceiro(List<ContaAssinante> contasAtivas) {
+    public ResumoFinanceiro calcularResumoFinanceiro(List<ContaAssinante> contasAtivas) {
         Map<TipoPlano, Integer> contagem = new EnumMap<>(TipoPlano.class);
         for (TipoPlano p : TipoPlano.values()) {
             contagem.put(p, 0);
@@ -74,12 +74,20 @@ public class GeradorRelatorios {
                 }
             }
         }
+        return new ResumoFinanceiro(totalContas, faturamentoTotal, contagem);
+    }
+
+    /**
+     * 3. Relatório Financeiro de Assinaturas Ativas e Faturamento Mensal Estimado.
+     */
+    public String gerarRelatorioFinanceiro(List<ContaAssinante> contasAtivas) {
+        ResumoFinanceiro resumo = calcularResumoFinanceiro(contasAtivas);
 
         StringBuilder construtorTexto = new StringBuilder();
         construtorTexto.append("=== RELATÓRIO FINANCEIRO CINETRINTA ===\n");
-        construtorTexto.append(String.format(Locale.US, "Total de contas ativas: %d\n\n", totalContas));
+        construtorTexto.append(String.format(Locale.US, "Total de contas ativas: %d\n\n", resumo.totalContas()));
         for (TipoPlano plano : TipoPlano.values()) {
-            int qtd = contagem.get(plano);
+            int qtd = resumo.contasPorPlano().getOrDefault(plano, 0);
             double subtotal = qtd * plano.getValorMensalidade();
             construtorTexto.append(String.format(
                 Locale.US,
@@ -88,7 +96,10 @@ public class GeradorRelatorios {
             ));
         }
         construtorTexto.append("------------------------------------------------------------\n");
-        construtorTexto.append(String.format(Locale.US, "FATURAMENTO MENSAL ESTIMADO: R$ %.2f", faturamentoTotal));
+        construtorTexto.append(String.format(Locale.US, "FATURAMENTO MENSAL ESTIMADO: R$ %.2f", resumo.faturamentoTotal()));
         return construtorTexto.toString();
+    }
+
+    public record ResumoFinanceiro(int totalContas, double faturamentoTotal, Map<TipoPlano, Integer> contasPorPlano) {
     }
 }

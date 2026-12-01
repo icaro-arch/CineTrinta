@@ -6,7 +6,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
@@ -43,7 +42,6 @@ final class ComponentesHudReprodutor {
     static final class TelaCinemaAmbiente extends JPanel {
         private final RenderizadorArteProcedural.Particula[] particulas = RenderizadorArteProcedural.criarParticulas(26);
         private Midia midia;
-        private String subtitulo = "";
         private String dicaLocal = "";
         private double fase = 0.0;
         private boolean reproduzindo = true;
@@ -62,9 +60,8 @@ final class ComponentesHudReprodutor {
             setOpaque(true);
         }
 
-        void definirContexto(Midia midia, String subtitulo, String dicaLocal, boolean reproduzindo) {
+        void definirContexto(Midia midia, String dicaLocal, boolean reproduzindo) {
             this.midia = midia;
-            this.subtitulo = subtitulo != null ? subtitulo : "";
             this.dicaLocal = dicaLocal != null ? dicaLocal : "";
             this.reproduzindo = reproduzindo;
         }
@@ -170,26 +167,12 @@ final class ComponentesHudReprodutor {
                     g2.fillOval(Math.round(p.x * largura) - pr, Math.round(p.y * altura) - pr, pr * 2, pr * 2);
                 }
 
-                if (midia != null) {
-                    g2.setColor(new Color(255, 255, 255, 28));
-                    g2.setFont(new Font("SansSerif", Font.BOLD, Math.max(22, Math.min(46, largura / 22))));
-                    FontMetrics fm = g2.getFontMetrics();
-                    String titulo = TemaCineTrinta.truncarTexto(midia.getTitulo().toUpperCase(), fm, Math.max(200, largura - 160));
-                    g2.drawString(titulo, (largura - fm.stringWidth(titulo)) / 2, altura / 2 - 10);
-                    if (!subtitulo.isBlank()) {
-                        g2.setColor(new Color(255, 255, 255, 58));
-                        g2.setFont(TemaCineTrinta.FONTE_NAVEGACAO_NORMAL);
-                        FontMetrics sfm = g2.getFontMetrics();
-                        String sub = TemaCineTrinta.truncarTexto(subtitulo, sfm, Math.max(180, largura - 160));
-                        g2.drawString(sub, (largura - sfm.stringWidth(sub)) / 2, altura / 2 + 22);
-                    }
-                    if (!dicaLocal.isBlank()) {
-                        g2.setColor(new Color(255, 255, 255, 90));
-                        g2.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
-                        FontMetrics hfm = g2.getFontMetrics();
-                        String dica = TemaCineTrinta.truncarTexto(dicaLocal, hfm, Math.max(200, largura - 120));
-                        g2.drawString(dica, (largura - hfm.stringWidth(dica)) / 2, altura / 2 + (subtitulo.isBlank() ? 24 : 48));
-                    }
+                if (midia != null && !dicaLocal.isBlank()) {
+                    g2.setColor(new Color(255, 255, 255, 110));
+                    g2.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
+                    FontMetrics hfm = g2.getFontMetrics();
+                    String dica = TemaCineTrinta.truncarTexto(dicaLocal, hfm, Math.max(200, largura - 120));
+                    g2.drawString(dica, (largura - hfm.stringWidth(dica)) / 2, altura / 2 + 8);
                 }
             }
 
@@ -246,7 +229,7 @@ final class ComponentesHudReprodutor {
             setOpaque(false);
             setPreferredSize(new Dimension(134, 38));
 
-            botaoSom = new BotaoControleReprodutor(TipoIconeHud.VOLUME, 38, "Silenciar / Ativar Som (M)");
+            botaoSom = new BotaoControleReprodutor(TipoIconeHud.VOLUME, 38);
             botaoSom.addActionListener(evento -> {
                 alternarMudo();
                 if (aoAlterarVolume != null) aoAlterarVolume.run();
@@ -494,7 +477,7 @@ final class ComponentesHudReprodutor {
             if (fracaoHover >= 0.0) {
                 int seg = (int) Math.round(fracaoHover * duracaoTotalSeg);
                 String rotulo = TemaCineTrinta.formatarRelogio(seg);
-                g2.setFont(TemaCineTrinta.FONTE_PREVIA_TEMPO);
+                g2.setFont(TemaCineTrinta.FONTE_TEMPO_12);
                 FontMetrics fm = g2.getFontMetrics();
                 int larguraBalao = fm.stringWidth(rotulo) + 12;
                 int balaoX = Math.max(espacamento, Math.min(getWidth() - espacamento - larguraBalao, espacamento + (int) Math.round(larguraTrilha * fracaoHover) - larguraBalao / 2));
@@ -511,10 +494,9 @@ final class ComponentesHudReprodutor {
         private TipoIconeHud tipo;
         private final int tamanho;
 
-        BotaoControleReprodutor(TipoIconeHud tipo, int tamanho, String dica) {
+        BotaoControleReprodutor(TipoIconeHud tipo, int tamanho) {
             this.tipo = tipo;
             this.tamanho = tamanho;
-            setToolTipText(dica);
             Dimension dim = new Dimension(tamanho, tamanho);
             setPreferredSize(dim);
             setMinimumSize(dim);

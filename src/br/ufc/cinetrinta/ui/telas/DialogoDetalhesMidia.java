@@ -14,8 +14,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Window;
 import java.awt.event.KeyEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.util.Locale;
 import javax.swing.BorderFactory;
@@ -32,10 +30,8 @@ import javax.swing.border.EmptyBorder;
 import br.ufc.cinetrinta.catalogo.Midia;
 import br.ufc.cinetrinta.catalogo.Serie;
 import br.ufc.cinetrinta.engajamento.ServicoAvaliacaoEFavoritos;
-import br.ufc.cinetrinta.exceptions.FavoritoDuplicadoException;
 import br.ufc.cinetrinta.ui.componentes.AlertasInterface;
 import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
-import br.ufc.cinetrinta.ui.componentes.CarregadorImagemAssincrono;
 import br.ufc.cinetrinta.ui.componentes.GerenciadorLayoutQuebra;
 import br.ufc.cinetrinta.ui.componentes.RenderizadorArteProcedural;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
@@ -55,7 +51,6 @@ public class DialogoDetalhesMidia extends JDialog {
     private final Midia midia;
     private final Perfil perfilAtivo;
     private final ServicoAvaliacaoEFavoritos servicoEngajamento;
-    private final CarregadorImagemAssincrono carregadorImagens;
     private final ManipuladorReproducao manipuladorReproducao;
     private final Runnable aoAlterarEstado;
 
@@ -66,7 +61,6 @@ public class DialogoDetalhesMidia extends JDialog {
         Midia midia,
         Perfil perfilAtivo,
         ServicoAvaliacaoEFavoritos servicoEngajamento,
-        CarregadorImagemAssincrono carregadorImagens,
         ManipuladorReproducao manipuladorReproducao,
         Runnable aoAlterarEstado
     ) {
@@ -74,7 +68,6 @@ public class DialogoDetalhesMidia extends JDialog {
         this.midia = midia;
         this.perfilAtivo = perfilAtivo;
         this.servicoEngajamento = servicoEngajamento;
-        this.carregadorImagens = carregadorImagens;
         this.manipuladorReproducao = manipuladorReproducao;
         this.aoAlterarEstado = aoAlterarEstado;
 
@@ -84,10 +77,6 @@ public class DialogoDetalhesMidia extends JDialog {
         int alturaModal = Math.min(760, Math.max(540, tamanhoJanela.height - 60));
         setSize(larguraModal, alturaModal);
         setLocationRelativeTo(proprietario);
-
-        if (carregadorImagens != null && midia.getCaminhoPoster() != null && !midia.getCaminhoPoster().isEmpty()) {
-            carregadorImagens.solicitarImagem(midia.getCaminhoPoster(), this::repaint);
-        }
 
         JPanel raiz = new JPanel(new BorderLayout());
         raiz.setBackground(new Color(19, 19, 24));
@@ -104,27 +93,12 @@ public class DialogoDetalhesMidia extends JDialog {
 
         raiz.add(painelRolagem, BorderLayout.CENTER);
         raiz.registerKeyboardAction(
-            evento -> fecharENotificar(),
+            evento -> dispose(),
             KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
             JComponent.WHEN_IN_FOCUSED_WINDOW
         );
-        addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent evento) {
-                if (aoAlterarEstado != null) {
-                    aoAlterarEstado.run();
-                }
-            }
-        });
 
         setContentPane(raiz);
-    }
-
-    private void fecharENotificar() {
-        dispose();
-        if (aoAlterarEstado != null) {
-            aoAlterarEstado.run();
-        }
     }
 
     private JPanel construirBanner(int larguraModal) {
@@ -133,7 +107,7 @@ public class DialogoDetalhesMidia extends JDialog {
             protected void paintComponent(Graphics graficos) {
                 Graphics2D g2 = (Graphics2D) graficos.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                BufferedImage img = carregadorImagens != null ? carregadorImagens.obterSePronta(midia.getCaminhoPoster()) : null;
+                BufferedImage img = RenderizadorArteProcedural.carregarImagemLocal(midia.getCaminhoPoster());
                 if (img != null) {
                     RenderizadorArteProcedural.desenharImagemPreenchida(g2, img, 0, 0, getWidth(), getHeight());
                 } else {
@@ -152,9 +126,7 @@ public class DialogoDetalhesMidia extends JDialog {
         banner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 236));
         banner.setBorder(new EmptyBorder(18, 30, 18, 22));
 
-        JPanel topoBanner = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-        topoBanner.setOpaque(false);
-        topoBanner.add(TemaCineTrinta.criarBotaoFecharCircular(this::fecharENotificar));
+        JPanel topoBanner = TemaCineTrinta.criarPainelBotaoFechar(this::dispose);
 
         JPanel baseBanner = new JPanel();
         baseBanner.setLayout(new BoxLayout(baseBanner, BoxLayout.Y_AXIS));
@@ -212,27 +184,9 @@ public class DialogoDetalhesMidia extends JDialog {
         seloIdade.setBackground(TemaCineTrinta.FUNDO_ELEVADO);
         seloIdade.setBorder(BorderFactory.createLineBorder(TemaCineTrinta.obterCorClassificacao(midia.getClassificacao()), 1));
 
-        JLabel seloGenero = new JLabel(" " + midia.getGenero().getDescricao() + " ");
-        seloGenero.setFont(TemaCineTrinta.FONTE_CARTAO_SUBTITULO);
-        seloGenero.setForeground(TemaCineTrinta.TEXTO_CINZA);
-        seloGenero.setOpaque(true);
-        seloGenero.setBackground(new Color(38, 40, 48));
-        seloGenero.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
-
         linhaMetadados.add(rotuloResumoNota);
         linhaMetadados.add(rotuloAno);
         linhaMetadados.add(seloIdade);
-        linhaMetadados.add(seloGenero);
-
-        if (perfilAtivo != null && !perfilAtivo.podeAcessarMidia(midia)) {
-            JLabel avisoKids = new JLabel(" BLOQUEADO NO PERFIL KIDS (RN02) ");
-            avisoKids.setFont(TemaCineTrinta.FONTE_CARTAO_SUBTITULO);
-            avisoKids.setForeground(Color.WHITE);
-            avisoKids.setOpaque(true);
-            avisoKids.setBackground(TemaCineTrinta.VERMELHO_MARCA);
-            avisoKids.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
-            linhaMetadados.add(avisoKids);
-        }
 
         JPanel linhaAcoes = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         linhaAcoes.setOpaque(false);
@@ -255,16 +209,7 @@ public class DialogoDetalhesMidia extends JDialog {
         );
         botaoLista.addActionListener(evento -> {
             if (perfilAtivo == null) return;
-            if (perfilAtivo.getMinhaListaFavoritos().contains(midia)) {
-                servicoEngajamento.removerDosFavoritos(perfilAtivo, midia);
-            } else {
-                try {
-                    servicoEngajamento.adicionarAosFavoritos(perfilAtivo, midia);
-                } catch (FavoritoDuplicadoException ex) {
-                    AlertasInterface.exibirErro(this, "Minha Lista (RN03)", ex.getMessage());
-                }
-            }
-            boolean agoraSalvo = perfilAtivo.getMinhaListaFavoritos().contains(midia);
+            boolean agoraSalvo = AlertasInterface.alternarFavorito(this, perfilAtivo, midia, servicoEngajamento);
             botaoLista.setText(agoraSalvo ? "Na Minha Lista" : "Minha Lista");
             botaoLista.definirTipoIcone(agoraSalvo ? BotaoEstilizado.TipoIcone.CONFIRMADO : BotaoEstilizado.TipoIcone.ADICIONAR);
             if (aoAlterarEstado != null) {

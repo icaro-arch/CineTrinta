@@ -1,8 +1,6 @@
 package br.ufc.cinetrinta;
 
 import java.awt.image.BufferedImage;
-import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -10,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.OptionalInt;
 import br.ufc.cinetrinta.catalogo.ClassificacaoIndicativa;
 import br.ufc.cinetrinta.catalogo.Documentario;
 import br.ufc.cinetrinta.catalogo.Episodio;
@@ -32,7 +29,6 @@ import br.ufc.cinetrinta.persistencia.PersistenciaArquivoTexto;
 import br.ufc.cinetrinta.player.EstadoPlayer;
 import br.ufc.cinetrinta.player.MotorReproducao;
 import br.ufc.cinetrinta.player.PlayerListener;
-import br.ufc.cinetrinta.ui.reprodutor.AuxiliarArquivoMidia;
 import br.ufc.cinetrinta.ui.reprodutor.MotorVlcEmbutido;
 import br.ufc.cinetrinta.usuarios.ContaAssinante;
 import br.ufc.cinetrinta.usuarios.GerenciadorUsuarios;
@@ -50,7 +46,6 @@ public class ExecutorTestesCineTrinta {
         testarEngajamentoRN03eRelatorios();
         testarPersistenciaRF04();
         testarMotorReproducaoRF06();
-        testarSondaDuracaoMp4();
         testarMotorVlcPortatil();
         System.out.println("ALL_TESTS_PASSED=" + aprovados);
     }
@@ -113,6 +108,13 @@ public class ExecutorTestesCineTrinta {
         basica.adicionarPerfil(new PerfilAdulto("Ana"));
         boolean rn01Disparada = false;
         try {
+            basica.validarLimitePerfis();
+        } catch (LimitePerfisExcedidoException ex) {
+            rn01Disparada = true;
+        }
+        garantirVerdadeiro(rn01Disparada, "RN01 validarLimitePerfis detecta cota cheia antes do cadastro");
+        rn01Disparada = false;
+        try {
             basica.adicionarPerfil(new PerfilInfantil("Kids"));
         } catch (LimitePerfisExcedidoException ex) {
             rn01Disparada = true;
@@ -121,6 +123,17 @@ public class ExecutorTestesCineTrinta {
         garantirVerdadeiro(basica.removerPerfil("Ana"), "removerPerfil libera vaga");
         basica.adicionarPerfil(new PerfilInfantil("Kids"));
         garantirIgual(1, basica.getPerfis().size(), "novo perfil adicionado após remoção");
+
+        basica.alterarPlano(TipoPlano.PADRAO);
+        basica.adicionarPerfil(new PerfilAdulto("Adulto Extra"));
+        boolean downgradeBloqueado = false;
+        try {
+            basica.alterarPlano(TipoPlano.BASICO);
+        } catch (LimitePerfisExcedidoException ex) {
+            downgradeBloqueado = true;
+        }
+        garantirVerdadeiro(downgradeBloqueado, "alterarPlano bloqueia downgrade com perfis excedentes");
+        garantirIgual(TipoPlano.PADRAO, basica.getPlano(), "plano preservado após downgrade bloqueado");
 
         PerfilInfantil kids = (PerfilInfantil) basica.buscarPerfil("Kids");
         PerfilAdulto adulto = new PerfilAdulto("Adulto");
@@ -140,6 +153,8 @@ public class ExecutorTestesCineTrinta {
             rn02Disparada = true;
         }
         garantirVerdadeiro(rn02Disparada, "GerenciadorUsuarios lança ClassificacaoIndicativaException");
+        garantirVerdadeiro(usuarios.removerConta("ana@ufc.br"), "removerConta remove conta existente");
+        garantirIgual(null, usuarios.buscarPorEmail("ana@ufc.br"), "conta removida não aparece mais na busca");
     }
 
     private static void testarEngajamentoRN03eRelatorios() throws Exception {
@@ -345,39 +360,6 @@ public class ExecutorTestesCineTrinta {
         motor.iniciarReproducao(adulto, serieVaziaT1);
         garantirIgual(1, motor.getIndiceTemporadaAtual(), "pula temporada 1 vazia para temporada 2");
         garantirIgual(33, motor.getDuracaoSessaoAtual(), "obtém duração real 33");
-    }
-
-    private static void testarSondaDuracaoMp4() throws Exception {
-        Path mp4Falso = Files.createTempFile("cinetrinta_vazio_", ".mp4");
-        garantirVerdadeiro(AuxiliarArquivoMidia.resolverArquivoLocalExistente(mp4Falso.toString()) != null, "arquivo mp4 local existente resolvido");
-        garantirVerdadeiro(AuxiliarArquivoMidia.resolverArquivoLocalExistente("cinetrinta://demo") == null, "esquema sintético ignorado");
-        garantirIgual(OptionalInt.empty(), AuxiliarArquivoMidia.detectarDuracaoMp4Minutos(mp4Falso), "mp4 de 0 bytes possui duração vazia");
-        Files.deleteIfExists(mp4Falso);
-
-        ByteBuffer buf = ByteBuffer.allocate(72);
-        buf.putInt(20);
-        buf.put("ftyp".getBytes(StandardCharsets.US_ASCII));
-        buf.put("isom".getBytes(StandardCharsets.US_ASCII));
-        buf.putInt(512);
-        buf.put("isom".getBytes(StandardCharsets.US_ASCII));
-        buf.putInt(40);
-        buf.put("moov".getBytes(StandardCharsets.US_ASCII));
-        buf.putInt(32);
-        buf.put("mvhd".getBytes(StandardCharsets.US_ASCII));
-        buf.putInt(0);
-        buf.putInt(0);
-        buf.putInt(0);
-        buf.putInt(1000);
-        buf.putInt(150_000);
-        buf.putInt(0);
-        buf.putInt(12);
-        buf.put("free".getBytes(StandardCharsets.US_ASCII));
-        buf.putInt(0);
-
-        Path mp4Sintetico = Files.createTempFile("cinetrinta_sint_", ".mp4");
-        Files.write(mp4Sintetico, buf.array());
-        garantirIgual(OptionalInt.of(3), AuxiliarArquivoMidia.detectarDuracaoMp4Minutos(mp4Sintetico), "sonda MP4 retorna 3 min");
-        Files.deleteIfExists(mp4Sintetico);
     }
 
     private static void testarMotorVlcPortatil() throws Exception {

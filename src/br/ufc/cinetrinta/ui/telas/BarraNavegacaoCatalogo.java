@@ -288,7 +288,6 @@ class BarraNavegacaoCatalogo extends JPanel {
             setPreferredSize(new Dimension(36, 36));
             setOpaque(false);
             setCursor(new Cursor(Cursor.HAND_CURSOR));
-            atualizarDica();
             addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseEntered(MouseEvent evento) {
@@ -306,16 +305,7 @@ class BarraNavegacaoCatalogo extends JPanel {
 
         void definirPerfil(Perfil perfil) {
             this.perfil = perfil;
-            atualizarDica();
             repaint();
-        }
-
-        private void atualizarDica() {
-            if (perfil != null) {
-                setToolTipText("Trocar perfil (" + perfil.getNome() + (perfil.isInfantil() ? " - Kids" : "") + ")");
-            } else {
-                setToolTipText("Selecionar perfil");
-            }
         }
 
         @Override

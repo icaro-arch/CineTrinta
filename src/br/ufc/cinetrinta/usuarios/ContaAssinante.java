@@ -66,6 +66,32 @@ public class ContaAssinante {
         }
     }
 
+    public void alterarPlano(TipoPlano novoPlano) throws LimitePerfisExcedidoException {
+        if (novoPlano == null) {
+            throw new IllegalArgumentException("O plano não pode ser nulo.");
+        }
+        if (perfis.size() > novoPlano.getLimiteMaximoPerfis()) {
+            throw new LimitePerfisExcedidoException(
+                "Não é possível mudar para o " + novoPlano.getNome()
+                    + " com " + perfis.size() + " perfis ativos (limite máximo de "
+                    + novoPlano.getLimiteMaximoPerfis()
+                    + (novoPlano.getLimiteMaximoPerfis() == 1 ? " perfil). " : " perfis). ")
+                    + "Remova os perfis excedentes antes de reduzir o plano."
+            );
+        }
+        this.plano = novoPlano;
+    }
+
+    public void validarLimitePerfis() throws LimitePerfisExcedidoException {
+        if (perfis.size() >= plano.getLimiteMaximoPerfis()) {
+            throw new LimitePerfisExcedidoException(
+                "Limite de perfis atingido para o " + plano.getNome()
+                    + " (máximo de " + plano.getLimiteMaximoPerfis()
+                    + (plano.getLimiteMaximoPerfis() == 1 ? " perfil)." : " perfis).")
+            );
+        }
+    }
+
     public List<Perfil> getPerfis() {
         return perfis;
     }
@@ -78,13 +104,7 @@ public class ContaAssinante {
         if (novoPerfil == null) {
             throw new IllegalArgumentException("O perfil não pode ser nulo.");
         }
-        if (perfis.size() >= plano.getLimiteMaximoPerfis()) {
-            throw new LimitePerfisExcedidoException(
-                "Limite de perfis atingido para o " + plano.getNome()
-                    + " (máximo de " + plano.getLimiteMaximoPerfis()
-                    + (plano.getLimiteMaximoPerfis() == 1 ? " perfil)." : " perfis).")
-            );
-        }
+        validarLimitePerfis();
         if (buscarPerfil(novoPerfil.getNome()) != null) {
             throw new IllegalArgumentException("Já existe um perfil chamado \"" + novoPerfil.getNome() + "\" nesta conta.");
         }

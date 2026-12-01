@@ -10,8 +10,17 @@ import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.imageio.ImageIO;
 import br.ufc.cinetrinta.catalogo.Episodio;
 import br.ufc.cinetrinta.catalogo.Midia;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
@@ -23,8 +32,44 @@ import br.ufc.cinetrinta.usuarios.Perfil;
 public final class RenderizadorArteProcedural {
 
     private static final Map<String, BufferedImage> CACHE_POSTERES = new ConcurrentHashMap<>();
+    private static final Map<String, BufferedImage> CACHE_IMAGENS_LOCAIS = new HashMap<>();
+    private static final Set<String> IMAGENS_NAO_ENCONTRADAS = new HashSet<>();
 
     private RenderizadorArteProcedural() {
+    }
+
+    public static BufferedImage carregarImagemLocal(String caminhoOuUri) {
+        if (caminhoOuUri == null || caminhoOuUri.isBlank()) {
+            return null;
+        }
+        String chave = caminhoOuUri.trim();
+        if (CACHE_IMAGENS_LOCAIS.containsKey(chave)) {
+            return CACHE_IMAGENS_LOCAIS.get(chave);
+        }
+        if (IMAGENS_NAO_ENCONTRADAS.contains(chave)) {
+            return null;
+        }
+        BufferedImage imagem = null;
+        try {
+            if (chave.startsWith("file:/")) {
+                try (InputStream fluxo = URI.create(chave).toURL().openStream()) {
+                    imagem = ImageIO.read(fluxo);
+                }
+            } else {
+                Path caminhoLocal = Paths.get(chave);
+                if (Files.isRegularFile(caminhoLocal)) {
+                    imagem = ImageIO.read(caminhoLocal.toFile());
+                }
+            }
+        } catch (Exception ignorado) {
+            imagem = null;
+        }
+        if (imagem != null) {
+            CACHE_IMAGENS_LOCAIS.put(chave, imagem);
+        } else {
+            IMAGENS_NAO_ENCONTRADAS.add(chave);
+        }
+        return imagem;
     }
 
     public static class Particula {

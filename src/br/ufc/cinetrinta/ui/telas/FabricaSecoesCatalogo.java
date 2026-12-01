@@ -12,10 +12,10 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelListener;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.BorderFactory;
@@ -30,11 +30,9 @@ import javax.swing.JViewport;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
-import br.ufc.cinetrinta.catalogo.Genero;
 import br.ufc.cinetrinta.catalogo.Midia;
 import br.ufc.cinetrinta.catalogo.RepositorioCatalogo;
 import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
-import br.ufc.cinetrinta.ui.componentes.CarregadorImagemAssincrono;
 import br.ufc.cinetrinta.ui.componentes.CartaoPoster;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.usuarios.Perfil;
@@ -93,32 +91,18 @@ final class FabricaSecoesCatalogo {
         return resultado;
     }
 
-    static Map<Genero, List<Midia>> agruparPorGenero(List<Midia> itens) {
-        Map<Genero, List<Midia>> mapa = new LinkedHashMap<>();
-        for (Genero genero : Genero.values()) {
-            mapa.put(genero, new ArrayList<>());
-        }
-        for (Midia midia : itens) {
-            if (midia.getGenero() != null) {
-                mapa.get(midia.getGenero()).add(midia);
-            }
-        }
-        return mapa;
-    }
-
-    static List<Midia> filtrarPorBusca(List<Midia> itens, String termoBusca) {
+    static List<Midia> filtrarPorBusca(RepositorioCatalogo repositorio, String termoBusca) {
         String termo = termoBusca.toLowerCase(Locale.ROOT);
-        List<Midia> resultado = new ArrayList<>();
-        for (Midia midia : itens) {
-            if (midia.getTitulo().toLowerCase(Locale.ROOT).contains(termo)
-                || midia.getGenero().getDescricao().toLowerCase(Locale.ROOT).contains(termo)
+        Set<Midia> resultado = new LinkedHashSet<>(repositorio.buscarPorTitulo(termoBusca));
+        for (Midia midia : repositorio.listarTodas()) {
+            if (midia.getGenero().getDescricao().toLowerCase(Locale.ROOT).contains(termo)
                 || midia.getTipoMidia().toLowerCase(Locale.ROOT).contains(termo)
                 || String.valueOf(midia.getAnoLancamento()).contains(termo)
                 || TemaCineTrinta.obterRotuloAutoriaMidia(midia).toLowerCase(Locale.ROOT).contains(termo)) {
                 resultado.add(midia);
             }
         }
-        return resultado;
+        return new ArrayList<>(resultado);
     }
 
     static JPanel criarSecaoCarrossel(
@@ -126,8 +110,6 @@ final class FabricaSecoesCatalogo {
         List<Midia> midias,
         boolean modoTop10,
         Supplier<Perfil> fornecedorPerfil,
-        CarregadorImagemAssincrono carregadorImagens,
-        Supplier<Float> fornecedorBrilho,
         Consumer<Midia> aoAlternarMinhaLista,
         Consumer<Midia> aoAbrirDetalhes,
         List<JComponent> cartoesAtivos,
@@ -173,8 +155,8 @@ final class FabricaSecoesCatalogo {
         for (int i = 0; i < midias.size(); i++) {
             Midia item = midias.get(i);
             JComponent cartao = modoTop10
-                ? new CartaoPoster(i + 1, item, fornecedorPerfil, carregadorImagens, fornecedorBrilho, aoAlternarMinhaLista, aoAbrirDetalhes)
-                : new CartaoPoster(item, fornecedorPerfil, carregadorImagens, fornecedorBrilho, aoAlternarMinhaLista, aoAbrirDetalhes);
+                ? new CartaoPoster(i + 1, item, fornecedorPerfil, aoAlternarMinhaLista, aoAbrirDetalhes)
+                : new CartaoPoster(item, fornecedorPerfil, aoAlternarMinhaLista, aoAbrirDetalhes);
             if (cartoesAtivos != null) {
                 cartoesAtivos.add(cartao);
             }

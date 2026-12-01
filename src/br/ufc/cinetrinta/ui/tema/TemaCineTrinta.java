@@ -82,7 +82,6 @@ public final class TemaCineTrinta {
     public static final Font FONTE_TOP10_NORMAL = new Font("SansSerif", Font.BOLD, 196);
     public static final Font FONTE_TOP10_DEZ = new Font("SansSerif", Font.BOLD, 156);
     public static final Font FONTE_AVISO_13 = new Font("SansSerif", Font.BOLD, 13);
-    public static final Font FONTE_PREVIA_TEMPO = new Font("SansSerif", Font.BOLD, 12);
     public static final Font FONTE_TEMPO_12 = new Font("SansSerif", Font.BOLD, 12);
     public static final Font FONTE_MENU_NEGRITO = new Font("SansSerif", Font.BOLD, 12);
     public static final Font FONTE_MENU_NORMAL = new Font("SansSerif", Font.PLAIN, 12);
@@ -651,7 +650,7 @@ public final class TemaCineTrinta {
         return Math.abs(perfil.getNome().hashCode()) % 4;
     }
 
-    public static JButton criarBotaoFecharCircular(Runnable aoFechar) {
+    private static JButton criarBotaoFecharCircular(Runnable aoFechar) {
         JButton botaoFechar = new JButton() {
             @Override
             protected void paintComponent(Graphics graficos) {

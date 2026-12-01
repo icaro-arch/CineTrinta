@@ -7,7 +7,6 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.BoxLayout;
@@ -16,7 +15,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
-import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
 import br.ufc.cinetrinta.catalogo.Documentario;
 import br.ufc.cinetrinta.catalogo.Filme;
@@ -26,11 +24,9 @@ import br.ufc.cinetrinta.catalogo.RepositorioCatalogo;
 import br.ufc.cinetrinta.catalogo.Serie;
 import br.ufc.cinetrinta.engajamento.GeradorRelatorios;
 import br.ufc.cinetrinta.engajamento.ServicoAvaliacaoEFavoritos;
-import br.ufc.cinetrinta.ui.componentes.CarregadorImagemAssincrono;
 import br.ufc.cinetrinta.ui.componentes.PainelDestaque;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta.PainelRolavel;
-import br.ufc.cinetrinta.usuarios.GerenciadorUsuarios;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
 /**
@@ -39,56 +35,44 @@ import br.ufc.cinetrinta.usuarios.Perfil;
 public class PainelCatalogo extends JPanel {
 
     private final RepositorioCatalogo repositorio;
-    private final GerenciadorUsuarios gerenciadorUsuarios;
     private final ServicoAvaliacaoEFavoritos servicoEngajamento;
     private final GeradorRelatorios geradorRelatorios;
-    private final CarregadorImagemAssincrono carregadorImagens;
 
     private final Supplier<Perfil> fornecedorPerfil;
-    private final Supplier<Boolean> fornecedorModalAberto;
     private final Consumer<Midia> aoAlternarMinhaLista;
     private final Consumer<Midia> aoAbrirDetalhes;
     private final Consumer<Midia> aoReproduzirDireto;
-    private final Runnable aoSolicitarSalvamento;
     private final Runnable aoAbrirAdmin;
 
     private String abaAtiva = "Início";
     private String termoBusca = "";
-    private float faseBrilho = 0.0f;
+    private List<Midia> destaquesAtivos = new ArrayList<>();
 
     private final List<JComponent> cartoesAtivos = new ArrayList<>();
     private final BarraNavegacaoCatalogo barraNavegacao;
     private final PainelRolavel conteudoPrincipal;
     private final JScrollPane rolagemPrincipal;
     private final PainelDestaque painelDestaque;
-    private final Timer temporizadorBrilho;
 
     public PainelCatalogo(
         RepositorioCatalogo repositorio,
-        GerenciadorUsuarios gerenciadorUsuarios,
         ServicoAvaliacaoEFavoritos servicoEngajamento,
         GeradorRelatorios geradorRelatorios,
-        CarregadorImagemAssincrono carregadorImagens,
         Supplier<Perfil> fornecedorPerfil,
         Supplier<Boolean> fornecedorModalAberto,
         Consumer<Midia> aoAlternarMinhaLista,
         Consumer<Midia> aoAbrirDetalhes,
         Consumer<Midia> aoReproduzirDireto,
         Runnable aoTrocarPerfil,
-        Runnable aoSolicitarSalvamento,
         Runnable aoAbrirAdmin
     ) {
         this.repositorio = repositorio;
-        this.gerenciadorUsuarios = gerenciadorUsuarios;
         this.servicoEngajamento = servicoEngajamento != null ? servicoEngajamento : new ServicoAvaliacaoEFavoritos();
         this.geradorRelatorios = geradorRelatorios;
-        this.carregadorImagens = carregadorImagens;
         this.fornecedorPerfil = fornecedorPerfil;
-        this.fornecedorModalAberto = fornecedorModalAberto;
         this.aoAlternarMinhaLista = aoAlternarMinhaLista;
         this.aoAbrirDetalhes = aoAbrirDetalhes;
         this.aoReproduzirDireto = aoReproduzirDireto;
-        this.aoSolicitarSalvamento = aoSolicitarSalvamento;
         this.aoAbrirAdmin = aoAbrirAdmin;
 
         setLayout(new BorderLayout());
@@ -119,12 +103,11 @@ public class PainelCatalogo extends JPanel {
         conteudoPrincipal.setLayout(new BoxLayout(conteudoPrincipal, BoxLayout.Y_AXIS));
         conteudoPrincipal.setBackground(TemaCineTrinta.FUNDO_ESCURO);
 
+        this.destaquesAtivos = selecionarDestaques();
         painelDestaque = new PainelDestaque(
-            selecionarDestaques(),
-            carregadorImagens,
+            destaquesAtivos,
             fornecedorPerfil,
             fornecedorModalAberto,
-            () -> faseBrilho,
             aoReproduzirDireto,
             aoAlternarMinhaLista,
             aoAbrirDetalhes
@@ -134,19 +117,6 @@ public class PainelCatalogo extends JPanel {
         TemaCineTrinta.configurarRolagemVertical(rolagemPrincipal, TemaCineTrinta.FUNDO_ESCURO, 24);
         add(rolagemPrincipal, BorderLayout.CENTER);
 
-        temporizadorBrilho = new Timer(28, evento -> {
-            boolean modalAberto = this.fornecedorModalAberto != null && Boolean.TRUE.equals(this.fornecedorModalAberto.get());
-            if (!isShowing() || modalAberto || this.carregadorImagens == null || !this.carregadorImagens.possuiCarregamentoAtivo()) {
-                return;
-            }
-            faseBrilho = (faseBrilho + 0.018f) % 1.0f;
-            for (JComponent cartao : cartoesAtivos) {
-                if (cartao.isShowing()) {
-                    cartao.repaint();
-                }
-            }
-        });
-
         reconstruirSecoesCatalogo();
     }
 
@@ -154,14 +124,12 @@ public class PainelCatalogo extends JPanel {
         if (barraNavegacao != null) {
             barraNavegacao.definirPerfil(perfil);
         }
+        this.destaquesAtivos = selecionarDestaques();
         if (painelDestaque != null) {
-            painelDestaque.definirItensDestaque(selecionarDestaques());
+            painelDestaque.definirItensDestaque(destaquesAtivos);
             painelDestaque.sincronizarBotoesSlideAtual();
         }
         alternarAbaNavegacao("Início");
-        if (temporizadorBrilho != null && !temporizadorBrilho.isRunning()) {
-            temporizadorBrilho.start();
-        }
         rolagemPrincipal.getVerticalScrollBar().setValue(0);
         requestFocusInWindow();
     }
@@ -170,14 +138,12 @@ public class PainelCatalogo extends JPanel {
         if (painelDestaque != null) {
             painelDestaque.pararTemporizadores();
         }
-        if (temporizadorBrilho != null) {
-            temporizadorBrilho.stop();
-        }
     }
 
     public void atualizarAposMudancaCatalogo() {
+        this.destaquesAtivos = selecionarDestaques();
         if (painelDestaque != null) {
-            painelDestaque.definirItensDestaque(selecionarDestaques());
+            painelDestaque.definirItensDestaque(destaquesAtivos);
             painelDestaque.sincronizarBotoesSlideAtual();
         }
         int posicaoRolagem = rolagemPrincipal != null ? rolagemPrincipal.getVerticalScrollBar().getValue() : 0;
@@ -239,7 +205,7 @@ public class PainelCatalogo extends JPanel {
         boolean buscando = !termoBusca.isEmpty();
 
         if (painelDestaque != null) {
-            if (!buscando && "Início".equals(abaAtiva) && !selecionarDestaques().isEmpty()) {
+            if (!buscando && "Início".equals(abaAtiva) && !destaquesAtivos.isEmpty()) {
                 painelDestaque.iniciarTemporizadoresSeNecessario();
                 painelDestaque.sincronizarBotoesSlideAtual();
             } else {
@@ -248,24 +214,23 @@ public class PainelCatalogo extends JPanel {
         }
 
         if (buscando) {
-            construirResultadosBusca(todosItens);
+            construirResultadosBusca();
         } else {
             switch (abaAtiva) {
                 case "Início" -> construirVisaoInicio(todosItens, perfil);
                 case "Séries" -> construirVisaoPorTipo(todosItens, Serie.class, "Séries no Catálogo",
                     "Nenhuma série cadastrada",
-                    "Cadastre séries no Modo Administrador ou gerencie seus vídeos em Minhas Mídias.");
+                    "Cadastre séries no Modo Administrador para exibi-las aqui.");
                 case "Filmes" -> construirVisaoPorTipo(todosItens, Filme.class, "Filmes no Catálogo",
                     "Nenhum filme cadastrado",
-                    "Importe um vídeo local em Minhas Mídias ou adicione filmes no Modo Administrador.");
+                    "Cadastre filmes no Modo Administrador para exibi-los aqui.");
                 case "Documentários" -> construirVisaoPorTipo(todosItens, Documentario.class, "Documentários no Catálogo",
                     "Nenhum documentário cadastrado",
-                    "Importe vídeos em Minhas Mídias ou adicione documentários no Modo Administrador.");
+                    "Cadastre documentários no Modo Administrador para exibi-los aqui.");
                 case "Minhas Mídias" -> conteudoPrincipal.add(new PainelMinhasMidias(
-                    todosItens, perfil, repositorio, gerenciadorUsuarios, servicoEngajamento,
-                    carregadorImagens, fornecedorPerfil, () -> faseBrilho,
-                    aoAlternarMinhaLista, aoAbrirDetalhes, aoReproduzirDireto, cartoesAtivos, rolagemPrincipal,
-                    aoSolicitarSalvamento, this::atualizarAposMudancaCatalogo
+                    todosItens, perfil, repositorio, servicoEngajamento,
+                    fornecedorPerfil,
+                    aoAlternarMinhaLista, aoAbrirDetalhes, aoReproduzirDireto, cartoesAtivos, rolagemPrincipal
                 ));
                 default -> { }
             }
@@ -276,7 +241,7 @@ public class PainelCatalogo extends JPanel {
         conteudoPrincipal.repaint();
     }
 
-    private void construirResultadosBusca(List<Midia> todosItens) {
+    private void construirResultadosBusca() {
         JPanel cabecalhoBusca = new JPanel(new BorderLayout());
         cabecalhoBusca.setBackground(TemaCineTrinta.FUNDO_ESCURO);
         cabecalhoBusca.setBorder(new EmptyBorder(24, 48, 8, 48));
@@ -289,7 +254,7 @@ public class PainelCatalogo extends JPanel {
         cabecalhoBusca.add(rotuloResultado, BorderLayout.WEST);
         conteudoPrincipal.add(cabecalhoBusca);
 
-        List<Midia> encontrados = FabricaSecoesCatalogo.filtrarPorBusca(todosItens, termoBusca);
+        List<Midia> encontrados = FabricaSecoesCatalogo.filtrarPorBusca(repositorio, termoBusca);
         if (encontrados.isEmpty()) {
             conteudoPrincipal.add(FabricaSecoesCatalogo.criarEstadoVazio(
                 "Nenhum título encontrado para \"" + termoBusca + "\"",
@@ -307,13 +272,13 @@ public class PainelCatalogo extends JPanel {
     }
 
     private void construirVisaoInicio(List<Midia> todosItens, Perfil perfil) {
-        if (!selecionarDestaques().isEmpty()) {
+        if (!destaquesAtivos.isEmpty()) {
             conteudoPrincipal.add(painelDestaque);
             conteudoPrincipal.add(FabricaSecoesCatalogo.criarEspacoVertical(14));
         }
 
         List<Midia> favoritosInicio = FabricaSecoesCatalogo.obterFavoritosVisiveis(perfil, repositorio);
-        if (!favoritosInicio.isEmpty() && perfil != null) {
+        if (!favoritosInicio.isEmpty()) {
             adicionarCarrossel("Minha Lista (" + perfil.getNome() + ")", favoritosInicio, false);
         }
 
@@ -324,28 +289,13 @@ public class PainelCatalogo extends JPanel {
 
         List<Midia> top10 = geradorRelatorios.gerarTop10MaisAssistidos(todosItens);
         if (!top10.isEmpty()) {
-            adicionarCarrossel("Top 10 Mais Assistidos (RF03)", top10, true);
+            adicionarCarrossel("Mais Assistidos", top10, true);
         }
 
-        List<Midia> filmes = FabricaSecoesCatalogo.filtrarPorTipo(todosItens, Filme.class);
-        if (!filmes.isEmpty()) {
-            adicionarCarrossel("Filmes em Destaque", filmes, false);
-        }
-
-        List<Midia> series = FabricaSecoesCatalogo.filtrarPorTipo(todosItens, Serie.class);
-        if (!series.isEmpty()) {
-            adicionarCarrossel("Séries no Catálogo", series, false);
-        }
-
-        List<Midia> docs = FabricaSecoesCatalogo.filtrarPorTipo(todosItens, Documentario.class);
-        if (!docs.isEmpty()) {
-            adicionarCarrossel("Documentários & Especiais", docs, false);
-        }
-
-        Map<Genero, List<Midia>> porGenero = FabricaSecoesCatalogo.agruparPorGenero(todosItens);
-        for (Map.Entry<Genero, List<Midia>> entrada : porGenero.entrySet()) {
-            if (!entrada.getValue().isEmpty()) {
-                adicionarCarrossel(entrada.getKey().getDescricao(), entrada.getValue(), false);
+        for (Genero genero : Genero.values()) {
+            List<Midia> doGenero = repositorio.filtrarPorGenero(genero);
+            if (!doGenero.isEmpty()) {
+                adicionarCarrossel(genero.getDescricao(), doGenero, false);
             }
         }
 
@@ -353,13 +303,7 @@ public class PainelCatalogo extends JPanel {
             conteudoPrincipal.add(FabricaSecoesCatalogo.criarEspacoVertical(26));
             conteudoPrincipal.add(criarEstadoVazioAtalhos(
                 "Nenhum título no catálogo local",
-                "Importe vídeos locais em Minhas Mídias ou cadastre títulos no Modo Administrador."
-            ));
-        } else if (selecionarDestaques().isEmpty() && top10.isEmpty() && filmes.isEmpty() && series.isEmpty() && docs.isEmpty()) {
-            conteudoPrincipal.add(FabricaSecoesCatalogo.criarEspacoVertical(26));
-            conteudoPrincipal.add(criarEstadoVazioAtalhos(
-                "Nenhum título disponível para este perfil",
-                "A classificação indicativa ocultou os títulos atuais. Importe ou cadastre mídias adequadas ao perfil."
+                "Cadastre títulos no Modo Administrador ou carregue o catálogo de demonstração."
             ));
         }
     }
@@ -386,8 +330,6 @@ public class PainelCatalogo extends JPanel {
             itens,
             modoTop10,
             fornecedorPerfil,
-            carregadorImagens,
-            () -> faseBrilho,
             aoAlternarMinhaLista,
             aoAbrirDetalhes,
             cartoesAtivos,
@@ -399,7 +341,7 @@ public class PainelCatalogo extends JPanel {
         return FabricaSecoesCatalogo.criarEstadoVazio(
             titulo,
             mensagem,
-            "Ir para Minhas Mídias (+ Importar Vídeo)",
+            "Ir para Minhas Mídias",
             () -> alternarAbaNavegacao("Minhas Mídias"),
             aoAbrirAdmin != null ? "Abrir Modo Administrador" : null,
             aoAbrirAdmin

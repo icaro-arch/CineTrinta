@@ -16,7 +16,7 @@ public class ServicoAvaliacaoEFavoritos {
 
     private final List<Avaliacao> todasAvaliacoes = new ArrayList<>();
 
-    public synchronized void registrarAvaliacao(Perfil perfil, Midia midia, int estrelas, String comentario)
+    public void registrarAvaliacao(Perfil perfil, Midia midia, int estrelas, String comentario)
             throws ConsumoMinimoInsuficienteException {
         if (perfil == null || midia == null) {
             throw new IllegalArgumentException("Perfil e mídia são obrigatórios para avaliar.");
@@ -42,7 +42,7 @@ public class ServicoAvaliacaoEFavoritos {
         midia.setMediaAvaliacoes(calcularMediaAvaliacoes(midia.getId()));
     }
 
-    public synchronized double calcularMediaAvaliacoes(String idMidia) {
+    public double calcularMediaAvaliacoes(String idMidia) {
         if (idMidia == null || idMidia.isBlank()) {
             return 0.0;
         }
@@ -57,7 +57,7 @@ public class ServicoAvaliacaoEFavoritos {
         return quantidade == 0 ? 0.0 : (double) soma / quantidade;
     }
 
-    public synchronized List<Avaliacao> listarAvaliacoesDaMidia(String idMidia) {
+    public List<Avaliacao> listarAvaliacoesDaMidia(String idMidia) {
         List<Avaliacao> resultado = new ArrayList<>();
         if (idMidia == null || idMidia.isBlank()) {
             return resultado;
@@ -70,11 +70,11 @@ public class ServicoAvaliacaoEFavoritos {
         return resultado;
     }
 
-    public synchronized List<Avaliacao> listarTodasAvaliacoes() {
+    public List<Avaliacao> listarTodasAvaliacoes() {
         return new ArrayList<>(todasAvaliacoes);
     }
 
-    public synchronized void carregarAvaliacoes(List<Avaliacao> avaliacoes) {
+    public void carregarAvaliacoes(List<Avaliacao> avaliacoes) {
         todasAvaliacoes.clear();
         if (avaliacoes != null) {
             todasAvaliacoes.addAll(avaliacoes);

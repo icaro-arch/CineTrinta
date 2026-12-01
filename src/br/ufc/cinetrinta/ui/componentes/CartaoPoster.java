@@ -36,8 +36,6 @@ public class CartaoPoster extends JPanel {
     private final int posicaoTop10;
     private final Midia midia;
     private final Supplier<Perfil> fornecedorPerfil;
-    private final CarregadorImagemAssincrono carregadorImagens;
-    private final Supplier<Float> fornecedorBrilho;
     private float progressoHover = 0.0f;
     private float alvoHover = 0.0f;
     private boolean botaoListaSobreposto = false;
@@ -48,36 +46,26 @@ public class CartaoPoster extends JPanel {
     public CartaoPoster(
         Midia midia,
         Supplier<Perfil> fornecedorPerfil,
-        CarregadorImagemAssincrono carregadorImagens,
-        Supplier<Float> fornecedorBrilho,
         Consumer<Midia> aoAlternarMinhaLista,
         Consumer<Midia> aoAbrirDetalhes
     ) {
-        this(0, midia, fornecedorPerfil, carregadorImagens, fornecedorBrilho, aoAlternarMinhaLista, aoAbrirDetalhes);
+        this(0, midia, fornecedorPerfil, aoAlternarMinhaLista, aoAbrirDetalhes);
     }
 
     public CartaoPoster(
         int posicaoTop10,
         Midia midia,
         Supplier<Perfil> fornecedorPerfil,
-        CarregadorImagemAssincrono carregadorImagens,
-        Supplier<Float> fornecedorBrilho,
         Consumer<Midia> aoAlternarMinhaLista,
         Consumer<Midia> aoAbrirDetalhes
     ) {
         this.posicaoTop10 = posicaoTop10;
         this.midia = midia;
         this.fornecedorPerfil = fornecedorPerfil;
-        this.carregadorImagens = carregadorImagens;
-        this.fornecedorBrilho = fornecedorBrilho;
 
         setPreferredSize(posicaoTop10 > 0 ? new Dimension(264, 266) : new Dimension(208, 266));
         setOpaque(false);
         setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        if (carregadorImagens != null && midia.getCaminhoPoster() != null && !midia.getCaminhoPoster().isEmpty()) {
-            carregadorImagens.solicitarImagem(midia.getCaminhoPoster(), this::repaint);
-        }
 
         temporizadorHover = new Timer(16, evento -> {
             float diferenca = alvoHover - progressoHover;
@@ -192,13 +180,12 @@ public class CartaoPoster extends JPanel {
             altura = getHeight() - (margem * 2);
         }
 
-        float brilho = fornecedorBrilho != null ? fornecedorBrilho.get() : 0.0f;
         Perfil perfil = fornecedorPerfil != null ? fornecedorPerfil.get() : null;
-        pintarConteudoPoster(g2, perfil, x, y, largura, altura, brilho);
+        pintarConteudoPoster(g2, perfil, x, y, largura, altura);
         g2.dispose();
     }
 
-    private void pintarConteudoPoster(Graphics2D g2, Perfil perfil, int x, int y, int largura, int altura, float brilho) {
+    private void pintarConteudoPoster(Graphics2D g2, Perfil perfil, int x, int y, int largura, int altura) {
         for (int s = 4; s >= 1; s--) {
             int alfaSombra = Math.round((12 + 36 * progressoHover) * (5 - s) / 4f);
             g2.setColor(new Color(0, 0, 0, Math.min(255, alfaSombra)));
@@ -209,14 +196,11 @@ public class CartaoPoster extends JPanel {
         Shape recorteAnterior = g2.getClip();
         g2.clip(formaCartao);
 
-        BufferedImage posterCarregado = carregadorImagens != null ? carregadorImagens.obterSePronta(midia.getCaminhoPoster()) : null;
+        BufferedImage posterCarregado = RenderizadorArteProcedural.carregarImagemLocal(midia.getCaminhoPoster());
         if (posterCarregado != null) {
             RenderizadorArteProcedural.desenharImagemPreenchida(g2, posterCarregado, x, y, largura, altura);
         } else {
             RenderizadorArteProcedural.pintarArtePosterEmCache(g2, midia, x, y, largura, altura);
-            if (carregadorImagens != null && carregadorImagens.estaCarregando(midia.getCaminhoPoster())) {
-                CarregadorImagemAssincrono.pintarBrilhoDeslizante(g2, x, y, largura, altura, brilho, 22);
-            }
         }
 
         GradientPaint sombraInferior = new GradientPaint(

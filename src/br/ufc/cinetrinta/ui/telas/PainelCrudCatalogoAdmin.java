@@ -13,15 +13,17 @@ import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.Window;
+import java.awt.event.KeyEvent;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -29,11 +31,14 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.JViewport;
+import javax.swing.KeyStroke;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
+import br.ufc.cinetrinta.catalogo.CatalogoDemonstracao;
 import br.ufc.cinetrinta.catalogo.ClassificacaoIndicativa;
 import br.ufc.cinetrinta.catalogo.Documentario;
 import br.ufc.cinetrinta.catalogo.Episodio;
@@ -43,11 +48,9 @@ import br.ufc.cinetrinta.catalogo.Midia;
 import br.ufc.cinetrinta.catalogo.RepositorioCatalogo;
 import br.ufc.cinetrinta.catalogo.Serie;
 import br.ufc.cinetrinta.catalogo.Temporada;
-import br.ufc.cinetrinta.main.Main;
 import br.ufc.cinetrinta.ui.componentes.AlertasInterface;
 import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
 import br.ufc.cinetrinta.ui.componentes.GerenciadorLayoutQuebra;
-import br.ufc.cinetrinta.ui.reprodutor.AuxiliarArquivoMidia;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta.PainelRolavel;
 import br.ufc.cinetrinta.usuarios.ContaAssinante;
@@ -63,7 +66,6 @@ final class PainelCrudCatalogoAdmin extends JPanel {
     private final Runnable aoAlterarDados;
 
     private final JComboBox<String> caixaTipo = new JComboBox<>(new String[]{"Filme", "Série", "Documentário"});
-    private final JTextField campoId = TemaCineTrinta.criarCampoTexto();
     private final JTextField campoTitulo = TemaCineTrinta.criarCampoTexto();
     private final JTextArea areaSinopse = TemaCineTrinta.criarAreaTexto();
     private final JComboBox<Genero> caixaGenero = new JComboBox<>(Genero.values());
@@ -78,7 +80,6 @@ final class PainelCrudCatalogoAdmin extends JPanel {
     private final DefaultListModel<Midia> modeloListaCatalogo = new DefaultListModel<>();
     private final JList<Midia> listaCatalogo = new JList<>(modeloListaCatalogo);
     private final BotaoEstilizado botaoGerenciarEpisodios = new BotaoEstilizado("Episódios...", new Color(46, 48, 60), Color.WHITE, BotaoEstilizado.TipoIcone.NENHUM);
-    private final AtomicInteger fichaAnaliseDuracao = new AtomicInteger(0);
 
     private String idEmEdicao = null;
     private List<Temporada> rascunhoTemporadas = null;
@@ -108,7 +109,7 @@ final class PainelCrudCatalogoAdmin extends JPanel {
     }
 
     private JPanel construirCartao() {
-        JPanel cartao = TemaCineTrinta.criarCartaoSuperficie("Gestão do Catálogo (RF01 — CRUD)");
+        JPanel cartao = TemaCineTrinta.criarCartaoSuperficie("Catálogo de Mídias");
 
         TemaCineTrinta.estilizarCaixaSelecao(caixaTipo);
         TemaCineTrinta.estilizarCaixaSelecao(caixaGenero);
@@ -123,7 +124,13 @@ final class PainelCrudCatalogoAdmin extends JPanel {
         formularioTopo.add(construirLinhasFormulario());
         formularioTopo.add(construirBotoesFormulario());
 
-        PainelRolavel interno = new PainelRolavel();
+        PainelRolavel interno = new PainelRolavel() {
+            @Override
+            public boolean getScrollableTracksViewportHeight() {
+                return getParent() instanceof JViewport viewport
+                    && viewport.getHeight() > getPreferredSize().height;
+            }
+        };
         interno.setLayout(new BorderLayout(0, 8));
         interno.setOpaque(false);
         interno.add(formularioTopo, BorderLayout.NORTH);
@@ -141,17 +148,14 @@ final class PainelCrudCatalogoAdmin extends JPanel {
         formulario.setLayout(new BoxLayout(formulario, BoxLayout.Y_AXIS));
         formulario.setOpaque(false);
 
-        JPanel linha1 = criarLinhaDuasColunas(
-            TemaCineTrinta.envolverCampoComRotulo("Tipo da Mídia", caixaTipo),
-            TemaCineTrinta.envolverCampoComRotulo("ID (opcional / auto)", campoId)
-        );
+        JPanel linha1 = TemaCineTrinta.envolverCampoComRotulo("Tipo da Mídia", caixaTipo);
         JPanel linha2 = criarLinhaDuasColunas(
             TemaCineTrinta.envolverCampoComRotulo("Título", campoTitulo),
             TemaCineTrinta.envolverCampoComRotulo("Ano de Lançamento", campoAno)
         );
         JPanel linha3 = criarLinhaDuasColunas(
             TemaCineTrinta.envolverCampoComRotulo("Gênero", caixaGenero),
-            TemaCineTrinta.envolverCampoComRotulo("Classificação (RN02)", caixaClassificacao)
+            TemaCineTrinta.envolverCampoComRotulo("Classificação Indicativa", caixaClassificacao)
         );
         JPanel linha4 = criarLinhaDuasColunas(
             TemaCineTrinta.envolverCampoComRotulo(rotuloCampoEspecifico, campoEspecifico),
@@ -167,16 +171,13 @@ final class PainelCrudCatalogoAdmin extends JPanel {
         caixaSinopse.setBorder(new EmptyBorder(3, 4, 3, 4));
         caixaSinopse.add(rolagemSinopse, BorderLayout.CENTER);
 
-        JPanel topoPoster = new JPanel(new BorderLayout());
-        topoPoster.setOpaque(false);
-        topoPoster.add(criarLinhaProcurar(campoPoster, "Selecionar Imagem de Pôster", false, "png", "jpg", "jpeg", "webp"), BorderLayout.NORTH);
-
         JPanel linha5 = criarLinhaDuasColunas(
             TemaCineTrinta.envolverCampoComRotulo("Sinopse", caixaSinopse),
-            TemaCineTrinta.envolverCampoComRotulo("Pôster (caminho local)", topoPoster)
+            TemaCineTrinta.envolverCampoComRotulo("Pôster (caminho local)",
+                criarLinhaProcurar(campoPoster, "Selecionar Imagem de Pôster", "png", "jpg", "jpeg", "webp"))
         );
 
-        JPanel linhaCaminhoMidia = criarLinhaProcurar(campoCaminhoMidia, "Selecionar Vídeo Local", true, "mp4", "m4v", "mkv", "avi", "mov");
+        JPanel linhaCaminhoMidia = criarLinhaProcurar(campoCaminhoMidia, "Selecionar Vídeo Local", "mp4", "m4v", "mkv", "avi", "mov");
 
         formulario.add(linha1);
         formulario.add(Box.createVerticalStrut(7));
@@ -203,7 +204,6 @@ final class PainelCrudCatalogoAdmin extends JPanel {
     private JPanel criarLinhaProcurar(
         JTextField campoAlvo,
         String tituloDialogo,
-        boolean detectarDuracaoAutomaticamente,
         String... extensoes
     ) {
         JPanel linha = new JPanel(new BorderLayout(6, 0));
@@ -211,7 +211,7 @@ final class PainelCrudCatalogoAdmin extends JPanel {
         BotaoEstilizado botaoProcurar = new BotaoEstilizado("Procurar...", new Color(46, 48, 60), Color.WHITE, BotaoEstilizado.TipoIcone.NENHUM);
         botaoProcurar.setFont(TemaCineTrinta.FONTE_CARTAO_SUBTITULO);
         botaoProcurar.setBorder(new EmptyBorder(6, 12, 6, 12));
-        botaoProcurar.addActionListener(evento -> escolherArquivo(tituloDialogo, campoAlvo, detectarDuracaoAutomaticamente, extensoes));
+        botaoProcurar.addActionListener(evento -> escolherArquivo(tituloDialogo, campoAlvo, extensoes));
         linha.add(campoAlvo, BorderLayout.CENTER);
         linha.add(botaoProcurar, BorderLayout.EAST);
         return linha;
@@ -262,7 +262,6 @@ final class PainelCrudCatalogoAdmin extends JPanel {
         BotaoEstilizado botaoPopularDemo = new BotaoEstilizado("Popular Catálogo Demo", new Color(46, 86, 58), Color.WHITE, BotaoEstilizado.TipoIcone.ADICIONAR);
         botaoPopularDemo.setFont(TemaCineTrinta.FONTE_CARTAO_SUBTITULO);
         botaoPopularDemo.setBorder(new EmptyBorder(7, 28, 7, 12));
-        botaoPopularDemo.setToolTipText("Adiciona filmes, séries e documentários de demonstração com trocadilhos de Trinta");
         botaoPopularDemo.addActionListener(evento -> popularCatalogoDemonstracao());
 
         BotaoEstilizado botaoEditar = new BotaoEstilizado("Editar Selecionada", new Color(44, 46, 58), Color.WHITE, BotaoEstilizado.TipoIcone.NENHUM);
@@ -296,6 +295,9 @@ final class PainelCrudCatalogoAdmin extends JPanel {
         String tipo = (String) caixaTipo.getSelectedItem();
         boolean ehSerie = "Série".equals(tipo);
         botaoGerenciarEpisodios.setVisible(ehSerie);
+        boolean serieComEstrutura = ehSerie && ((rascunhoTemporadas != null && !rascunhoTemporadas.isEmpty())
+            || (idEmEdicao != null && repositorio.buscarPorId(idEmEdicao) instanceof Serie antiga && !antiga.getTemporadas().isEmpty()));
+        campoDuracaoOuTemps.setEditable(!serieComEstrutura);
         if (ehSerie) {
             rotuloCampoEspecifico.setText("Criador / Showrunner");
             rotuloCampoDuracao.setText("Qtd Temporadas");
@@ -344,10 +346,7 @@ final class PainelCrudCatalogoAdmin extends JPanel {
             return;
         }
 
-        String id = idEmEdicao != null ? idEmEdicao
-            : (campoId.getText().trim().isEmpty()
-                ? "MID-" + (System.currentTimeMillis() % 100000)
-                : campoId.getText().trim());
+        String id = idEmEdicao != null ? idEmEdicao : gerarIdUnico();
 
         Midia nova = construirMidiaFormulario(id, titulo, sinopse, ano, valorNumerico);
 
@@ -355,19 +354,21 @@ final class PainelCrudCatalogoAdmin extends JPanel {
             repositorio.atualizarMidia(idEmEdicao, nova);
             sincronizarFavoritosContas(idEmEdicao, nova);
         } else {
-            if (repositorio.buscarPorId(id) != null) {
-                AlertasInterface.exibirErro(
-                    SwingUtilities.getWindowAncestor(this),
-                    "ID Duplicado",
-                    "Já existe uma mídia com o ID \"" + id + "\"."
-                );
-                return;
-            }
             repositorio.cadastrarMidia(nova);
         }
 
         limparFormulario();
         notificarAlteracaoDados();
+    }
+
+    private String gerarIdUnico() {
+        long base = System.currentTimeMillis() % 100000;
+        String candidato = "MID-" + base;
+        int sufixo = 1;
+        while (repositorio.buscarPorId(candidato) != null) {
+            candidato = "MID-" + base + "-" + sufixo++;
+        }
+        return candidato;
     }
 
     private Midia construirMidiaFormulario(String id, String titulo, String sinopse, int ano, int valorNumerico) {
@@ -440,18 +441,40 @@ final class PainelCrudCatalogoAdmin extends JPanel {
         }
 
         JDialog dialogo = new JDialog(proprietario, "Gerenciar Episódios", Dialog.ModalityType.APPLICATION_MODAL);
-        dialogo.setSize(560, 420);
+        dialogo.setUndecorated(true);
+        dialogo.setSize(580, 440);
         dialogo.setLocationRelativeTo(this);
 
         JPanel raiz = new JPanel(new BorderLayout(0, 10));
         raiz.setBackground(TemaCineTrinta.FUNDO_SUPERFICIE);
-        raiz.setBorder(new EmptyBorder(16, 18, 16, 18));
+        raiz.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(62, 64, 78), 1),
+            new EmptyBorder(16, 18, 16, 18)
+        ));
+        raiz.registerKeyboardAction(
+            evento -> dialogo.dispose(),
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
+            JComponent.WHEN_IN_FOCUSED_WINDOW
+        );
 
         DefaultListModel<String> modeloListaEp = new DefaultListModel<>();
         JList<String> listaEp = new JList<>(modeloListaEp);
         listaEp.setBackground(new Color(17, 18, 24));
         listaEp.setForeground(TemaCineTrinta.TEXTO_BRANCO);
+        listaEp.setSelectionBackground(TemaCineTrinta.VERMELHO_MARCA);
+        listaEp.setSelectionForeground(Color.WHITE);
         listaEp.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
+        listaEp.setCellRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                JLabel item = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, false);
+                item.setBorder(new EmptyBorder(6, 10, 6, 10));
+                item.setOpaque(true);
+                item.setBackground(isSelected ? TemaCineTrinta.VERMELHO_MARCA : (index % 2 == 0 ? new Color(17, 18, 24) : new Color(22, 24, 32)));
+                item.setForeground(isSelected ? Color.WHITE : TemaCineTrinta.TEXTO_BRANCO);
+                return item;
+            }
+        });
 
         Runnable recarregarLista = () -> {
             modeloListaEp.clear();
@@ -462,6 +485,7 @@ final class PainelCrudCatalogoAdmin extends JPanel {
                 }
             }
             campoDuracaoOuTemps.setText(String.valueOf(Math.max(1, rascunhoTemporadas.size())));
+            campoDuracaoOuTemps.setEditable(false);
         };
         recarregarLista.run();
 
@@ -542,14 +566,18 @@ final class PainelCrudCatalogoAdmin extends JPanel {
         rodape.add(botoes, BorderLayout.SOUTH);
 
         JScrollPane rolagemListaEp = new JScrollPane(listaEp);
-        TemaCineTrinta.configurarRolagemVertical(rolagemListaEp, new Color(17, 18, 24), 0);
+        TemaCineTrinta.configurarRolagemVertical(rolagemListaEp, new Color(17, 18, 24), 16);
         rolagemListaEp.setBorder(BorderFactory.createLineBorder(new Color(52, 54, 66)));
 
+        JPanel topoDialogo = new JPanel(new BorderLayout());
+        topoDialogo.setOpaque(false);
         JLabel cabecalho = new JLabel("Episódios da Série");
         cabecalho.setFont(new Font("SansSerif", Font.BOLD, 16));
         cabecalho.setForeground(TemaCineTrinta.TEXTO_BRANCO);
+        topoDialogo.add(cabecalho, BorderLayout.WEST);
+        topoDialogo.add(TemaCineTrinta.criarPainelBotaoFechar(dialogo::dispose), BorderLayout.EAST);
 
-        raiz.add(cabecalho, BorderLayout.NORTH);
+        raiz.add(topoDialogo, BorderLayout.NORTH);
         raiz.add(rolagemListaEp, BorderLayout.CENTER);
         raiz.add(rodape, BorderLayout.SOUTH);
         dialogo.setContentPane(raiz);
@@ -563,8 +591,6 @@ final class PainelCrudCatalogoAdmin extends JPanel {
         }
         idEmEdicao = selecionada.getId();
         rascunhoTemporadas = null;
-        campoId.setText(selecionada.getId());
-        campoId.setEnabled(false);
         campoTitulo.setText(selecionada.getTitulo());
         areaSinopse.setText(selecionada.getSinopse());
         areaSinopse.setCaretPosition(0);
@@ -586,11 +612,12 @@ final class PainelCrudCatalogoAdmin extends JPanel {
             caixaTipo.setSelectedItem("Série");
             campoEspecifico.setText(serie.getCriador());
             campoDuracaoOuTemps.setText(String.valueOf(Math.max(1, serie.getTemporadas().size())));
+            campoDuracaoOuTemps.setEditable(serie.getTemporadas().isEmpty());
         }
     }
 
     private void popularCatalogoDemonstracao() {
-        int adicionados = Main.popularCatalogoDemonstracao(repositorio);
+        int adicionados = CatalogoDemonstracao.popular(repositorio);
         notificarAlteracaoDados();
         Window proprietario = SwingUtilities.getWindowAncestor(this);
         if (adicionados > 0) {
@@ -642,8 +669,6 @@ final class PainelCrudCatalogoAdmin extends JPanel {
     private void limparFormulario() {
         idEmEdicao = null;
         rascunhoTemporadas = null;
-        campoId.setEnabled(true);
-        campoId.setText("");
         campoTitulo.setText("");
         areaSinopse.setText("");
         campoEspecifico.setText("");
@@ -656,7 +681,6 @@ final class PainelCrudCatalogoAdmin extends JPanel {
     private void escolherArquivo(
         String tituloDialogo,
         JTextField campoAlvo,
-        boolean detectarDuracaoAutomaticamente,
         String... extensoes
     ) {
         File escolhido = AlertasInterface.escolherArquivoLocal(
@@ -665,25 +689,8 @@ final class PainelCrudCatalogoAdmin extends JPanel {
             campoAlvo.getText(),
             extensoes
         );
-        if (escolhido == null) {
-            return;
-        }
-        String caminhoAbsoluto = escolhido.getAbsolutePath();
-        campoAlvo.setText(caminhoAbsoluto);
-
-        if (detectarDuracaoAutomaticamente && !"Série".equals(caixaTipo.getSelectedItem())) {
-            int token = fichaAnaliseDuracao.incrementAndGet();
-            AuxiliarArquivoMidia.detectarDuracaoMinutosAssincrono(escolhido.toPath()).thenAccept(optMin -> {
-                if (optMin.isPresent()) {
-                    SwingUtilities.invokeLater(() -> {
-                        if (token == fichaAnaliseDuracao.get()
-                            && caminhoAbsoluto.equals(campoCaminhoMidia.getText().trim())
-                            && !"Série".equals(caixaTipo.getSelectedItem())) {
-                            campoDuracaoOuTemps.setText(String.valueOf(optMin.getAsInt()));
-                        }
-                    });
-                }
-            });
+        if (escolhido != null) {
+            campoAlvo.setText(escolhido.getAbsolutePath());
         }
     }
 

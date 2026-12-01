@@ -101,7 +101,7 @@ final class SecaoAvaliacoesMidia extends JPanel {
     }
 
     private void construirInterface() {
-        JLabel rotuloTitulo = new JLabel("Avaliações e Resenhas (RF03 • RN03)");
+        JLabel rotuloTitulo = new JLabel("Avaliações");
         rotuloTitulo.setFont(new Font("SansSerif", Font.BOLD, 20));
         rotuloTitulo.setForeground(TemaCineTrinta.TEXTO_BRANCO);
         rotuloTitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -187,9 +187,6 @@ final class SecaoAvaliacoesMidia extends JPanel {
             return;
         }
         String comentario = campoComentario.getText().trim();
-        if (comentario.isEmpty()) {
-            comentario = "Avaliação de " + estrelasSelecionadas + " estrelas.";
-        }
         try {
             servicoEngajamento.registrarAvaliacao(perfilAtivo, midia, estrelasSelecionadas, comentario);
             campoComentario.setText("");
@@ -200,9 +197,9 @@ final class SecaoAvaliacoesMidia extends JPanel {
             if (aoAlterarEstado != null) {
                 aoAlterarEstado.run();
             }
-            AlertasInterface.exibirInformacao(proprietario, "Avaliação Registrada", "Sua nota e resenha foram publicadas com sucesso!");
+            AlertasInterface.exibirInformacao(proprietario, "Avaliação Registrada", "Sua avaliação foi publicada com sucesso!");
         } catch (ConsumoMinimoInsuficienteException ex) {
-            AlertasInterface.exibirErro(proprietario, "Avaliação Bloqueada (RN03)", ex.getMessage());
+            AlertasInterface.exibirErro(proprietario, "Avaliação Bloqueada", ex.getMessage());
         }
     }
 
@@ -217,7 +214,7 @@ final class SecaoAvaliacoesMidia extends JPanel {
         painelListaAvaliacoes.removeAll();
         List<Avaliacao> avaliacoes = servicoEngajamento.listarAvaliacoesDaMidia(midia.getId());
         if (avaliacoes.isEmpty()) {
-            JLabel vazio = new JLabel("Seja o primeiro a avaliar após assistir 20% da obra.");
+            JLabel vazio = new JLabel("Nenhuma avaliação registrada ainda.");
             vazio.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
             vazio.setForeground(TemaCineTrinta.TEXTO_SUAVE);
             painelListaAvaliacoes.add(vazio);
@@ -238,18 +235,19 @@ final class SecaoAvaliacoesMidia extends JPanel {
                 topo.setFont(TemaCineTrinta.FONTE_MENU_NEGRITO);
                 topo.setForeground(TemaCineTrinta.DOURADO_ESTRELA);
 
-                JTextArea corpo = new JTextArea(av.getComentario());
-                corpo.setEditable(false);
-                corpo.setFocusable(false);
-                corpo.setOpaque(false);
-                corpo.setLineWrap(true);
-                corpo.setWrapStyleWord(true);
-                corpo.setBorder(null);
-                corpo.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
-                corpo.setForeground(TemaCineTrinta.TEXTO_BRANCO);
-
                 linha.add(topo, BorderLayout.NORTH);
-                linha.add(corpo, BorderLayout.CENTER);
+                if (av.getComentario() != null && !av.getComentario().isBlank()) {
+                    JTextArea corpo = new JTextArea(av.getComentario());
+                    corpo.setEditable(false);
+                    corpo.setFocusable(false);
+                    corpo.setOpaque(false);
+                    corpo.setLineWrap(true);
+                    corpo.setWrapStyleWord(true);
+                    corpo.setBorder(null);
+                    corpo.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
+                    corpo.setForeground(TemaCineTrinta.TEXTO_BRANCO);
+                    linha.add(corpo, BorderLayout.CENTER);
+                }
                 painelListaAvaliacoes.add(linha);
                 painelListaAvaliacoes.add(Box.createRigidArea(new Dimension(0, 6)));
             }

@@ -19,6 +19,7 @@ import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import br.ufc.cinetrinta.catalogo.CatalogoDemonstracao;
 import br.ufc.cinetrinta.catalogo.ClassificacaoIndicativa;
 import br.ufc.cinetrinta.catalogo.Documentario;
 import br.ufc.cinetrinta.catalogo.Episodio;
@@ -29,12 +30,10 @@ import br.ufc.cinetrinta.catalogo.Serie;
 import br.ufc.cinetrinta.catalogo.Temporada;
 import br.ufc.cinetrinta.engajamento.GeradorRelatorios;
 import br.ufc.cinetrinta.engajamento.ServicoAvaliacaoEFavoritos;
-import br.ufc.cinetrinta.main.Main;
 import br.ufc.cinetrinta.persistencia.PersistenciaArquivoTexto;
 import br.ufc.cinetrinta.player.EstadoPlayer;
 import br.ufc.cinetrinta.player.MotorReproducao;
 import br.ufc.cinetrinta.ui.TelaPrincipalController;
-import br.ufc.cinetrinta.ui.componentes.CarregadorImagemAssincrono;
 import br.ufc.cinetrinta.ui.reprodutor.DialogoReprodutorCineTrinta;
 import br.ufc.cinetrinta.ui.telas.DialogoDetalhesMidia;
 import br.ufc.cinetrinta.ui.telas.PainelAdministracao;
@@ -119,13 +118,20 @@ public class TesteIntegracaoInterfaceSwing {
                 selecaoPerfil.setSize(960, 640);
                 aplicarLayoutRecursivo(selecaoPerfil);
                 pintarEmBuffer(selecaoPerfil);
-                if (buscarBotao(selecaoPerfil, "Modo Administrador") == null) {
-                    throw new AssertionError("Botão Modo Administrador ausente em PainelSelecaoPerfil");
+                if (buscarBotao(selecaoPerfil, "Modo Administrador") == null
+                    || buscarBotao(selecaoPerfil, "Minha Conta") == null) {
+                    throw new AssertionError("Botões esperados ausentes em PainelSelecaoPerfil");
+                }
+                JPanel topoSelecao = (JPanel) selecaoPerfil.getComponent(0);
+                Component topoOeste = ((BorderLayout) topoSelecao.getLayout()).getLayoutComponent(BorderLayout.WEST);
+                Component topoLeste = ((BorderLayout) topoSelecao.getLayout()).getLayoutComponent(BorderLayout.EAST);
+                if (topoOeste.getX() + topoOeste.getWidth() > topoLeste.getX()) {
+                    throw new AssertionError("Sobreposição na barra superior de PainelSelecaoPerfil em 960px");
                 }
 
                 PainelCatalogo catalogo = new PainelCatalogo(
-                    repositorio, usuarios, servico, relatorios, new CarregadorImagemAssincrono(),
-                    () -> perfil, () -> false, m -> {}, m -> {}, m -> {}, () -> {}, () -> {}, () -> {}
+                    repositorio, servico, relatorios,
+                    () -> perfil, () -> false, m -> {}, m -> {}, m -> {}, () -> {}, () -> {}
                 );
                 catalogo.aoAtivar(perfil);
                 for (int[] dim : new int[][]{{960, 640}, {1280, 840}}) {
@@ -151,12 +157,9 @@ public class TesteIntegracaoInterfaceSwing {
                 abaMinhasMidias.dispatchEvent(new MouseEvent(abaMinhasMidias, MouseEvent.MOUSE_CLICKED, System.currentTimeMillis(), 0, 5, 5, 1, false));
                 aplicarLayoutRecursivo(catalogo);
                 pintarEmBuffer(catalogo);
-                if (buscarBotao(catalogo, "Importar Vídeo Local") == null) {
-                    throw new AssertionError("Botão 'Importar Vídeo Local' esperado em Minhas Mídias");
-                }
-                JLabel h1 = buscarRotulo(catalogo, "1. Continuar Assistindo (Em Andamento)");
-                JLabel h2 = buscarRotulo(catalogo, "2. Minha Lista (Favoritos)");
-                JLabel h3 = buscarRotulo(catalogo, "3. Histórico & Avaliações (RN03)");
+                JLabel h1 = buscarRotulo(catalogo, "Continuar Assistindo");
+                JLabel h2 = buscarRotulo(catalogo, "Minha Lista");
+                JLabel h3 = buscarRotulo(catalogo, "Histórico & Avaliações");
                 if (h1 == null || h2 == null || h3 == null) {
                     throw new AssertionError("Títulos de seção ausentes em Minhas Mídias");
                 }
@@ -195,7 +198,7 @@ public class TesteIntegracaoInterfaceSwing {
                 }
 
                 DialogoDetalhesMidia detalhes = new DialogoDetalhesMidia(
-                    controlador, filme, perfil, servico, new CarregadorImagemAssincrono(),
+                    controlador, filme, perfil, servico,
                     (m, t, e) -> {}, () -> {}
                 );
                 detalhes.setModal(false);
@@ -216,7 +219,7 @@ public class TesteIntegracaoInterfaceSwing {
                 aplicarLayoutRecursivo(reprodutor);
                 pintarEmBuffer(reprodutor);
 
-                BorderLayout layoutHud = (BorderLayout) ((Container) reprodutor.getContentPane()).getLayout();
+                BorderLayout layoutHud = (BorderLayout) reprodutor.getContentPane().getLayout();
                 Container barraTopo = (Container) layoutHud.getLayoutComponent(BorderLayout.NORTH);
                 Container barraBase = (Container) layoutHud.getLayoutComponent(BorderLayout.SOUTH);
                 if (buscarBotao(barraTopo, "1.0x") != null) {
@@ -268,13 +271,13 @@ public class TesteIntegracaoInterfaceSwing {
 
                 RepositorioCatalogo repoVazio = new RepositorioCatalogo();
                 PainelCatalogo catalogoVazio = new PainelCatalogo(
-                    repoVazio, usuarios, servico, relatorios, new CarregadorImagemAssincrono(),
-                    () -> perfil, () -> false, m -> {}, m -> {}, m -> {}, () -> {}, () -> {}, () -> {}
+                    repoVazio, servico, relatorios,
+                    () -> perfil, () -> false, m -> {}, m -> {}, m -> {}, () -> {}, () -> {}
                 );
                 catalogoVazio.aoAtivar(perfil);
                 catalogoVazio.setSize(1280, 840);
                 aplicarLayoutRecursivo(catalogoVazio);
-                if (buscarBotao(catalogoVazio, "Ir para Minhas Mídias (+ Importar Vídeo)") == null
+                if (buscarBotao(catalogoVazio, "Ir para Minhas Mídias") == null
                     || buscarBotao(catalogoVazio, "Abrir Modo Administrador") == null) {
                     throw new AssertionError("Atalhos de estado vazio ausentes em PainelCatalogo");
                 }
@@ -285,8 +288,8 @@ public class TesteIntegracaoInterfaceSwing {
                 aplicarLayoutRecursivo(adminVazio);
                 pintarEmBuffer(adminVazio);
 
-                int adicionados1 = Main.popularCatalogoDemonstracao(repoVazio);
-                int adicionados2 = Main.popularCatalogoDemonstracao(repoVazio);
+                int adicionados1 = CatalogoDemonstracao.popular(repoVazio);
+                int adicionados2 = CatalogoDemonstracao.popular(repoVazio);
                 if (adicionados1 < 5 || adicionados2 != 0) {
                     throw new AssertionError("Contagem inesperada ao popular catálogo demo: primeiro=" + adicionados1 + " segundo=" + adicionados2);
                 }
@@ -298,11 +301,11 @@ public class TesteIntegracaoInterfaceSwing {
                 final int[] chamadasHistorico = {0, 0};
                 perfil.registrarProgresso(filme.getId(), 35);
                 PainelCatalogo catalogoHistorico = new PainelCatalogo(
-                    repositorio, usuarios, servico, relatorios, new CarregadorImagemAssincrono(),
+                    repositorio, servico, relatorios,
                     () -> perfil, () -> false, m -> {},
                     m -> chamadasHistorico[0]++,
                     m -> chamadasHistorico[1]++,
-                    () -> {}, () -> {}, () -> {}
+                    () -> {}, () -> {}
                 );
                 catalogoHistorico.aoAtivar(perfil);
                 catalogoHistorico.setSize(1280, 840);
@@ -311,8 +314,7 @@ public class TesteIntegracaoInterfaceSwing {
                 aplicarLayoutRecursivo(catalogoHistorico);
                 JButton histAssistir = buscarBotao(catalogoHistorico, "Assistir");
                 JButton histDetalhes = buscarBotao(catalogoHistorico, "Detalhes / Avaliar");
-                JButton btnImportar = buscarBotao(catalogoHistorico, "Importar Vídeo Local");
-                if (histAssistir == null || histDetalhes == null || btnImportar == null) {
+                if (histAssistir == null || histDetalhes == null) {
                     throw new AssertionError("Botões ausentes em Minhas Mídias / Histórico & Avaliações");
                 }
                 JTextField campoBusca = buscarCampoTexto(catalogoHistorico);
@@ -322,8 +324,7 @@ public class TesteIntegracaoInterfaceSwing {
                 campoBusca.dispatchEvent(new FocusEvent(campoBusca, FocusEvent.FOCUS_GAINED));
                 campoBusca.dispatchEvent(new FocusEvent(campoBusca, FocusEvent.FOCUS_LOST));
                 if (buscarBotao(catalogoHistorico, "Assistir") != histAssistir
-                    || buscarBotao(catalogoHistorico, "Detalhes / Avaliar") != histDetalhes
-                    || buscarBotao(catalogoHistorico, "Importar Vídeo Local") != btnImportar) {
+                    || buscarBotao(catalogoHistorico, "Detalhes / Avaliar") != histDetalhes) {
                     throw new AssertionError("Perda de foco na busca destruiu os botões de Minhas Mídias");
                 }
                 histAssistir.doClick();

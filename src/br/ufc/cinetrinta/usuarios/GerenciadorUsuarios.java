@@ -21,7 +21,7 @@ public class GerenciadorUsuarios {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
 
-    public synchronized boolean cadastrarConta(ContaAssinante novaConta) {
+    public boolean cadastrarConta(ContaAssinante novaConta) {
         if (novaConta == null) {
             return false;
         }
@@ -33,7 +33,7 @@ public class GerenciadorUsuarios {
         return true;
     }
 
-    public synchronized ContaAssinante autenticar(String email, String senha) {
+    public ContaAssinante autenticar(String email, String senha) {
         if (email == null || senha == null) {
             return null;
         }
@@ -44,11 +44,19 @@ public class GerenciadorUsuarios {
         return null;
     }
 
-    public synchronized ContaAssinante buscarPorEmail(String email) {
+    public ContaAssinante buscarPorEmail(String email) {
         return contasPorEmail.get(normalizarEmail(email));
     }
 
-    public synchronized List<ContaAssinante> listarTodasContas() {
+    public boolean removerConta(String email) {
+        String chaveEmail = normalizarEmail(email);
+        if (chaveEmail.isEmpty()) {
+            return false;
+        }
+        return contasPorEmail.remove(chaveEmail) != null;
+    }
+
+    public List<ContaAssinante> listarTodasContas() {
         return new ArrayList<>(contasPorEmail.values());
     }
 
