@@ -4,6 +4,7 @@ package br.ufc.cinetrinta.ui.telas;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -12,14 +13,20 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.Window;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.geom.RoundRectangle2D;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -30,8 +37,11 @@ import br.ufc.cinetrinta.catalogo.Genero;
 import br.ufc.cinetrinta.catalogo.Midia;
 import br.ufc.cinetrinta.catalogo.RepositorioCatalogo;
 import br.ufc.cinetrinta.engajamento.GeradorRelatorios;
+import br.ufc.cinetrinta.exceptions.LimitePerfisExcedidoException;
+import br.ufc.cinetrinta.ui.componentes.AlertasInterface;
 import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
 import br.ufc.cinetrinta.ui.componentes.GerenciadorGradeResponsiva;
+import br.ufc.cinetrinta.ui.componentes.GerenciadorLayoutQuebra;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta.PainelRolavel;
 import br.ufc.cinetrinta.usuarios.ContaAssinante;
@@ -47,17 +57,25 @@ public class PainelAdministracao extends JPanel {
     private final RepositorioCatalogo repositorio;
     private final GerenciadorUsuarios gerenciadorUsuarios;
     private final GeradorRelatorios geradorRelatorios;
+    private final Runnable aoAlterarContas;
+    private final Consumer<ContaAssinante> aoRemoverConta;
     private final Runnable aoSolicitarSalvamento;
     private final Runnable aoVoltar;
 
     private final PainelCrudCatalogoAdmin painelCrud;
     private JScrollPane rolagemRelatorios;
     private final PainelRolavel painelTop10 = new PainelRolavel();
+    private boolean exibirTop10PorNota = false;
+    private JButton botaoTopAssistidos;
+    private JButton botaoTopAvaliados;
     private final GraficoConsumoGenero graficoGenero = new GraficoConsumoGenero();
     private final JPanel secaoFinanceira = new JPanel();
     private final JLabel rotuloValorFaturamento = new JLabel("R$ 0,00");
     private final JLabel rotuloTotalContas = new JLabel("0");
     private final JPanel gradeCartoesPlanos = new JPanel(new GerenciadorGradeResponsiva(3, 1, 460, 10, 8, 0.34));
+    private final JPanel secaoContas = new JPanel();
+    private final JPanel painelListaContas = new PainelRolavel();
+    private final JLabel rotuloResumoContas = new JLabel("0 contas");
 
     public PainelAdministracao(
         RepositorioCatalogo repositorio,
@@ -67,9 +85,33 @@ public class PainelAdministracao extends JPanel {
         Runnable aoSolicitarSalvamento,
         Runnable aoVoltar
     ) {
+        this(
+            repositorio,
+            gerenciadorUsuarios,
+            geradorRelatorios,
+            aoAlterarCatalogo,
+            () -> {},
+            conta -> {},
+            aoSolicitarSalvamento,
+            aoVoltar
+        );
+    }
+
+    public PainelAdministracao(
+        RepositorioCatalogo repositorio,
+        GerenciadorUsuarios gerenciadorUsuarios,
+        GeradorRelatorios geradorRelatorios,
+        Runnable aoAlterarCatalogo,
+        Runnable aoAlterarContas,
+        Consumer<ContaAssinante> aoRemoverConta,
+        Runnable aoSolicitarSalvamento,
+        Runnable aoVoltar
+    ) {
         this.repositorio = repositorio;
         this.gerenciadorUsuarios = gerenciadorUsuarios;
         this.geradorRelatorios = geradorRelatorios;
+        this.aoAlterarContas = aoAlterarContas != null ? aoAlterarContas : () -> {};
+        this.aoRemoverConta = aoRemoverConta != null ? aoRemoverConta : conta -> {};
         this.aoSolicitarSalvamento = aoSolicitarSalvamento;
         this.aoVoltar = aoVoltar;
 
@@ -165,16 +207,30 @@ public class PainelAdministracao extends JPanel {
 
         JPanel caixaTop10 = new JPanel(new BorderLayout(0, 8));
         caixaTop10.setOpaque(false);
-        JLabel tituloTop10 = new JLabel("Top 10 Mais Assistidos");
+        JPanel cabecalhoTop10 = new JPanel(new GerenciadorLayoutQuebra(FlowLayout.LEFT, 8, 4));
+        cabecalhoTop10.setOpaque(false);
+
+        JLabel tituloTop10 = new JLabel("Top 10");
         tituloTop10.setFont(fonteSubTitulo);
         tituloTop10.setForeground(TemaCineTrinta.TEXTO_BRANCO);
+
+        JPanel pilulaToggleTop10 = TemaCineTrinta.criarCaixaArredondada(new Color(17, 18, 24), new Color(48, 50, 62), 8);
+        pilulaToggleTop10.setLayout(new FlowLayout(FlowLayout.LEFT, 2, 2));
+        pilulaToggleTop10.setBorder(new EmptyBorder(2, 2, 2, 2));
+        botaoTopAssistidos = criarBotaoToggleTop10("Mais Assistidos", !exibirTop10PorNota, () -> alternarModoTop10(false));
+        botaoTopAvaliados = criarBotaoToggleTop10("Mais Bem Avaliados", exibirTop10PorNota, () -> alternarModoTop10(true));
+        pilulaToggleTop10.add(botaoTopAssistidos);
+        pilulaToggleTop10.add(botaoTopAvaliados);
+
+        cabecalhoTop10.add(tituloTop10);
+        cabecalhoTop10.add(pilulaToggleTop10);
 
         painelTop10.setLayout(new BoxLayout(painelTop10, BoxLayout.Y_AXIS));
         painelTop10.setOpaque(false);
         JScrollPane rolagemTop10 = new JScrollPane(painelTop10);
         TemaCineTrinta.configurarRolagemVertical(rolagemTop10, null, 16);
         rolagemTop10.setPreferredSize(new Dimension(240, 240));
-        caixaTop10.add(tituloTop10, BorderLayout.NORTH);
+        caixaTop10.add(cabecalhoTop10, BorderLayout.NORTH);
         caixaTop10.add(rolagemTop10, BorderLayout.CENTER);
 
         JPanel caixaGenero = new JPanel(new BorderLayout(0, 8));
@@ -193,10 +249,13 @@ public class PainelAdministracao extends JPanel {
         gradeRelatoriosTopo.add(caixaGenero);
 
         configurarSecaoFinanceira(fonteSubTitulo);
+        configurarSecaoContas(fonteSubTitulo);
 
         conteudo.add(gradeRelatoriosTopo);
         conteudo.add(Box.createVerticalStrut(14));
         conteudo.add(secaoFinanceira);
+        conteudo.add(Box.createVerticalStrut(14));
+        conteudo.add(secaoContas);
 
         rolagemRelatorios = new JScrollPane(conteudo);
         TemaCineTrinta.configurarRolagemVertical(rolagemRelatorios, null, 18);
@@ -250,9 +309,97 @@ public class PainelAdministracao extends JPanel {
         secaoFinanceira.add(corpoFin, BorderLayout.CENTER);
     }
 
+    private void configurarSecaoContas(Font fonteSubTitulo) {
+        secaoContas.setLayout(new BorderLayout(0, 8));
+        secaoContas.setOpaque(false);
+        secaoContas.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel cabecalhoContas = new JPanel(new BorderLayout(8, 0));
+        cabecalhoContas.setOpaque(false);
+
+        JLabel tituloContas = new JLabel("Contas Cadastradas");
+        tituloContas.setFont(fonteSubTitulo);
+        tituloContas.setForeground(TemaCineTrinta.TEXTO_BRANCO);
+
+        rotuloResumoContas.setFont(TemaCineTrinta.FONTE_CARTAO_META);
+        rotuloResumoContas.setForeground(TemaCineTrinta.TEXTO_CINZA);
+
+        cabecalhoContas.add(tituloContas, BorderLayout.WEST);
+        cabecalhoContas.add(rotuloResumoContas, BorderLayout.EAST);
+
+        painelListaContas.setLayout(new BoxLayout(painelListaContas, BoxLayout.Y_AXIS));
+        painelListaContas.setOpaque(false);
+        painelListaContas.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        secaoContas.add(cabecalhoContas, BorderLayout.NORTH);
+        secaoContas.add(painelListaContas, BorderLayout.CENTER);
+    }
+
+    private JButton criarBotaoToggleTop10(String texto, boolean ativoInicial, Runnable acao) {
+        JButton botao = new JButton(texto) {
+            @Override
+            protected void paintComponent(Graphics graficos) {
+                if (Boolean.TRUE.equals(getClientProperty("ativo"))) {
+                    Graphics2D g2 = (Graphics2D) graficos.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(TemaCineTrinta.VERMELHO_MARCA);
+                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 6, 6);
+                    g2.dispose();
+                }
+                super.paintComponent(graficos);
+            }
+        };
+        botao.putClientProperty("ativo", ativoInicial);
+        botao.setFont(new Font("SansSerif", Font.BOLD, 10));
+        botao.setForeground(ativoInicial ? Color.WHITE : TemaCineTrinta.TEXTO_CINZA);
+        botao.setBorder(new EmptyBorder(3, 8, 3, 8));
+        botao.setContentAreaFilled(false);
+        botao.setBorderPainted(false);
+        botao.setFocusPainted(false);
+        botao.setOpaque(false);
+        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        botao.addActionListener(evento -> acao.run());
+        return botao;
+    }
+
+    private void alternarModoTop10(boolean porNota) {
+        if (this.exibirTop10PorNota == porNota) {
+            return;
+        }
+        this.exibirTop10PorNota = porNota;
+        estilizarBotoesTop10();
+        atualizarListaTop10(repositorio.listarTodas());
+    }
+
+    private void estilizarBotoesTop10() {
+        if (botaoTopAssistidos != null) {
+            botaoTopAssistidos.putClientProperty("ativo", !exibirTop10PorNota);
+            botaoTopAssistidos.setForeground(!exibirTop10PorNota ? Color.WHITE : TemaCineTrinta.TEXTO_CINZA);
+            botaoTopAssistidos.repaint();
+        }
+        if (botaoTopAvaliados != null) {
+            botaoTopAvaliados.putClientProperty("ativo", exibirTop10PorNota);
+            botaoTopAvaliados.setForeground(exibirTop10PorNota ? Color.WHITE : TemaCineTrinta.TEXTO_CINZA);
+            botaoTopAvaliados.repaint();
+        }
+    }
+
     private void atualizarMetricas(List<Midia> todas) {
+        atualizarListaTop10(todas);
+        graficoGenero.definirDados(geradorRelatorios.gerarConsumoPorGenero(todas));
+        atualizarSecaoFinanceiraEContas();
+
+        if (rolagemRelatorios != null) {
+            rolagemRelatorios.getVerticalScrollBar().setValue(0);
+            SwingUtilities.invokeLater(() -> rolagemRelatorios.getVerticalScrollBar().setValue(0));
+        }
+    }
+
+    private void atualizarListaTop10(List<Midia> todas) {
         painelTop10.removeAll();
-        List<Midia> top10 = geradorRelatorios.gerarTop10MaisAssistidos(todas);
+        List<Midia> top10 = exibirTop10PorNota
+            ? geradorRelatorios.gerarTop10MaisBemAvaliados(todas)
+            : geradorRelatorios.gerarTop10MaisAssistidos(todas);
         int posicao = 1;
         for (Midia midia : top10) {
             painelTop10.add(criarLinhaTop10(posicao++, midia));
@@ -260,14 +407,15 @@ public class PainelAdministracao extends JPanel {
         }
         painelTop10.revalidate();
         painelTop10.repaint();
+    }
 
-        graficoGenero.definirDados(geradorRelatorios.gerarConsumoPorGenero(todas));
-
+    private void atualizarSecaoFinanceiraEContas() {
         List<ContaAssinante> contas = gerenciadorUsuarios.listarTodasContas();
         GeradorRelatorios.ResumoFinanceiro resumo = geradorRelatorios.calcularResumoFinanceiro(contas);
 
         rotuloValorFaturamento.setText(String.format(PORTUGUES_BR, "R$ %.2f", resumo.faturamentoTotal()));
         rotuloTotalContas.setText(String.valueOf(resumo.totalContas()));
+        rotuloResumoContas.setText(resumo.totalContas() + (resumo.totalContas() == 1 ? " conta" : " contas"));
 
         gradeCartoesPlanos.removeAll();
         for (TipoPlano plano : TipoPlano.values()) {
@@ -276,10 +424,33 @@ public class PainelAdministracao extends JPanel {
         gradeCartoesPlanos.revalidate();
         gradeCartoesPlanos.repaint();
 
-        if (rolagemRelatorios != null) {
-            rolagemRelatorios.getVerticalScrollBar().setValue(0);
-            SwingUtilities.invokeLater(() -> rolagemRelatorios.getVerticalScrollBar().setValue(0));
+        painelListaContas.removeAll();
+        if (contas.isEmpty()) {
+            JPanel vazio = TemaCineTrinta.criarCaixaArredondada(new Color(23, 24, 31), new Color(40, 42, 54), 10);
+            vazio.setLayout(new BorderLayout());
+            vazio.setBorder(new EmptyBorder(10, 12, 10, 12));
+            vazio.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+            vazio.setAlignmentX(Component.LEFT_ALIGNMENT);
+            JLabel rotuloVazio = new JLabel("Nenhuma conta cadastrada.");
+            rotuloVazio.setFont(TemaCineTrinta.FONTE_CARTAO_SUBTITULO);
+            rotuloVazio.setForeground(TemaCineTrinta.TEXTO_CINZA);
+            vazio.add(rotuloVazio, BorderLayout.CENTER);
+            painelListaContas.add(vazio);
+        } else {
+            List<ContaAssinante> ordenadas = new ArrayList<>(contas);
+            ordenadas.sort(
+                Comparator.comparing(ContaAssinante::getNomeTitular, String.CASE_INSENSITIVE_ORDER)
+                    .thenComparing(ContaAssinante::getEmail, String.CASE_INSENSITIVE_ORDER)
+            );
+            for (ContaAssinante conta : ordenadas) {
+                painelListaContas.add(criarLinhaConta(conta));
+                painelListaContas.add(Box.createVerticalStrut(6));
+            }
         }
+        painelListaContas.revalidate();
+        painelListaContas.repaint();
+        secaoContas.revalidate();
+        secaoContas.repaint();
     }
 
     private JPanel criarCartaoIndicador(Color fundo, Color borda, String textoRotulo, JLabel rotuloValor, Color corValor) {
@@ -366,12 +537,107 @@ public class PainelAdministracao extends JPanel {
         rotuloNota.setFont(TemaCineTrinta.FONTE_CARTAO_IDADE);
         rotuloNota.setForeground(TemaCineTrinta.DOURADO_ESTRELA);
 
-        metricas.add(rotuloVisualizacoes, BorderLayout.CENTER);
-        metricas.add(rotuloNota, BorderLayout.EAST);
+        if (exibirTop10PorNota) {
+            metricas.add(rotuloNota, BorderLayout.CENTER);
+            metricas.add(rotuloVisualizacoes, BorderLayout.EAST);
+        } else {
+            metricas.add(rotuloVisualizacoes, BorderLayout.CENTER);
+            metricas.add(rotuloNota, BorderLayout.EAST);
+        }
 
         linha.add(envoltorioSelo, BorderLayout.WEST);
         linha.add(colunaTitulo, BorderLayout.CENTER);
         linha.add(metricas, BorderLayout.EAST);
+        return linha;
+    }
+
+    private JPanel criarLinhaConta(ContaAssinante conta) {
+        JPanel linha = TemaCineTrinta.criarCaixaArredondada(new Color(23, 24, 31), new Color(40, 42, 54), 10);
+        linha.setLayout(new BorderLayout(10, 4));
+        linha.setBorder(new EmptyBorder(8, 10, 8, 10));
+        linha.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
+        linha.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel colunaInfo = new JPanel();
+        colunaInfo.setLayout(new BoxLayout(colunaInfo, BoxLayout.Y_AXIS));
+        colunaInfo.setOpaque(false);
+
+        int qtdPerfis = conta.getPerfis().size();
+        int limitePerfis = conta.getPlano().getLimiteMaximoPerfis();
+        JLabel rotuloTitular = new JLabel(
+            conta.getNomeTitular() + "  •  " + qtdPerfis + "/" + limitePerfis + " perfis"
+        );
+        rotuloTitular.setFont(TemaCineTrinta.FONTE_CARTAO_SUBTITULO);
+        rotuloTitular.setForeground(TemaCineTrinta.TEXTO_BRANCO);
+        rotuloTitular.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel rotuloEmail = new JLabel(conta.getEmail());
+        rotuloEmail.setFont(TemaCineTrinta.FONTE_CARTAO_META);
+        rotuloEmail.setForeground(TemaCineTrinta.TEXTO_SUAVE);
+        rotuloEmail.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        colunaInfo.add(rotuloTitular);
+        colunaInfo.add(Box.createVerticalStrut(2));
+        colunaInfo.add(rotuloEmail);
+
+        JPanel acoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        acoes.setOpaque(false);
+
+        JComboBox<TipoPlano> comboPlano = new JComboBox<>(TipoPlano.values());
+        TemaCineTrinta.estilizarCaixaSelecao(comboPlano);
+        comboPlano.setSelectedItem(conta.getPlano());
+        comboPlano.setPreferredSize(new Dimension(132, 28));
+
+        boolean[] atualizandoCombo = {false};
+        comboPlano.addActionListener(evento -> {
+            if (atualizandoCombo[0]) {
+                return;
+            }
+            TipoPlano novoPlano = (TipoPlano) comboPlano.getSelectedItem();
+            if (novoPlano == null || novoPlano == conta.getPlano()) {
+                return;
+            }
+            try {
+                conta.alterarPlano(novoPlano);
+                aoAlterarContas.run();
+                atualizarSecaoFinanceiraEContas();
+            } catch (LimitePerfisExcedidoException ex) {
+                atualizandoCombo[0] = true;
+                comboPlano.setSelectedItem(conta.getPlano());
+                atualizandoCombo[0] = false;
+                Window proprietario = SwingUtilities.getWindowAncestor(this);
+                AlertasInterface.exibirErro(proprietario, "Limite de Perfis (RN01)", ex.getMessage());
+            }
+        });
+
+        BotaoEstilizado botaoRemover = new BotaoEstilizado(
+            "Remover",
+            new Color(115, 28, 34),
+            Color.WHITE,
+            BotaoEstilizado.TipoIcone.NENHUM
+        );
+        botaoRemover.setFont(TemaCineTrinta.FONTE_CARTAO_SUBTITULO);
+        botaoRemover.setBorder(new EmptyBorder(5, 10, 5, 10));
+        botaoRemover.addActionListener(evento -> {
+            Window proprietario = SwingUtilities.getWindowAncestor(this);
+            boolean confirmar = AlertasInterface.confirmarAcao(
+                proprietario,
+                "Remover Conta",
+                "Deseja realmente remover a conta de \"" + conta.getNomeTitular() + "\" (" + conta.getEmail() + ")?\n"
+                    + "Todos os perfis, favoritos e histórico desta conta serão apagados."
+            );
+            if (confirmar) {
+                gerenciadorUsuarios.removerConta(conta.getEmail());
+                aoRemoverConta.accept(conta);
+                atualizarSecaoFinanceiraEContas();
+            }
+        });
+
+        acoes.add(comboPlano);
+        acoes.add(botaoRemover);
+
+        linha.add(colunaInfo, BorderLayout.CENTER);
+        linha.add(acoes, BorderLayout.EAST);
         return linha;
     }
 

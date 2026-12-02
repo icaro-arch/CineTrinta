@@ -43,11 +43,6 @@ CineTrinta/
 │   │   └── TelaPrincipalController.java
 │   ├── exceptions/                  # Exceções das regras RN01, RN02 e RN03
 │   └── main/Main.java               # Ponto de entrada e carga de dados padrão
-├── test/br/ufc/cinetrinta/
-│   ├── ExecutorTestesCineTrinta.java         # Testes unitários e de integração (RF01-RF06 + VLC portátil)
-│   └── TesteIntegracaoInterfaceSwing.java    # Smoke test completo de navegação na interface Swing
-├── build.bat / run.bat / test.bat   # Scripts de compilação, execução e testes (Windows)
-└── build.sh  / run.sh  / test.sh    # Scripts de compilação, execução e testes (macOS / Linux)
 ```
 
 ---
@@ -91,26 +86,4 @@ flowchart TD
 
 ---
 
-## ▶️ Como Compilar, Executar e Testar
-
-**Pré-requisito:** **JDK 21+** instalado (`javac` / `java` no `PATH` ou `JAVA_HOME` configurado).
-
-### Windows
-```bat
-run.bat
-```
-Para rodar toda a suíte de testes (regras de negócio, persistência, VLC portátil e interface Swing):
-```bat
-test.bat
-```
-
-### macOS / Linux
-```bash
-./run.sh
-```
-Para rodar os testes:
-```bash
-./test.sh
-```
-
-> **Sobre o Player:** no Windows x64, o aplicativo utiliza o pacote portátil incluído em `lib/vlc-lite.zip` (extraído automaticamente para `lib/.vlc-runtime/` na primeira execução), não sendo necessário instalar o VLC previamente. Em macOS/Linux, o player utiliza o VLC do sistema caso disponível, com fallback automático quando ausente.
+> **Aviso:** atualmente a aplicação funciona apenas no **Windows x64** (utiliza **JDK 21+** e o pacote portátil do VLC embutido em `lib/vlc-lite.zip`, extraído automaticamente na primeira execução).

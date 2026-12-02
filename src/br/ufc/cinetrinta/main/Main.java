@@ -40,7 +40,7 @@ public class Main {
         try {
             dados = persistencia.carregarDados(DIRETORIO_DADOS);
         } catch (IOException ex) {
-            dados = new DadosSistemaDTO();
+            dados = new DadosSistemaDTO(); // se falhar cria repositorio vazio
             erroCarga = ex.getMessage();
         }
 
@@ -78,12 +78,11 @@ public class Main {
     }
 
     private static void inicializarContasPadrao(GerenciadorUsuarios usuarios) {
-        ContaAssinante contaPremium = new ContaAssinante("icaro@cinetrinta.com", "123456", "Paulo Ícaro",
+        ContaAssinante contaPremium = new ContaAssinante("icaro@cinetrinta.com", "123456", "Icaro",
                 TipoPlano.PREMIUM);
         try {
-            contaPremium.adicionarPerfil(new PerfilAdulto("Ícaro"));
-            contaPremium.adicionarPerfil(new PerfilInfantil("Kids"));
-            contaPremium.adicionarPerfil(new PerfilAdulto("Convidado"));
+            contaPremium.adicionarPerfil(new PerfilAdulto("Trintao"));
+            contaPremium.adicionarPerfil(new PerfilInfantil("Filho do Trinta"));
         } catch (LimitePerfisExcedidoException ignorado) {
         }
         usuarios.cadastrarConta(contaPremium);

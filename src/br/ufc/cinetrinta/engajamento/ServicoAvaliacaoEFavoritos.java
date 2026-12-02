@@ -41,9 +41,10 @@ public class ServicoAvaliacaoEFavoritos {
         }
 
         // pra evitar reviewbombing analisamos se ja há um comentario do perfil naquela midia que ele esta tentando comentar
+        // adaptado: comparação case-insensitive consistente com os demais métodos do serviço
         for (Avaliacao existente : todasAvaliacoes) {
-            if (existente.getIdMidia().equals(midia.getId().trim())
-                    && existente.getNomePerfilAutor().equals(perfil.getNome().trim())) {
+            if (existente.getIdMidia().equalsIgnoreCase(midia.getId().trim())
+                    && existente.getNomePerfilAutor().equalsIgnoreCase(perfil.getNome().trim())) {
 
                 existente.setEstrelas(estrelas);
                 existente.setComentario(comentario);
@@ -85,11 +86,29 @@ public class ServicoAvaliacaoEFavoritos {
         return resultado;
     }
 
+    // novo: busca a avaliação já registrada por um perfil específico para uma mídia
+    public Avaliacao buscarAvaliacaoDoPerfil(String idMidia, String nomePerfil) {
+        if (idMidia == null || idMidia.isBlank() || nomePerfil == null || nomePerfil.isBlank()) {
+            return null;
+        }
+        String idLimpo = idMidia.trim();
+        String perfilLimpo = nomePerfil.trim();
+        for (Avaliacao av : todasAvaliacoes) {
+            if (av.getIdMidia().equalsIgnoreCase(idLimpo)
+                    && av.getNomePerfilAutor().equalsIgnoreCase(perfilLimpo)) {
+                return av;
+            }
+        }
+        return null;
+    }
+
     public List<Avaliacao> listarTodasAvaliacoes() {
         return new ArrayList<>(todasAvaliacoes);
     }
 
     public void carregarAvaliacoes(List<Avaliacao> avaliacoes) {
+        // adaptado: limpa a lista antes de recarregar para evitar duplicatas
+        todasAvaliacoes.clear();
         if (avaliacoes != null) {
             for (Avaliacao av : avaliacoes) {
                 if (av != null) {

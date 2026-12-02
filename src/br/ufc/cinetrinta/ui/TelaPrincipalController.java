@@ -28,6 +28,7 @@ import br.ufc.cinetrinta.ui.telas.PainelAutenticacao;
 import br.ufc.cinetrinta.ui.telas.PainelCatalogo;
 import br.ufc.cinetrinta.ui.telas.PainelSelecaoPerfil;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
+import br.ufc.cinetrinta.usuarios.ContaAssinante;
 import br.ufc.cinetrinta.usuarios.GerenciadorUsuarios;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
@@ -53,6 +54,7 @@ public class TelaPrincipalController extends JFrame {
     private final CardLayout cartoesPrincipais = new CardLayout();
     private final JPanel conteinerPrincipal = new JPanel(cartoesPrincipais);
 
+    private ContaAssinante contaLogada;
     private Perfil perfilAtivo;
     private boolean dialogoModalAberto = false;
     // armazena a ultima tela antes de abrir o painel de administracao
@@ -115,6 +117,7 @@ public class TelaPrincipalController extends JFrame {
             gerenciadorUsuarios,
             // se logar com sucesso mostra a tela de selecao de perfis
             conta -> {
+                this.contaLogada = conta;
                 this.perfilAtivo = null; // zera perfil anteriormente ativo
                 painelSelecaoPerfil.definirConta(conta);
                 salvarDadosSilenciosamente();
@@ -130,6 +133,7 @@ public class TelaPrincipalController extends JFrame {
                 cartoesPrincipais.show(conteinerPrincipal, CARTAO_CATALOGO);
             },
             () -> { // runnable chamado pelo botao sair do perfil
+                this.contaLogada = null;
                 this.perfilAtivo = null;
                 painelAutenticacao.limparCampos();
                 cartoesPrincipais.show(conteinerPrincipal, CARTAO_AUTENTICACAO);
@@ -139,6 +143,7 @@ public class TelaPrincipalController extends JFrame {
                 if (contaExcluida != null) {
                     gerenciadorUsuarios.removerConta(contaExcluida.getEmail());
                 }
+                this.contaLogada = null;
                 this.perfilAtivo = null;
                 salvarDadosSilenciosamente();
                 painelAutenticacao.limparCampos();
@@ -171,9 +176,23 @@ public class TelaPrincipalController extends JFrame {
                 painelCatalogo.atualizarAposMudancaCatalogo(); // salva quando admin fizer alteracao no catalogo
                 salvarDadosSilenciosamente();
             },
+            this::salvarDadosSilenciosamente,
+            contaRemovida -> {
+                if (contaLogada != null && contaRemovida != null
+                        && contaLogada.getEmail().equalsIgnoreCase(contaRemovida.getEmail())) {
+                    this.contaLogada = null;
+                    this.perfilAtivo = null;
+                    painelSelecaoPerfil.definirConta(null);
+                    painelAutenticacao.limparCampos();
+                    this.cartaoAnteriorAdmin = CARTAO_AUTENTICACAO;
+                }
+                salvarDadosSilenciosamente();
+            },
             this::salvarDadosComRetorno, // botao salvar no painel admin
             () -> {
-                if (CARTAO_PERFIS.equals(cartaoAnteriorAdmin)) {
+                if (contaLogada == null && !CARTAO_AUTENTICACAO.equals(cartaoAnteriorAdmin)) {
+                    cartaoAnteriorAdmin = CARTAO_AUTENTICACAO;
+                } else if (CARTAO_PERFIS.equals(cartaoAnteriorAdmin) && contaLogada != null) {
                     painelSelecaoPerfil.reconstruirCartoes();
                 }
                 cartoesPrincipais.show(conteinerPrincipal, cartaoAnteriorAdmin);

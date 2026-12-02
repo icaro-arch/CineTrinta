@@ -23,7 +23,8 @@ public class MotorReproducao {
     private int indiceEpisodioAtual;
     private final List<PlayerListener> listeners = new ArrayList<>();
 
-    // A interface gráfica aciona o motor pela EDT do Swing, sem concorrência direta entre threads
+    // A interface gráfica aciona o motor pela EDT do Swing, sem concorrência direta
+    // entre threads
     public void adicionarListener(PlayerListener ouvinte) {
         if (ouvinte != null && !listeners.contains(ouvinte)) {
             listeners.add(ouvinte);
@@ -52,7 +53,8 @@ public class MotorReproducao {
         }
 
         // Substituição automática da sessão anterior (salva progresso e encerra)
-        if (midiaEmReproducao != null && (estadoAtual == EstadoPlayer.REPRODUZINDO || estadoAtual == EstadoPlayer.PAUSADO)) {
+        if (midiaEmReproducao != null
+                && (estadoAtual == EstadoPlayer.REPRODUZINDO || estadoAtual == EstadoPlayer.PAUSADO)) {
             parar();
         }
 
@@ -60,10 +62,9 @@ public class MotorReproducao {
         if (!perfil.podeAcessarMidia(midia)) {
             int idade = midia.getClassificacao() != null ? midia.getClassificacao().getIdadeMinima() : 18;
             throw new ClassificacaoIndicativaException(
-                "Reprodução bloqueada (RN02): o perfil infantil \"" + perfil.getNome()
-                    + "\" não tem permissão para assistir \"" + midia.getTitulo()
-                    + "\" (Classificação " + idade + "+)."
-            );
+                    "Reprodução bloqueada (RN02): o perfil infantil \"" + perfil.getNome()
+                            + "\" não tem permissão para assistir \"" + midia.getTitulo()
+                            + "\" (Classificação " + idade + "+).");
         }
 
         this.perfilAtivo = perfil;
@@ -77,7 +78,8 @@ public class MotorReproducao {
         if (midia instanceof Serie serie && !serie.getTemporadas().isEmpty()) {
             if (temporadaSolicitada >= 0 && episodioSolicitado >= 0) {
                 posicionarEpisodioSeguro(serie, temporadaSolicitada, episodioSolicitado);
-                int inicioEpisodioAcumulado = calcularMinutosAnteriores(serie, this.indiceTemporadaAtual, this.indiceEpisodioAtual);
+                int inicioEpisodioAcumulado = calcularMinutosAnteriores(serie, this.indiceTemporadaAtual,
+                        this.indiceEpisodioAtual);
                 int duracaoEpisodio = getDuracaoSessaoAtual();
                 int deslocamentoMinutos = minutosSalvos - inicioEpisodioAcumulado;
                 if (deslocamentoMinutos > 0 && deslocamentoMinutos < duracaoEpisodio) {
@@ -118,7 +120,8 @@ public class MotorReproducao {
     }
 
     /**
-     * Reinicia a reprodução da sessão atual (filme/documentário ou episódio atual) a partir do minuto 0,
+     * Reinicia a reprodução da sessão atual (filme/documentário ou episódio atual)
+     * a partir do minuto 0,
      * independentemente de a mídia já ter alcançado 100% no histórico do perfil.
      */
     public void reiniciarDoInicio() {
@@ -200,8 +203,8 @@ public class MotorReproducao {
             this.estadoAtual = EstadoPlayer.REPRODUZINDO;
             Episodio novoEp = getEpisodioAtual();
             String nomeEp = novoEp != null
-                ? formatarNomeEpisodio(getTemporadaAtual(), novoEp)
-                : "Próximo Episódio";
+                    ? formatarNomeEpisodio(getTemporadaAtual(), novoEp)
+                    : "Próximo Episódio";
             notificarEpisodioAvancado(nomeEp);
             notificarEstado();
             notificarProgresso();
@@ -321,11 +324,12 @@ public class MotorReproducao {
             return null;
         }
         if (indiceEpisodioAtual + 1 < temporadas.get(indiceTemporadaAtual).getEpisodios().size()) {
-            return new int[]{indiceTemporadaAtual, indiceEpisodioAtual + 1};
+            return new int[] { indiceTemporadaAtual, indiceEpisodioAtual + 1 };
         }
-        for (int proximaTemporada = indiceTemporadaAtual + 1; proximaTemporada < temporadas.size(); proximaTemporada++) {
+        for (int proximaTemporada = indiceTemporadaAtual + 1; proximaTemporada < temporadas
+                .size(); proximaTemporada++) {
             if (!temporadas.get(proximaTemporada).getEpisodios().isEmpty()) {
-                return new int[]{proximaTemporada, 0};
+                return new int[] { proximaTemporada, 0 };
             }
         }
         return null;

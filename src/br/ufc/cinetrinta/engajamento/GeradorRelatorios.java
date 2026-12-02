@@ -38,6 +38,20 @@ public class GeradorRelatorios {
         return new ArrayList<>(ordenadas.subList(0, Math.min(10, ordenadas.size())));
     }
 
+    // novo: ranking Top 10 ordenado pela maior média de avaliações (desempate por visualizações e título)
+    public List<Midia> gerarTop10MaisBemAvaliados(List<Midia> catalogoCompleto) {
+        if (catalogoCompleto == null || catalogoCompleto.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Midia> ordenadas = new ArrayList<>(catalogoCompleto);
+        ordenadas.sort(
+            Comparator.comparingDouble(Midia::getMediaAvaliacoes).reversed()
+                .thenComparing(Comparator.comparingInt(Midia::getTotalVisualizacoes).reversed())
+                .thenComparing(Midia::getTitulo, String.CASE_INSENSITIVE_ORDER)
+        );
+        return new ArrayList<>(ordenadas.subList(0, Math.min(10, ordenadas.size())));
+    }
+
     /**
      * Relatorio de Consumo por Genero
      */

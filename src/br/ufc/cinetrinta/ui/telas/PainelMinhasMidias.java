@@ -232,13 +232,9 @@ class PainelMinhasMidias extends JPanel {
         return linha;
     }
 
+    // adaptado: consulta centralizada no serviço de engajamento (avaliação única por perfil e mídia)
     private Avaliacao encontrarAvaliacaoPerfil(String nomePerfil, String idMidia) {
-        for (Avaliacao av : servicoEngajamento.listarAvaliacoesDaMidia(idMidia)) {
-            if (av.getNomePerfilAutor().equalsIgnoreCase(nomePerfil)) {
-                return av;
-            }
-        }
-        return null;
+        return servicoEngajamento.buscarAvaliacaoDoPerfil(idMidia, nomePerfil);
     }
 
     private static JPanel criarDicaSecao(String titulo, String subtitulo) {

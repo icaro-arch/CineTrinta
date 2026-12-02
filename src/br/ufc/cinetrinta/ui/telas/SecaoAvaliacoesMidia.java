@@ -45,6 +45,9 @@ final class SecaoAvaliacoesMidia extends JPanel {
     private final JLabel rotuloSituacao = new JLabel();
     private final JPanel painelListaAvaliacoes = new JPanel();
     private final List<JButton> botoesEstrelas = new ArrayList<>();
+    // adaptado: referências promovidas a campos para preencher/atualizar avaliação já existente do perfil
+    private JTextField campoComentario;
+    private BotaoEstilizado botaoPublicar;
     private int estrelasSelecionadas = 5;
 
     SecaoAvaliacoesMidia(
@@ -83,20 +86,35 @@ final class SecaoAvaliacoesMidia extends JPanel {
         );
     }
 
+    // adaptado: indica quando o perfil ativo já possui avaliação registrada para esta obra
     private void atualizarRotuloSituacaoAvaliacao() {
         int durTotal = Math.max(1, midia.getDuracaoTotalMinutos());
         int assistido = perfilAtivo != null ? perfilAtivo.getMinutosAssistidos(midia.getId()) : 0;
         double percentual = Math.min(100.0, (assistido * 100.0) / durTotal);
         boolean liberado = midia.getDuracaoTotalMinutos() > 0 && assistido * 5 >= durTotal;
+        Avaliacao existente = perfilAtivo != null
+            ? servicoEngajamento.buscarAvaliacaoDoPerfil(midia.getId(), perfilAtivo.getNome())
+            : null;
 
-        rotuloSituacao.setText(String.format(
-            Locale.US,
-            "Seu progresso: %d/%d min (%.0f%%) — %s",
-            assistido,
-            durTotal,
-            percentual,
-            liberado ? "Avaliação liberada (>= 20%)" : "Assista pelo menos 20% para avaliar"
-        ));
+        if (existente != null && liberado) {
+            rotuloSituacao.setText(String.format(
+                Locale.US,
+                "Seu progresso: %d/%d min (%.0f%%) — Você já avaliou (%d★); salvar atualiza sua avaliação",
+                assistido,
+                durTotal,
+                percentual,
+                existente.getEstrelas()
+            ));
+        } else {
+            rotuloSituacao.setText(String.format(
+                Locale.US,
+                "Seu progresso: %d/%d min (%.0f%%) — %s",
+                assistido,
+                durTotal,
+                percentual,
+                liberado ? "Avaliação liberada (>= 20%)" : "Assista pelo menos 20% para avaliar"
+            ));
+        }
         rotuloSituacao.setForeground(liberado ? TemaCineTrinta.VERDE_DESTAQUE : TemaCineTrinta.DOURADO_ESTRELA);
     }
 
@@ -162,15 +180,16 @@ final class SecaoAvaliacoesMidia extends JPanel {
         }
         atualizarBotoesEstrelas();
 
-        JTextField campoComentario = TemaCineTrinta.estilizarCampoTexto(new JTextField());
+        // adaptado: campos de instância usados para pré-carregar/atualizar avaliação existente do perfil
+        campoComentario = TemaCineTrinta.estilizarCampoTexto(new JTextField());
 
-        BotaoEstilizado botaoPublicar = new BotaoEstilizado(
+        botaoPublicar = new BotaoEstilizado(
             "Publicar Avaliação",
             TemaCineTrinta.VERMELHO_MARCA,
             Color.WHITE,
             BotaoEstilizado.TipoIcone.CONFIRMADO
         );
-        botaoPublicar.addActionListener(evento -> publicarAvaliacao(campoComentario));
+        botaoPublicar.addActionListener(evento -> publicarAvaliacao());
 
         JPanel linhaEntrada = new JPanel(new BorderLayout(10, 0));
         linhaEntrada.setOpaque(false);
@@ -179,17 +198,40 @@ final class SecaoAvaliacoesMidia extends JPanel {
 
         cartaoFormulario.add(linhaEstrelas, BorderLayout.NORTH);
         cartaoFormulario.add(linhaEntrada, BorderLayout.CENTER);
+        sincronizarFormularioComAvaliacaoExistente();
         return cartaoFormulario;
     }
 
-    private void publicarAvaliacao(JTextField campoComentario) {
-        if (perfilAtivo == null) {
+    // novo: pré-carrega nota, comentário e rótulo do botão caso o perfil ativo já tenha avaliado
+    private void sincronizarFormularioComAvaliacaoExistente() {
+        Avaliacao existente = perfilAtivo != null
+            ? servicoEngajamento.buscarAvaliacaoDoPerfil(midia.getId(), perfilAtivo.getNome())
+            : null;
+        if (existente != null) {
+            estrelasSelecionadas = existente.getEstrelas();
+            atualizarBotoesEstrelas();
+            if (campoComentario != null) {
+                campoComentario.setText(existente.getComentario());
+            }
+            if (botaoPublicar != null) {
+                botaoPublicar.setText("Atualizar Avaliação");
+            }
+        } else if (botaoPublicar != null) {
+            botaoPublicar.setText("Publicar Avaliação");
+        }
+    }
+
+    // adaptado: suporta publicação inicial ou atualização da avaliação única do perfil (RF03)
+    private void publicarAvaliacao() {
+        if (perfilAtivo == null || campoComentario == null) {
             return;
         }
         String comentario = campoComentario.getText().trim();
+        boolean jaExistia = servicoEngajamento.buscarAvaliacaoDoPerfil(midia.getId(), perfilAtivo.getNome()) != null;
         try {
             servicoEngajamento.registrarAvaliacao(perfilAtivo, midia, estrelasSelecionadas, comentario);
-            campoComentario.setText("");
+            atualizarRotuloSituacaoAvaliacao();
+            sincronizarFormularioComAvaliacaoExistente();
             if (aoAtualizarResumoNota != null) {
                 aoAtualizarResumoNota.accept(construirResumoAvaliacoes(midia, servicoEngajamento));
             }
@@ -197,8 +239,12 @@ final class SecaoAvaliacoesMidia extends JPanel {
             if (aoAlterarEstado != null) {
                 aoAlterarEstado.run();
             }
-            AlertasInterface.exibirInformacao(proprietario, "Avaliação Registrada", "Sua avaliação foi publicada com sucesso!");
-        } catch (ConsumoMinimoInsuficienteException ex) {
+            AlertasInterface.exibirInformacao(
+                proprietario,
+                jaExistia ? "Avaliação Atualizada" : "Avaliação Registrada",
+                jaExistia ? "Sua avaliação anterior foi atualizada com sucesso!" : "Sua avaliação foi publicada com sucesso!"
+            );
+        } catch (ConsumoMinimoInsuficienteException | IllegalArgumentException ex) {
             AlertasInterface.exibirErro(proprietario, "Avaliação Bloqueada", ex.getMessage());
         }
     }

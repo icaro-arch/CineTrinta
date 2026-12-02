@@ -26,3 +26,8 @@ dados_teste/
 # Sistema Operacional
 .DS_Store
 Thumbs.db
+
+# Testes e scripts locais
+test/
+*.bat
+*.sh
