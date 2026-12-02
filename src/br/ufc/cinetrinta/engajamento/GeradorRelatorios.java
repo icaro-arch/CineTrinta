@@ -3,10 +3,9 @@ package br.ufc.cinetrinta.engajamento;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import br.ufc.cinetrinta.catalogo.Genero;
 import br.ufc.cinetrinta.catalogo.Midia;
@@ -20,9 +19,13 @@ import br.ufc.cinetrinta.usuarios.TipoPlano;
 public class GeradorRelatorios {
 
     /**
-     * 1. Ranking Top 10 Títulos Mais Assistidos / Mais Bem Avaliados.
+     * Relatorio mais assistidos
      */
+
     public List<Midia> gerarTop10MaisAssistidos(List<Midia> catalogoCompleto) {
+        //Ordena-se em ordem decrescente quanto ao numero de visualizações, para desempate usa-se o metodo
+        //thenComparing e o desempate prioriza a media das avaliações e em ultimo caso o titulo.
+
         if (catalogoCompleto == null || catalogoCompleto.isEmpty()) {
             return new ArrayList<>();
         }
@@ -36,29 +39,44 @@ public class GeradorRelatorios {
     }
 
     /**
-     * 2. Relatório de Consumo Agrupado por Gênero.
+     * Relatorio de Consumo por Genero
      */
+
     public Map<Genero, Integer> gerarConsumoPorGenero(List<Midia> catalogoCompleto) {
         Map<Genero, Integer> mapa = new LinkedHashMap<>();
+        //Criamos o mapa com todos os generos
         for (Genero g : Genero.values()) {
             mapa.put(g, 0);
         }
+        //Evita a exceção de ponteiro nulo no for-each seguinte
         if (catalogoCompleto == null) {
             return mapa;
         }
+        //utiliza-se o put para atualizar o contador de visualizações dentro do mapa
         for (Midia m : catalogoCompleto) {
             if (m != null && m.getGenero() != null) {
-                mapa.merge(m.getGenero(), m.getTotalVisualizacoes(), Integer::sum);
+                Genero genero = m.getGenero();
+                int visualizacoesAtuais = mapa.get(genero);
+                int novasVisualizacoes = m.getTotalVisualizacoes();
+
+                mapa.put(genero, visualizacoesAtuais + novasVisualizacoes);
             }
         }
         return mapa;
     }
 
     /**
-     * Calcula os totais financeiros e a contagem por plano sem duplicar lógica na interface.
+     * Calcula os totais financeiros e a contagem por plano
      */
+
+    //"Classe" ResumoFinanceiro. Serve pra armazenar informações sem precisar criar uma classe so pra isso (record)
+
+    public record ResumoFinanceiro(int totalContas, double faturamentoTotal,
+                                   Map<TipoPlano, Integer> contasPorPlano) {
+    }
+
     public ResumoFinanceiro calcularResumoFinanceiro(List<ContaAssinante> contasAtivas) {
-        Map<TipoPlano, Integer> contagem = new EnumMap<>(TipoPlano.class);
+        Map<TipoPlano, Integer> contagem = new HashMap<>();
         for (TipoPlano p : TipoPlano.values()) {
             contagem.put(p, 0);
         }
@@ -68,9 +86,10 @@ public class GeradorRelatorios {
         if (contasAtivas != null) {
             for (ContaAssinante c : contasAtivas) {
                 if (c != null && c.getPlano() != null) {
-                    contagem.merge(c.getPlano(), 1, Integer::sum);
+                    TipoPlano plano = c.getPlano();
+                    contagem.put(plano, contagem.get(plano) + 1);
                     totalContas++;
-                    faturamentoTotal += c.getPlano().getValorMensalidade();
+                    faturamentoTotal += plano.getValorMensalidade();
                 }
             }
         }
@@ -85,21 +104,17 @@ public class GeradorRelatorios {
 
         StringBuilder construtorTexto = new StringBuilder();
         construtorTexto.append("=== RELATÓRIO FINANCEIRO CINETRINTA ===\n");
-        construtorTexto.append(String.format(Locale.US, "Total de contas ativas: %d\n\n", resumo.totalContas()));
+        construtorTexto.append(String.format("Total de contas ativas: %d\n\n", resumo.totalContas()));
         for (TipoPlano plano : TipoPlano.values()) {
             int qtd = resumo.contasPorPlano().getOrDefault(plano, 0);
             double subtotal = qtd * plano.getValorMensalidade();
-            construtorTexto.append(String.format(
-                Locale.US,
-                "- %-14s | Contas: %2d | Mensalidade: R$ %6.2f | Subtotal: R$ %8.2f\n",
+            construtorTexto.append(String.format("- %-14s | Contas: %2d | Mensalidade: R$ %6.2f | Subtotal: R$ %8.2f\n",
                 plano.getNome(), qtd, plano.getValorMensalidade(), subtotal
             ));
         }
         construtorTexto.append("------------------------------------------------------------\n");
-        construtorTexto.append(String.format(Locale.US, "FATURAMENTO MENSAL ESTIMADO: R$ %.2f", resumo.faturamentoTotal()));
+        construtorTexto.append(String.format("FATURAMENTO MENSAL ESTIMADO: R$ %.2f", resumo.faturamentoTotal()));
         return construtorTexto.toString();
     }
 
-    public record ResumoFinanceiro(int totalContas, double faturamentoTotal, Map<TipoPlano, Integer> contasPorPlano) {
-    }
 }

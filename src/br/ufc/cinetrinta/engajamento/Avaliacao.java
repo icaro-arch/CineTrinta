@@ -2,7 +2,7 @@
 package br.ufc.cinetrinta.engajamento;
 
 /**
- * Representa uma avaliação (nota de 1 a 5 estrelas e resenha textual) feita
+ * Avaliação = nota de 1 a 5 estrelas + cometario feito
  * por um perfil sobre um título do catálogo (RF03).
  */
 public class Avaliacao {
@@ -13,23 +13,27 @@ public class Avaliacao {
     private String comentario;
 
     public Avaliacao(String idMidia, String nomePerfilAutor, int estrelas, String comentario) {
-        if (estrelas < 1 || estrelas > 5) {
-            throw new IllegalArgumentException("A nota da avaliação deve estar entre 1 e 5 estrelas.");
-        }
-        this.idMidia = idMidia != null ? idMidia.trim() : "";
-        this.nomePerfilAutor = nomePerfilAutor != null ? nomePerfilAutor.trim() : "Anônimo";
-        this.estrelas = estrelas;
-        this.comentario = comentario != null ? comentario.trim() : "";
+        setEstrelas(estrelas);
+        setIdMidia(idMidia);
+        setNomePerfilAutor(nomePerfilAutor);
+        setComentario(comentario);
     }
 
+    //Para os sets utiliza-se o .trim pra limpar possiveis espaços no começo e no final das Strings
     public String getIdMidia() {
         return idMidia;
     }
 
+    //Como o idMidia é uma expressão fechada ele tambem não deve ser vazio
+
     public void setIdMidia(String idMidia) {
-        if (idMidia != null) {
-            this.idMidia = idMidia.trim();
+
+        String idLimpo = (idMidia != null) ? idMidia.trim() : "";
+        if (idLimpo.isEmpty()) {
+            throw new IllegalArgumentException("O ID da mídia não pode ser nulo ou vazio.");
         }
+
+        this.idMidia = idLimpo;
     }
 
     public String getNomePerfilAutor() {
@@ -37,9 +41,11 @@ public class Avaliacao {
     }
 
     public void setNomePerfilAutor(String nomePerfilAutor) {
-        if (nomePerfilAutor != null) {
-            this.nomePerfilAutor = nomePerfilAutor.trim();
+        String nomeLimpo = (nomePerfilAutor != null) ? nomePerfilAutor.trim() : "";
+        if (nomeLimpo.isEmpty()) {
+            throw new IllegalArgumentException("O nome do perfil autor não pode ser nulo ou vazio.");
         }
+        this.nomePerfilAutor = nomeLimpo;
     }
 
     public int getEstrelas() {

@@ -17,24 +17,39 @@ public class ServicoAvaliacaoEFavoritos {
     private final List<Avaliacao> todasAvaliacoes = new ArrayList<>();
 
     public void registrarAvaliacao(Perfil perfil, Midia midia, int estrelas, String comentario)
-            throws ConsumoMinimoInsuficienteException {
-        if (perfil == null || midia == null) {
+            throws ConsumoMinimoInsuficienteException,IllegalArgumentException {
+        if (perfil == null || midia == null || perfil.getNome() == null || perfil.getNome().isBlank()) {
             throw new IllegalArgumentException("Perfil e mídia são obrigatórios para avaliar.");
         }
 
         int minutosAssistidos = perfil.getMinutosAssistidos(midia.getId());
         int duracaoTotal = midia.getDuracaoTotalMinutos();
-        int minimoNecessario = duracaoTotal > 0 ? (int) Math.ceil(duracaoTotal * 0.20) : 1;
 
-        if (duracaoTotal <= 0 || minutosAssistidos * 5 < duracaoTotal) {
-            double pct = duracaoTotal > 0 ? (minutosAssistidos * 100.0 / duracaoTotal) : 0.0;
+        int minimoNecessario = (duracaoTotal+4)/5;
+
+        if(duracaoTotal <= 0){
+            throw new IllegalArgumentException("Mídia com duração total inválida");
+        }
+        else if (minutosAssistidos < minimoNecessario) {
+            int porcentagem = (minutosAssistidos * 100 / duracaoTotal);
             throw new ConsumoMinimoInsuficienteException(
                 String.format(
-                    "Consumo mínimo insuficiente (RN03): \"%s\" teve %.0f%% assistido (%d/%d min). "
-                        + "É necessário assistir pelo menos 20%% (%d min) para avaliar.",
-                    midia.getTitulo(), pct, minutosAssistidos, duracaoTotal, minimoNecessario
+                    "Consumo mínimo insuficiente: \"%s\" teve %d%% assistido (%d/%d min). É necessário assistir pelo menos 20%% (%d min) para avaliar.",
+                    midia.getTitulo(), porcentagem, minutosAssistidos, duracaoTotal, minimoNecessario
                 )
             );
+        }
+
+        // pra evitar reviewbombing analisamos se ja há um comentario do perfil naquela midia que ele esta tentando comentar
+        for (Avaliacao existente : todasAvaliacoes) {
+            if (existente.getIdMidia().equals(midia.getId().trim())
+                    && existente.getNomePerfilAutor().equals(perfil.getNome().trim())) {
+
+                existente.setEstrelas(estrelas);
+                existente.setComentario(comentario);
+                midia.setMediaAvaliacoes(calcularMediaAvaliacoes(midia.getId()));
+                return;
+            }
         }
 
         Avaliacao nova = new Avaliacao(midia.getId(), perfil.getNome(), estrelas, comentario);
@@ -75,14 +90,17 @@ public class ServicoAvaliacaoEFavoritos {
     }
 
     public void carregarAvaliacoes(List<Avaliacao> avaliacoes) {
-        todasAvaliacoes.clear();
         if (avaliacoes != null) {
-            todasAvaliacoes.addAll(avaliacoes);
+            for (Avaliacao av : avaliacoes) {
+                if (av != null) {
+                    todasAvaliacoes.add(av);
+                }
+            }
         }
     }
 
     /**
-     * Adiciona uma mídia à lista de favoritos do perfil garantindo unicidade (RN03).
+     * Adiciona uma midia a lista de favoritos (Minha Lista) do perfil garantindo unicidade.
      */
     public void adicionarAosFavoritos(Perfil perfil, Midia midia) throws FavoritoDuplicadoException {
         if (perfil == null || midia == null) {
@@ -97,6 +115,7 @@ public class ServicoAvaliacaoEFavoritos {
     }
 
     public void removerDosFavoritos(Perfil perfil, Midia midia) {
+        //return (nada) serve pra não dar uma excessão de ponteiro vazio no .remove(midia)
         if (perfil == null || midia == null) {
             return;
         }
