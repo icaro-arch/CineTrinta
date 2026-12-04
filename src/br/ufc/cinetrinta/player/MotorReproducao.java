@@ -371,7 +371,7 @@ public class MotorReproducao {
 
     private String formatarNomeEpisodio(Temporada temp, Episodio ep) {
         int numeroTemp = temp != null ? temp.getNumeroTemporada() : (indiceTemporadaAtual + 1);
-        return "T" + numeroTemp + ":E" + ep.getNumeroEpisodio() + " — " + ep.getTitulo();
+        return "T" + numeroTemp + ":E" + ep.getNumeroEpisodio() + " - " + ep.getTitulo();
     }
 
     private void notificarEstado() {

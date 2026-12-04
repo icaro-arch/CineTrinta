@@ -1,134 +1,67 @@
-# 🧱 Diagramas de Classes UML — CineTrinta
+# Diagramas de Classes UML - CineTrinta
 
-> ⬅️ [Voltar para o README principal](../README.md) · 🔀 [Ver Fluxogramas Detalhados](fluxogramas.md)
+[Voltar para o README](../README.md) | [Ver Fluxogramas](fluxogramas.md)
 
-Este documento reúne o **Diagrama de Classes UML completo** do projeto **CineTrinta**, separado por módulos (`RF01` a `RF06` e `exceptions`) para manter a leitura clara e legível tanto no GitHub quanto no VS Code.
+Documentação das classes, interfaces, enums e relacionamentos implementados em `src/br/ufc/cinetrinta`.
 
-> **Nota sobre o estado atual do código:** O repositório encontra-se na fase de arquitetura inicial (esqueletos das classes). Os diagramas refletem fielmente **as classes, interfaces, enumerações, exceções e assinaturas já declaradas** no código-fonte, bem como os **atributos, construtores e métodos planejados nos comentários `// TODO:`** de cada arquivo (destacados nas observações abaixo de cada módulo).
+Notação utilizada nos diagramas Mermaid:
+- `<<abstract>>`, `<<interface>>`, `<<enumeration>>`, `<<record>>`: estereótipos das classes.
+- `<|--`: herança (`extends`).
+- `<|..`: implementação de interface (`implements`).
+- `*--`: composição.
+- `o--`: agregação.
+- `-->` / `..>`: associação e dependência.
 
-### Legenda UML (Mermaid)
-
-| Símbolo / Seta | Significado | Exemplo |
-| :--- | :--- | :--- |
-| `<\|--` | Herança (`extends`) | `Midia <\|-- Filme` |
-| `<\|..` | Implementação de Interface (`implements`) | `PersistenciaService <\|.. PersistenciaArquivoTexto` |
-| `*--` | Composição (ciclo de vida dependente) | `Serie *-- Temporada` |
-| `o--` | Agregação (coleção / referência gerenciada) | `RepositorioCatalogo o-- Midia` |
-| `-->` | Associação direta (atributo de instância) | `ContaAssinante --> TipoPlano` |
-| `..>` | Dependência (parâmetro, retorno ou `throws`) | `ContaAssinante ..> LimitePerfisExcedidoException` |
-| `~T~` | Tipo genérico (`<T>`) | `List~Midia~`, `Map~String, Integer~` |
-| `*` (ao final do método) | Método abstrato (`abstract`) | `+getDuracaoTotalMinutos()* int` |
-
----
-
-## 1. Arquitetura Modular e Dependências entre Pacotes
-
-Visão macro de como o ponto de entrada (`main`) e a camada de interface (`ui`) orquestram os módulos de domínio, serviços, persistência e o tratamento de exceções:
+## 1. Visão Geral dos Pacotes
 
 ```mermaid
-flowchart LR
-    main["main<br/>(Main)"] --> ui["ui<br/>(TelaPrincipalController)"]
-    main --> persistencia["persistencia<br/>(RF04: DTO / Service / ArquivoTexto)"]
+flowchart TB
+    main["br.ufc.cinetrinta.main\nMain"]
+    ui["br.ufc.cinetrinta.ui\nTelaPrincipalController, telas, componentes, reprodutor, tema"]
+    player["br.ufc.cinetrinta.player\nMotorReproducao, PlayerListener, EstadoPlayer"]
+    catalogo["br.ufc.cinetrinta.catalogo\nMidia, Filme, Documentario, Serie, Temporada, Episodio,\nRepositorioCatalogo, CatalogoDemonstracao"]
+    usuarios["br.ufc.cinetrinta.usuarios\nContaAssinante, TipoPlano, Perfil, PerfilAdulto,\nPerfilInfantil, GerenciadorUsuarios"]
+    engajamento["br.ufc.cinetrinta.engajamento\nAvaliacao, ServicoAvaliacaoEFavoritos, GeradorRelatorios"]
+    persistencia["br.ufc.cinetrinta.persistencia\nPersistenciaService, PersistenciaArquivoTexto, DadosSistemaDTO"]
+    exceptions["br.ufc.cinetrinta.exceptions\nLimitePerfis, ClassificacaoIndicativa,\nConsumoMinimoInsuficiente, FavoritoDuplicado"]
 
-    ui --> catalogo["catalogo<br/>(RF01: Midia / RepositorioCatalogo)"]
-    ui --> usuarios["usuarios<br/>(RF02: Contas / Planos / Perfis)"]
-    ui --> engajamento["engajamento<br/>(RF03: Avaliações / Favoritos / Relatórios)"]
+    main --> ui
+    main --> persistencia
+    main --> catalogo
+    main --> usuarios
+    main --> engajamento
+    main --> player
+
+    ui --> catalogo
+    ui --> usuarios
+    ui --> engajamento
     ui --> persistencia
-    ui --> player["player<br/>(RF06: MotorReproducao / PlayerListener)"]
-    ui -.-> exceptions["exceptions<br/>(RN01 / RN02 / RN03)"]
+    ui --> player
+    ui --> exceptions
 
-    usuarios --> catalogo
-    usuarios -.-> exceptions
-    engajamento --> catalogo
-    engajamento --> usuarios
-    engajamento -.-> exceptions
     player --> catalogo
     player --> usuarios
-    player -.-> exceptions
+    player --> exceptions
+
+    engajamento --> catalogo
+    engajamento --> usuarios
+    engajamento --> exceptions
+
+    usuarios --> catalogo
+    usuarios --> exceptions
+
     persistencia --> catalogo
     persistencia --> usuarios
     persistencia --> engajamento
 ```
 
----
+## 2. Módulo Catálogo (`br.ufc.cinetrinta.catalogo` - RF01)
 
-## 2. Módulo Catálogo (`br.ufc.cinetrinta.catalogo` — RF01)
-
-Responsável pela hierarquia polimórfica de mídias (`Midia`), estrutura hierárquica de séries (`Serie` → `Temporada` → `Episodio`) e operações de CRUD/busca no acervo (`RepositorioCatalogo`).
+Responsável: Davi Osugi Alencar Ferreira Gomes (`CatalogoDemonstracao` mantido por Paulo Ícaro Matias Franco para carga de demonstração).
 
 ```mermaid
 classDiagram
     direction TB
-
-    class RepositorioCatalogo {
-        -acervo: List~Midia~
-        +cadastrarMidia(midia: Midia) void
-        +atualizarMidia(id: String, novosDados: Midia) boolean
-        +removerMidia(id: String) boolean
-        +buscarPorId(id: String) Midia
-        +buscarPorTitulo(termoBusca: String) List~Midia~
-        +filtrarPorGenero(genero: Genero) List~Midia~
-        +filtrarPorAno(ano: int) List~Midia~
-        +listarTodas() List~Midia~
-    }
-
-    class Midia {
-        <<abstract>>
-        -id: String
-        -titulo: String
-        -sinopse: String
-        -genero: Genero
-        -classificacao: ClassificacaoIndicativa
-        -anoLancamento: int
-        -caminhoPoster: String
-        -caminhoMidia: String
-        -mediaAvaliacoes: double
-        -totalVisualizacoes: int
-        +getDuracaoTotalMinutos()* int
-        +getTipoMidia()* String
-    }
-
-    class Filme {
-        -diretor: String
-        -duracaoMinutos: int
-        +getDuracaoTotalMinutos() int
-        +getTipoMidia() String
-    }
-
-    class Documentario {
-        -temaAbordado: String
-        -duracaoMinutos: int
-        +getDuracaoTotalMinutos() int
-        +getTipoMidia() String
-    }
-
-    class Serie {
-        -temporadas: List~Temporada~
-        -criador: String
-        +adicionarTemporada(t: Temporada) void
-        +getTemporadas() List~Temporada~
-        +getQuantidadeTotalEpisodios() int
-        +getDuracaoTotalMinutos() int
-        +getTipoMidia() String
-    }
-
-    class Temporada {
-        -numeroTemporada: int
-        -episodios: List~Episodio~
-        +Temporada(numeroTemporada: int)
-        +adicionarEpisodio(ep: Episodio) void
-        +getEpisodios() List~Episodio~
-        +getNumeroTemporada() int
-        +getDuracaoTotalTemporada() int
-    }
-
-    class Episodio {
-        -numeroEpisodio: int
-        -titulo: String
-        -resumo: String
-        -duracaoMinutos: int
-        -caminhoMidia: String
-    }
 
     class Genero {
         <<enumeration>>
@@ -139,8 +72,9 @@ classDiagram
         TERROR
         DOCUMENTARIO
         ANIMACAO
-        -descricao: String
+        -String descricao
         +getDescricao() String
+        +toString() String
     }
 
     class ClassificacaoIndicativa {
@@ -151,213 +85,277 @@ classDiagram
         QUATORZE_ANOS
         DEZESSEIS_ANOS
         DEZOITO_ANOS
-        -idadeMinima: int
+        -int idadeMinima
+        -String rotulo
         +getIdadeMinima() int
         +getRotulo() String
+        +toString() String
     }
 
-    RepositorioCatalogo "1" o-- "0..*" Midia : gerencia
-    RepositorioCatalogo ..> Genero : filtra por
-    Midia --> Genero : possui
-    Midia --> ClassificacaoIndicativa : possui
+    class Midia {
+        <<abstract>>
+        -String id
+        -String titulo
+        -String sinopse
+        -Genero genero
+        -ClassificacaoIndicativa classificacao
+        -int anoLancamento
+        -String caminhoPoster
+        -String caminhoMidia
+        -double mediaAvaliacoes
+        -int totalVisualizacoes
+        +Midia(id, titulo, sinopse, genero, classificacao, ano, poster, midia)
+        +incrementarVisualizacoes() void
+        +getDuracaoTotalMinutos()* int
+        +getTipoMidia()* String
+        +equals(Object objeto) boolean
+        +hashCode() int
+        +toString() String
+    }
+
+    class Filme {
+        -String diretor
+        -int duracaoMinutos
+        +getDiretor() String
+        +setDiretor(String diretor) void
+        +getDuracaoMinutos() int
+        +setDuracaoMinutos(int duracaoMinutos) void
+        +getDuracaoTotalMinutos() int
+        +getTipoMidia() String
+    }
+
+    class Documentario {
+        -String temaAbordado
+        -int duracaoMinutos
+        +getTemaAbordado() String
+        +setTemaAbordado(String temaAbordado) void
+        +getDuracaoMinutos() int
+        +setDuracaoMinutos(int duracaoMinutos) void
+        +getDuracaoTotalMinutos() int
+        +getTipoMidia() String
+    }
+
+    class Serie {
+        -String criador
+        -List~Temporada~ temporadas
+        +adicionarTemporada(Temporada t) void
+        +getCriador() String
+        +setCriador(String criador) void
+        +getTemporadas() List~Temporada~
+        +setTemporadas(List~Temporada~ temporadas) void
+        +getQuantidadeTotalEpisodios() int
+        +getDuracaoTotalMinutos() int
+        +getTipoMidia() String
+    }
+
+    class Temporada {
+        -int numeroTemporada
+        -List~Episodio~ episodios
+        +Temporada(int numeroTemporada)
+        +adicionarEpisodio(Episodio ep) void
+        +getEpisodios() List~Episodio~
+        +getNumeroTemporada() int
+        +getDuracaoTotalTemporada() int
+    }
+
+    class Episodio {
+        -int numeroEpisodio
+        -String titulo
+        -String resumo
+        -int duracaoMinutos
+        -String caminhoMidia
+        +Episodio(numero, titulo, resumo, duracao, caminhoMidia)
+        +getNumeroEpisodio() int
+        +getTitulo() String
+        +getResumo() String
+        +getDuracaoMinutos() int
+        +getCaminhoMidia() String
+        +toString() String
+    }
+
+    class RepositorioCatalogo {
+        -List~Midia~ acervo
+        +cadastrarMidia(Midia midia) void
+        +atualizarMidia(String id, Midia novosDados) boolean
+        +removerMidia(String id) boolean
+        +buscarPorId(String id) Midia
+        +buscarPorTitulo(String termoBusca) List~Midia~
+        +filtrarPorGenero(Genero genero) List~Midia~
+        +filtrarPorAno(int ano) List~Midia~
+        +listarTodas() List~Midia~
+    }
+
+    class CatalogoDemonstracao {
+        +popular(RepositorioCatalogo repositorio)$ int
+    }
+
     Midia <|-- Filme
     Midia <|-- Documentario
     Midia <|-- Serie
-    Serie "1" *-- "0..*" Temporada : compõe
-    Temporada "1" *-- "0..*" Episodio : compõe
+    Midia --> Genero
+    Midia --> ClassificacaoIndicativa
+    Serie "1" *-- "0..*" Temporada
+    Temporada "1" *-- "0..*" Episodio
+    RepositorioCatalogo "1" o-- "0..*" Midia
+    CatalogoDemonstracao ..> RepositorioCatalogo : popula acervo demo
 ```
 
-> **Observações (`// TODO`):**
-> * Construtores, getters e setters de `Midia`, `Filme`, `Documentario`, `Serie` e `Episodio` foram omitidos nas caixas para preservar a legibilidade.
-> * Em `ClassificacaoIndicativa`, `getIdadeMinima()` já está implementado; `getRotulo()` e os campos de `Genero` (`descricao`, `getDescricao()`) são planejados via `// TODO`.
+## 3. Módulo Usuários, Planos e Perfis (`br.ufc.cinetrinta.usuarios` - RF02 / RN01 / RN02)
 
----
-
-## 3. Módulo Usuários, Planos e Perfis (`br.ufc.cinetrinta.usuarios` — RF02)
-
-Controla o cadastro/autenticação de contas (`GerenciadorUsuarios`), cotas de perfis por plano (`RN01` em `ContaAssinante` e `TipoPlano`) e validação polimórfica de faixa etária (`RN02` em `PerfilAdulto` e `PerfilInfantil`).
+Responsável: João Cauã Barbosa Silva.
 
 ```mermaid
 classDiagram
     direction TB
-
-    class GerenciadorUsuarios {
-        -contasPorEmail: Map~String, ContaAssinante~
-        +cadastrarConta(novaConta: ContaAssinante) boolean
-        +autenticar(email: String, senha: String) ContaAssinante
-        +buscarPorEmail(email: String) ContaAssinante
-        +listarTodasContas() List~ContaAssinante~
-        +validarAcessoEtario(perfil: Perfil, midia: Midia) void
-    }
-
-    class ContaAssinante {
-        -email: String
-        -senha: String
-        -nomeTitular: String
-        -plano: TipoPlano
-        -perfis: List~Perfil~
-        +adicionarPerfil(novoPerfil: Perfil) void
-        +removerPerfil(nomePerfil: String) boolean
-        +buscarPerfil(nomePerfil: String) Perfil
-    }
 
     class TipoPlano {
         <<enumeration>>
         BASICO
         PADRAO
         PREMIUM
-        -nome: String
-        -limiteMaximoPerfis: int
-        -valorMensalidade: double
+        -String nome
+        -int limiteMaximoPerfis
+        -double valorMensalidade
         +getNome() String
         +getLimiteMaximoPerfis() int
         +getValorMensalidade() double
+        +toString() String
+    }
+
+    class ContaAssinante {
+        -String email
+        -String senha
+        -String nomeTitular
+        -TipoPlano plano
+        -List~Perfil~ perfis
+        +ContaAssinante(email, senha, nomeTitular, plano)
+        +alterarPlano(TipoPlano novoPlano) void
+        +validarLimitePerfis() void
+        +adicionarPerfil(Perfil novoPerfil) void
+        +removerPerfil(String nomePerfil) boolean
+        +buscarPerfil(String nomePerfil) Perfil
+        +getPerfis() List~Perfil~
     }
 
     class Perfil {
         <<abstract>>
-        -nome: String
-        -minhaListaFavoritos: Set~Midia~
-        -historicoTempoAssistido: Map~String, Integer~
+        -String nome
+        -Set~Midia~ minhaListaFavoritos
+        -Map~String, Integer~ historicoTempoAssistido
+        +Perfil(String nome)
         +getNome() String
+        +setNome(String nome) void
         +getMinhaListaFavoritos() Set~Midia~
         +getHistoricoTempoAssistido() Map~String, Integer~
-        +registrarProgresso(idMidia: String, minutosAssistidos: int) void
-        +getMinutosAssistidos(idMidia: String) int
-        +podeAcessarMidia(midia: Midia)* boolean
+        +registrarProgresso(String idMidia, int minutosAssistidos) void
+        +getMinutosAssistidos(String idMidia) int
+        +podeAcessarMidia(Midia midia)* boolean
         +isInfantil()* boolean
     }
 
     class PerfilAdulto {
-        +podeAcessarMidia(midia: Midia) boolean
+        +PerfilAdulto(String nome)
+        +podeAcessarMidia(Midia midia) boolean
         +isInfantil() boolean
     }
 
     class PerfilInfantil {
-        +podeAcessarMidia(midia: Midia) boolean
+        +PerfilInfantil(String nome)
+        +podeAcessarMidia(Midia midia) boolean
         +isInfantil() boolean
+    }
+
+    class GerenciadorUsuarios {
+        -Map~String, ContaAssinante~ contasPorEmail
+        +cadastrarConta(ContaAssinante novaConta) boolean
+        +autenticar(String email, String senha) ContaAssinante
+        +buscarPorEmail(String email) ContaAssinante
+        +removerConta(String email) boolean
+        +listarTodasContas() List~ContaAssinante~
+        +validarAcessoEtario(Perfil perfil, Midia midia) void
     }
 
     class Midia {
         <<abstract>>
     }
 
-    class LimitePerfisExcedidoException {
-        <<exception>>
-    }
+    class LimitePerfisExcedidoException
+    class ClassificacaoIndicativaException
 
-    class ClassificacaoIndicativaException {
-        <<exception>>
-    }
-
-    GerenciadorUsuarios "1" o-- "0..*" ContaAssinante : gerencia
-    GerenciadorUsuarios ..> Perfil : valida
-    GerenciadorUsuarios ..> Midia : verifica
-    GerenciadorUsuarios ..> ClassificacaoIndicativaException : throws RN02
-    ContaAssinante "*" --> "1" TipoPlano : assina
-    ContaAssinante "1" *-- "0..*" Perfil : possui
-    ContaAssinante ..> LimitePerfisExcedidoException : throws RN01
     Perfil <|-- PerfilAdulto
     Perfil <|-- PerfilInfantil
+    ContaAssinante --> TipoPlano
+    ContaAssinante "1" *-- "0..5" Perfil : respeita RN01
     Perfil "0..*" o-- "0..*" Midia : favoritos
+    GerenciadorUsuarios "1" o-- "0..*" ContaAssinante
+    ContaAssinante ..> LimitePerfisExcedidoException : throws
+    GerenciadorUsuarios ..> ClassificacaoIndicativaException : throws
 ```
 
-> **Observações (`// TODO`):**
-> * Construtores, getters e setters de `ContaAssinante`, `PerfilAdulto` e `PerfilInfantil` foram omitidos nas caixas para manter o diagrama compacto.
-> * Em `ContaAssinante`, `adicionarPerfil(...)` já possui assinatura declarada; os métodos de remoção/busca de perfil (`removerPerfil`, `buscarPerfil`) estão previstos no `// TODO #4` do arquivo.
+## 4. Módulo Engajamento e Relatórios (`br.ufc.cinetrinta.engajamento` - RF03 / RN03)
 
----
-
-## 4. Módulo Engajamento e Relatórios (`br.ufc.cinetrinta.engajamento` — RF03)
-
-Gerencia notas/resenhas (`Avaliacao`), validação de consumo mínimo de 20% e unicidade de favoritos (`RN03` em `ServicoAvaliacaoEFavoritos`), além dos relatórios gerenciais (`GeradorRelatorios`).
-
-### 4.1 Avaliações e Favoritos (`ServicoAvaliacaoEFavoritos` e `Avaliacao`)
+Responsável: Gustavo Nicolas Teixeira Pinheiro.
 
 ```mermaid
 classDiagram
     direction TB
 
     class Avaliacao {
-        -idMidia: String
-        -nomePerfilAutor: String
-        -estrelas: int
-        -comentario: String
-        +Avaliacao(idMidia: String, autor: String, estrelas: int, comentario: String)
+        -String idMidia
+        -String nomePerfilAutor
+        -int estrelas
+        -String comentario
+        +Avaliacao(idMidia, nomePerfilAutor, estrelas, comentario)
+        +getIdMidia() String
+        +setIdMidia(String idMidia) void
+        +getNomePerfilAutor() String
+        +setNomePerfilAutor(String nomePerfilAutor) void
+        +getEstrelas() int
+        +setEstrelas(int estrelas) void
+        +getComentario() String
+        +setComentario(String comentario) void
         +toString() String
     }
 
     class ServicoAvaliacaoEFavoritos {
-        -todasAvaliacoes: List~Avaliacao~
-        +registrarAvaliacao(perfil: Perfil, midia: Midia, estrelas: int, comentario: String) void
-        +calcularMediaAvaliacoes(idMidia: String) double
-        +listarAvaliacoesDaMidia(idMidia: String) List~Avaliacao~
-        +adicionarAosFavoritos(perfil: Perfil, midia: Midia) void
-        +removerDosFavoritos(perfil: Perfil, midia: Midia) void
+        -List~Avaliacao~ todasAvaliacoes
+        +registrarAvaliacao(Perfil, Midia, int, String) void
+        +calcularMediaAvaliacoes(String idMidia) double
+        +listarAvaliacoesDaMidia(String idMidia) List~Avaliacao~
+        +buscarAvaliacaoDoPerfil(String idMidia, String nomePerfil) Avaliacao
+        +listarTodasAvaliacoes() List~Avaliacao~
+        +carregarAvaliacoes(List~Avaliacao~ avaliacoes) void
+        +adicionarAosFavoritos(Perfil perfil, Midia midia) void
+        +removerDosFavoritos(Perfil perfil, Midia midia) void
     }
-
-    class Perfil {
-        <<abstract>>
-    }
-
-    class Midia {
-        <<abstract>>
-    }
-
-    class ConsumoMinimoInsuficienteException {
-        <<exception>>
-    }
-
-    class FavoritoDuplicadoException {
-        <<exception>>
-    }
-
-    ServicoAvaliacaoEFavoritos "1" o-- "0..*" Avaliacao : armazena
-    ServicoAvaliacaoEFavoritos ..> Perfil : consulta
-    ServicoAvaliacaoEFavoritos ..> Midia : atualiza média
-    ServicoAvaliacaoEFavoritos ..> ConsumoMinimoInsuficienteException : throws RN03
-    ServicoAvaliacaoEFavoritos ..> FavoritoDuplicadoException : throws RN03
-```
-
-### 4.2 Relatórios Gerenciais (`GeradorRelatorios`)
-
-```mermaid
-classDiagram
-    direction TB
 
     class GeradorRelatorios {
-        +gerarTop10MaisAssistidos(catalogoCompleto: List~Midia~) List~Midia~
-        +gerarConsumoPorGenero(catalogoCompleto: List~Midia~) Map~Genero, Integer~
-        +gerarRelatorioFinanceiro(contasAtivas: List~ContaAssinante~) String
+        +gerarTop10MaisAssistidos(List~Midia~ catalogo) List~Midia~
+        +gerarTop10MaisBemAvaliados(List~Midia~ catalogo) List~Midia~
+        +gerarConsumoPorGenero(List~Midia~ catalogo) Map~Genero, Integer~
+        +calcularResumoFinanceiro(List~ContaAssinante~ contas) ResumoFinanceiro
+        +gerarRelatorioFinanceiro(List~ContaAssinante~ contas) String
     }
 
-    class Midia {
-        <<abstract>>
+    class ResumoFinanceiro {
+        <<record>>
+        +int totalContas
+        +double faturamentoTotal
+        +Map~TipoPlano, Integer~ contasPorPlano
     }
 
-    class Genero {
-        <<enumeration>>
-    }
+    class ConsumoMinimoInsuficienteException
+    class FavoritoDuplicadoException
 
-    class ContaAssinante
-
-    class TipoPlano {
-        <<enumeration>>
-    }
-
-    GeradorRelatorios ..> Midia : ranking
-    GeradorRelatorios ..> Genero : agrupa
-    GeradorRelatorios ..> ContaAssinante : analisa
-    GeradorRelatorios ..> TipoPlano : mensalidade
+    ServicoAvaliacaoEFavoritos "1" *-- "0..*" Avaliacao
+    ServicoAvaliacaoEFavoritos ..> ConsumoMinimoInsuficienteException : throws
+    ServicoAvaliacaoEFavoritos ..> FavoritoDuplicadoException : throws
+    GeradorRelatorios *-- ResumoFinanceiro
 ```
 
-> **Observação (`// TODO`):** Em `Avaliacao`, o construtor (com validação de `1..5` estrelas), getters e setters estão especificados nos comentários `// TODO`.
+## 5. Módulo Persistência (`br.ufc.cinetrinta.persistencia` - RF04)
 
----
-
-## 5. Módulo Persistência (`br.ufc.cinetrinta.persistencia` — RF04)
-
-Desacopla o sistema do formato de armazenamento através da interface `PersistenciaService` e do objeto agregador `DadosSistemaDTO`.
+Responsável: Samuel Lucas Oliveira Santos.
 
 ```mermaid
 classDiagram
@@ -365,80 +363,49 @@ classDiagram
 
     class PersistenciaService {
         <<interface>>
-        +salvarDados(dados: DadosSistemaDTO, diretorioDestino: String) void
-        +carregarDados(diretorioOrigem: String) DadosSistemaDTO
-    }
-
-    class PersistenciaArquivoTexto {
-        +salvarDados(dados: DadosSistemaDTO, diretorioDestino: String) void
-        +carregarDados(diretorioOrigem: String) DadosSistemaDTO
+        +salvarDados(DadosSistemaDTO dados, String diretorioDestino) void
+        +carregarDados(String diretorioOrigem) DadosSistemaDTO
     }
 
     class DadosSistemaDTO {
-        -catalogo: List~Midia~
-        -contas: List~ContaAssinante~
-        -avaliacoes: List~Avaliacao~
+        -List~Midia~ catalogo
+        -List~ContaAssinante~ contas
+        -List~Avaliacao~ avaliacoes
+        +DadosSistemaDTO()
+        +DadosSistemaDTO(catalogo, contas, avaliacoes)
+        +getCatalogo() List~Midia~
+        +setCatalogo(List~Midia~ catalogo) void
+        +getContas() List~ContaAssinante~
+        +setContas(List~ContaAssinante~ contas) void
+        +getAvaliacoes() List~Avaliacao~
+        +setAvaliacoes(List~Avaliacao~ avaliacoes) void
     }
 
-    class Midia {
-        <<abstract>>
+    class PersistenciaArquivoTexto {
+        -String ARQUIVO_CATALOGO$
+        -String ARQUIVO_CONTAS$
+        -String ARQUIVO_AVALIACOES$
+        +salvarDados(DadosSistemaDTO dados, String diretorioDestino) void
+        +carregarDados(String diretorioOrigem) DadosSistemaDTO
     }
-
-    class ContaAssinante
-
-    class Avaliacao
 
     PersistenciaService <|.. PersistenciaArquivoTexto
-    PersistenciaService ..> DadosSistemaDTO : serializa / retorna
-    PersistenciaArquivoTexto ..> DadosSistemaDTO : grava e lê txt
-    DadosSistemaDTO "1" o-- "0..*" Midia : catalogo
-    DadosSistemaDTO "1" o-- "0..*" ContaAssinante : contas
-    DadosSistemaDTO "1" o-- "0..*" Avaliacao : avaliacoes
+    PersistenciaService ..> DadosSistemaDTO
+    PersistenciaArquivoTexto ..> DadosSistemaDTO : salva/carrega UTF-8
 ```
 
-> **Observações (`// TODO`):**
-> * `DadosSistemaDTO` prevê construtor, getters e setters para `catalogo`, `contas` e `avaliacoes`.
-> * Arquivos previstos em `PersistenciaArquivoTexto`: `catalogo.txt`, `contas_perfis.txt` e `avaliacoes.txt` (delimitados por `;` com `BufferedWriter`/`BufferedReader`).
+Arquivos gerados no diretório `dados/`:
+- `catalogo.txt`: registros `FILME`, `DOC`, `SERIE`, `TEMPORADA` e `EPISODIO`.
+- `contas_perfis.txt`: registros `CONTA`, `PERFIL` (`ADULTO`/`INFANTIL`), `FAV` e `HIST`.
+- `avaliacoes.txt`: registros `AVAL`, com recálculo automático da média das mídias na carga.
 
----
+## 6. Player, Interface Gráfica e Inicialização (`player`, `ui`, `main` - RF05 / RF06)
 
-## 6. Módulos Player, Interface Gráfica e Inicialização (`player`, `ui`, `main` — RF05 & RF06)
-
-Integra o ponto de entrada (`Main`), o controlador de telas (`TelaPrincipalController`) e o motor de reprodução com padrão **Observer** (`MotorReproducao` + `PlayerListener` + `EstadoPlayer`).
+Responsável: Paulo Ícaro Matias Franco.
 
 ```mermaid
 classDiagram
     direction TB
-
-    class Main {
-        +main(args: String[]) void$
-    }
-
-    class TelaPrincipalController {
-        <<controller RF05>>
-    }
-
-    class MotorReproducao {
-        -estadoAtual: EstadoPlayer
-        -midiaEmReproducao: Midia
-        -perfilAtivo: Perfil
-        -minutoAtual: int
-        -listeners: List~PlayerListener~
-        +iniciarReproducao(perfil: Perfil, midia: Midia) void
-        +pausar() void
-        +retomar() void
-        +avancar(minutos: int) void
-        +retroceder(minutos: int) void
-        +parar() void
-        +finalizar() void
-    }
-
-    class PlayerListener {
-        <<interface>>
-        +onEstadoAlterado(novoEstado: EstadoPlayer, midiaAtual: Midia) void
-        +onProgressoAtualizado(minutoAtual: int, duracaoTotal: int) void
-        +onEpisodioAvancado(nomeProximoEpisodio: String) void
-    }
 
     class EstadoPlayer {
         <<enumeration>>
@@ -448,79 +415,123 @@ classDiagram
         FINALIZADO
     }
 
-    class RepositorioCatalogo
-    class GerenciadorUsuarios
-    class ServicoAvaliacaoEFavoritos
-    class GeradorRelatorios
-    class PersistenciaService {
+    class PlayerListener {
         <<interface>>
-    }
-    class Midia {
-        <<abstract>>
-    }
-    class Perfil {
-        <<abstract>>
-    }
-    class ClassificacaoIndicativaException {
-        <<exception>>
+        +onEstadoAlterado(EstadoPlayer novoEstado, Midia midiaAtual) void
+        +onProgressoAtualizado(int minutoAtual, int duracaoTotal) void
+        +onEpisodioAvancado(String nomeProximoEpisodio) void
     }
 
-    Main ..> PersistenciaService : carrega dados
-    Main ..> TelaPrincipalController : inicia UI
+    class MotorReproducao {
+        -EstadoPlayer estadoAtual
+        -Midia midiaEmReproducao
+        -Perfil perfilAtivo
+        -int minutoAtual
+        -int indiceTemporadaAtual
+        -int indiceEpisodioAtual
+        -List~PlayerListener~ listeners
+        +adicionarListener(PlayerListener ouvinte) void
+        +removerListener(PlayerListener ouvinte) void
+        +iniciarReproducao(Perfil perfil, Midia midia) void
+        +iniciarReproducao(Perfil perfil, Midia midia, int indTemp, int indEp) void
+        +pausar() void
+        +retomar() void
+        +reiniciarDoInicio() void
+        +avancar(int minutos) void
+        +retroceder(int minutos) void
+        +definirMinutoAtual(int minuto) void
+        +selecionarEpisodio(int indTemp, int indEp) void
+        +parar() void
+        +finalizar() void
+        +temProximoEpisodio() boolean
+        +obterIndicesProximoEpisodio() int[]
+        +calcularMinutosAnteriores(Serie, int, int)$ int
+        +getTemporadaAtual() Temporada
+        +getEpisodioAtual() Episodio
+        +getDuracaoSessaoAtual() int
+        +getEstadoAtual() EstadoPlayer
+        +getMidiaEmReproducao() Midia
+        +getMinutoAtual() int
+    }
 
-    TelaPrincipalController --> RepositorioCatalogo : RF01
-    TelaPrincipalController --> GerenciadorUsuarios : RF02
-    TelaPrincipalController --> ServicoAvaliacaoEFavoritos : RF03
-    TelaPrincipalController --> GeradorRelatorios : RF03
-    TelaPrincipalController --> PersistenciaService : RF04
-    TelaPrincipalController --> MotorReproducao : RF06
-    TelaPrincipalController ..> PlayerListener : observa eventos
+    class DialogoReprodutorCineTrinta {
+        -MotorReproducao motor
+        -MotorVlcEmbutido motorVlc
+        +onEstadoAlterado(EstadoPlayer, Midia) void
+        +onProgressoAtualizado(int, int) void
+        +onEpisodioAvancado(String) void
+    }
 
-    MotorReproducao --> EstadoPlayer : estadoAtual
-    MotorReproducao --> Midia : midiaEmReproducao
-    MotorReproducao --> Perfil : perfilAtivo
+    class MotorVlcEmbutido {
+        +estaDisponivel()$ boolean
+        +reproduzirArquivo(...) void
+        +pausar() void
+        +retomar() void
+        +parar() void
+        +liberar() void
+    }
+
+    class TelaPrincipalController {
+        -RepositorioCatalogo repositorioCatalogo
+        -GerenciadorUsuarios gerenciadorUsuarios
+        -ServicoAvaliacaoEFavoritos servicoEngajamento
+        -GeradorRelatorios geradorRelatorios
+        -PersistenciaService persistenciaService
+        -MotorReproducao motorReproducao
+        -ContaAssinante contaLogada
+        -Perfil perfilAtivo
+        +TelaPrincipalController(...)
+    }
+
+    class Main {
+        -String DIRETORIO_DADOS$
+        +main(String[] args)$ void
+    }
+
+    MotorReproducao --> EstadoPlayer
     MotorReproducao "1" o-- "0..*" PlayerListener : notifica
-    MotorReproducao ..> ClassificacaoIndicativaException : throws RN02
-    PlayerListener ..> EstadoPlayer
-    PlayerListener ..> Midia
+    PlayerListener <|.. DialogoReprodutorCineTrinta
+    DialogoReprodutorCineTrinta --> MotorReproducao
+    DialogoReprodutorCineTrinta --> MotorVlcEmbutido
+    TelaPrincipalController --> MotorReproducao
+    TelaPrincipalController ..> DialogoReprodutorCineTrinta : abre modal
+    Main ..> TelaPrincipalController : inicia na EDT
 ```
 
-> **Observações (`// TODO`):**
-> * Em `MotorReproducao`, os métodos `iniciarReproducao`, `pausar`, `avancar`, `retroceder` e `parar` já possuem assinaturas declaradas; `retomar()` e `finalizar()` estão especificados no bloco `// TODO` da classe (assim como o gerenciamento da lista `listeners`).
-> * `TelaPrincipalController` prevê as conexões acima com todos os serviços do sistema e a atuação como observador (`PlayerListener`) das mudanças do player.
+### Organização interna do pacote `br.ufc.cinetrinta.ui`
 
----
+| Subpacote | Classes | Papel |
+| :--- | :--- | :--- |
+| `ui/` | `TelaPrincipalController` | Janela principal (`JFrame`) com `CardLayout` gerenciando o fluxo entre telas, sessão ativa e persistência |
+| `ui/tema/` | `TemaCineTrinta` | Paleta de cores, fontes, estilos de controles Swing e formatadores |
+| `ui/componentes/` | `AlertasInterface`, `BotaoEstilizado`, `CartaoPoster`, `GerenciadorGradeResponsiva`, `GerenciadorLayoutQuebra`, `PainelDestaque`, `RenderizadorArteProcedural` | Componentes reutilizáveis, layouts responsivos e geração procedural de capas/avatares |
+| `ui/reprodutor/` | `DialogoReprodutorCineTrinta`, `ComponentesHudReprodutor`, `MotorVlcEmbutido`, `AuxiliarArquivoMidia` | Janela do reprodutor, controles de HUD, decodificação via VLCJ portátil e fallback para player do SO |
+| `ui/telas/` | `PainelAbertura`, `PainelAutenticacao`, `PainelSelecaoPerfil`, `PainelCatalogo`, `BarraNavegacaoCatalogo`, `FabricaSecoesCatalogo`, `PainelMinhasMidias`, `DialogoDetalhesMidia`, `SecaoTemporadasMidia`, `SecaoAvaliacoesMidia`, `PainelAdministracao`, `PainelCrudCatalogoAdmin` | Telas e diálogos do fluxo de abertura, autenticação, perfis, catálogo, detalhes e administração |
 
 ## 7. Hierarquia de Exceções (`br.ufc.cinetrinta.exceptions`)
 
-Todas as exceções de negócio são **checked exceptions** (estendem `java.lang.Exception`), exigindo tratamento explícito pelas camadas chamadoras e pela interface gráfica.
-
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
 
     class Exception {
         <<java.lang>>
     }
 
     class LimitePerfisExcedidoException {
-        <<exception>>
-        +LimitePerfisExcedidoException(mensagem: String)
+        +LimitePerfisExcedidoException(String mensagem)
     }
 
     class ClassificacaoIndicativaException {
-        <<exception>>
-        +ClassificacaoIndicativaException(mensagem: String)
+        +ClassificacaoIndicativaException(String mensagem)
     }
 
     class ConsumoMinimoInsuficienteException {
-        <<exception>>
-        +ConsumoMinimoInsuficienteException(mensagem: String)
+        +ConsumoMinimoInsuficienteException(String mensagem)
     }
 
     class FavoritoDuplicadoException {
-        <<exception>>
-        +FavoritoDuplicadoException(mensagem: String)
+        +FavoritoDuplicadoException(String mensagem)
     }
 
     Exception <|-- LimitePerfisExcedidoException
@@ -528,10 +539,3 @@ classDiagram
     Exception <|-- ConsumoMinimoInsuficienteException
     Exception <|-- FavoritoDuplicadoException
 ```
-
-| Exceção | Regra | Disparo previsto em | Motivo |
-| :--- | :---: | :--- | :--- |
-| `LimitePerfisExcedidoException` | **RN01** | `ContaAssinante.adicionarPerfil(...)` | Quantidade de perfis atingiu `plano.getLimiteMaximoPerfis()` (`1`, `3` ou `5`). |
-| `ClassificacaoIndicativaException` | **RN02** | `GerenciadorUsuarios.validarAcessoEtario(...)` / `MotorReproducao.iniciarReproducao(...)` | `PerfilInfantil` tentando acessar ou reproduzir mídia com `idadeMinima > 12`. |
-| `ConsumoMinimoInsuficienteException` | **RN03** | `ServicoAvaliacaoEFavoritos.registrarAvaliacao(...)` | Perfil assistiu a menos de **20%** de `midia.getDuracaoTotalMinutos()`. |
-| `FavoritoDuplicadoException` | **RN03** | `ServicoAvaliacaoEFavoritos.adicionarAosFavoritos(...)` | Mídia já presente em `perfil.getMinhaListaFavoritos()`. |

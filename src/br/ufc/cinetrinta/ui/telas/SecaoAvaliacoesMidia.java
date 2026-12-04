@@ -99,7 +99,7 @@ final class SecaoAvaliacoesMidia extends JPanel {
         if (existente != null && liberado) {
             rotuloSituacao.setText(String.format(
                 Locale.US,
-                "Seu progresso: %d/%d min (%.0f%%) — Você já avaliou (%d★); salvar atualiza sua avaliação",
+                "Seu progresso: %d/%d min (%.0f%%) - Você já avaliou (%d★); salvar atualiza sua avaliação",
                 assistido,
                 durTotal,
                 percentual,
@@ -108,7 +108,7 @@ final class SecaoAvaliacoesMidia extends JPanel {
         } else {
             rotuloSituacao.setText(String.format(
                 Locale.US,
-                "Seu progresso: %d/%d min (%.0f%%) — %s",
+                "Seu progresso: %d/%d min (%.0f%%) - %s",
                 assistido,
                 durTotal,
                 percentual,

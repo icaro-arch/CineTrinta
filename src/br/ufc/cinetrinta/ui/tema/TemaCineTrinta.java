@@ -51,7 +51,7 @@ import br.ufc.cinetrinta.catalogo.Serie;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
 /**
- * Tokens visuais, paleta, fontes e utilitários Java2D consolidados do CineTrinta.
+ * Paleta de cores, fontes e helpers visuais usados nas telas do CineTrinta.
  */
 public final class TemaCineTrinta {
 

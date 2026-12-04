@@ -1,89 +1,74 @@
-# 🎬 CineTrinta — Sistema Integrado de Streaming e Gestão de Conteúdos Audiovisuais
+# CineTrinta - Sistema Integrado de Streaming e Gestão de Conteúdos Audiovisuais
 
-Projeto final da disciplina **Programação Orientada a Objetos (TI0142)** — Curso de Engenharia da Computação — **Universidade Federal do Ceará (UFC)**.  
-**Professor:** Fernando Antonio Mota Trinta
+Projeto final da disciplina Programação Orientada a Objetos (TI0142) - Engenharia da Computação - Universidade Federal do Ceará (UFC).  
+Professor: Fernando Antonio Mota Trinta
 
-Sistema desktop desenvolvido em **Java 21 + Swing**, com catálogo polimórfico, controle de assinantes e perfis, sistema de avaliações/favoritos/relatórios, persistência em arquivos texto UTF-8 e reprodutor de vídeo embutido via **VLC portátil (`lib/vlc-lite.zip`)**, sem exigir instalação prévia do VLC no Windows x64.
+Aplicação desktop em Java 21 + Swing para gestão de catálogo audiovisual (filmes, séries e documentários), controle de contas, planos e perfis, avaliações, favoritos, relatórios gerenciais e reprodução integrada de vídeo com VLC portátil (`lib/vlc-lite.zip`).
 
----
-
-## 👥 Equipe e Divisão de Responsabilidades
+## Equipe e Divisão de Responsabilidades
 
 | Integrante | Matrícula | Módulo / Requisitos | Pacotes (`src/br/ufc/cinetrinta/...`) |
 | :--- | :---: | :--- | :--- |
-| **Paulo Ícaro Matias Franco** *(Líder)* | 601549 | **RF05 e RF06:** Interface Gráfica e Motor de Reprodução (Player) | `player/`, `ui/`, `main/` |
-| **Davi Osugi Alencar Ferreira Gomes** | 604474 | **RF01:** Gestão do Catálogo de Conteúdos (Filmes, Docs, Séries e Episódios) | `catalogo/` |
-| **João Cauã Barbosa Silva** | 598714 | **RF02:** Gestão de Assinantes, Planos (`RN01`) e Perfis (`RN02`) | `usuarios/` |
-| **Gustavo Nicolas Teixeira Pinheiro** | 605004 | **RF03:** Avaliações (`RN03`), Favoritos, Histórico e Relatórios | `engajamento/` |
-| **Samuel Lucas Oliveira Santos** | 599736 | **RF04:** Persistência e Carga de Dados em Arquivos Texto | `persistencia/` |
+| Paulo Ícaro Matias Franco (Líder) | 601549 | RF05 e RF06: Interface Gráfica e Motor de Reprodução | `player/`, `ui/`, `main/` |
+| Davi Osugi Alencar Ferreira Gomes | 604474 | RF01: Gestão do Catálogo de Conteúdos (Filmes, Documentários, Séries e Episódios) | `catalogo/` |
+| João Cauã Barbosa Silva | 598714 | RF02: Gestão de Assinantes, Planos (RN01) e Perfis (RN02) | `usuarios/` |
+| Gustavo Nicolas Teixeira Pinheiro | 605004 | RF03: Avaliações (RN03), Favoritos, Histórico e Relatórios | `engajamento/` |
+| Samuel Lucas Oliveira Santos | 599736 | RF04: Persistência e Carga de Dados em Arquivos Texto | `persistencia/` |
 
----
-
-## 📂 Estrutura de Pastas
+## Estrutura do Projeto
 
 ```text
 CineTrinta/
 ├── docs/
-│   ├── diagrama-de-classes.md       # Diagramas UML detalhados por módulo (RF01-RF06 e Exceções)
-│   └── fluxogramas.md               # Fluxogramas por caso de uso e máquina de estados do Player
+│   ├── diagrama-de-classes.md       # Diagramas UML das classes por módulo (RF01-RF06 e exceções)
+│   └── fluxogramas.md               # Fluxos de execução e máquina de estados do player
 ├── lib/
 │   ├── vlcj-*.jar / jna-*.jar       # Bindings Java para libVLC
-│   └── vlc-lite.zip                 # Runtime portátil do VLC (extraído automaticamente no 1º uso)
-├── src/br/ufc/cinetrinta/
-│   ├── catalogo/                    # [RF01] Midia, Filme, Documentario, Serie, Temporada, Episodio, RepositorioCatalogo
-│   ├── usuarios/                    # [RF02] ContaAssinante, TipoPlano, Perfil, PerfilAdulto, PerfilInfantil, GerenciadorUsuarios
-│   ├── engajamento/                 # [RF03] Avaliacao, ServicoAvaliacaoEFavoritos, GeradorRelatorios
-│   ├── persistencia/                # [RF04] PersistenciaService, PersistenciaArquivoTexto, DadosSistemaDTO
-│   ├── player/                      # [RF06] MotorReproducao, PlayerListener, EstadoPlayer
-│   ├── ui/
-│   │   ├── tema/                    # Paleta, tipografia e utilitários visuais (TemaCineTrinta)
-│   │   ├── componentes/             # Cartões, botões, banner de destaque e layouts responsivos
-│   │   ├── reprodutor/              # Diálogo do player embutido, HUD e motor libVLC portátil
-│   │   ├── telas/                   # Login, seleção de perfis, catálogo, detalhes, minha lista e admin
-│   │   └── TelaPrincipalController.java
-│   ├── exceptions/                  # Exceções das regras RN01, RN02 e RN03
-│   └── main/Main.java               # Ponto de entrada e carga de dados padrão
+│   └── vlc-lite.zip                 # Runtime portátil do VLC extraído no primeiro uso
+└── src/br/ufc/cinetrinta/
+    ├── catalogo/                    # [RF01] Midia, Filme, Documentario, Serie, Temporada, Episodio, Genero, ClassificacaoIndicativa, RepositorioCatalogo, CatalogoDemonstracao
+    ├── usuarios/                    # [RF02] ContaAssinante, TipoPlano, Perfil, PerfilAdulto, PerfilInfantil, GerenciadorUsuarios
+    ├── engajamento/                 # [RF03] Avaliacao, ServicoAvaliacaoEFavoritos, GeradorRelatorios
+    ├── persistencia/                # [RF04] PersistenciaService, PersistenciaArquivoTexto, DadosSistemaDTO
+    ├── player/                      # [RF06] MotorReproducao, PlayerListener, EstadoPlayer
+    ├── ui/
+    │   ├── tema/                    # Paleta, tipografia e helpers visuais (TemaCineTrinta)
+    │   ├── componentes/             # Cartões, botões, banner de destaque, arte procedural e layouts responsivos
+    │   ├── reprodutor/              # Diálogo do player embutido, HUD e motor VLC portátil
+    │   ├── telas/                   # Abertura, login, perfis, catálogo, detalhes, minhas mídias e administração
+    │   └── TelaPrincipalController.java
+    ├── exceptions/                  # Exceções das regras RN01, RN02 e RN03
+    └── main/Main.java               # Ponto de entrada e carga inicial dos dados
 ```
 
----
+## Regras de Negócio (RN01-RN03)
 
-## ⚖️ Regras de Negócio (`RN01`–`RN03`)
+- **RN01 - Limite de Perfis por Plano:** Básico permite até 1 perfil, Padrão até 3 perfis e Premium até 5 perfis. Tentativas de exceder o limite ou fazer downgrade incompatível lançam `LimitePerfisExcedidoException`.
+- **RN02 - Controle Parental (Perfil Infantil):** `PerfilInfantil` bloqueia o acesso e a reprodução de títulos com classificação indicativa superior a 12 anos, lançando `ClassificacaoIndicativaException`.
+- **RN03 - Consumo Mínimo para Avaliação e Unicidade de Favoritos:** avaliar uma obra (1 a 5 estrelas) exige pelo menos 20% da duração assistida (`ConsumoMinimoInsuficienteException`). Caso o mesmo perfil avalie a mesma obra novamente, a avaliação anterior é atualizada sem duplicar registro. A lista de favoritos de cada perfil não permite títulos repetidos (`FavoritoDuplicadoException`).
 
-* **RN01 — Limite de Perfis por Plano:**
-  * **Básico:** até 1 perfil | **Padrão:** até 3 perfis | **Premium:** até 5 perfis.
-  * Exceção: `LimitePerfisExcedidoException`.
-* **RN02 — Controle Parental (Perfil Infantil):**
-  * Perfis do tipo `PerfilInfantil` não podem acessar ou reproduzir títulos com classificação superior a **12 anos**.
-  * Exceção: `ClassificacaoIndicativaException`.
-* **RN03 — Avaliação Mínima e Unicidade de Favoritos:**
-  * Avaliações (1 a 5 estrelas) exigem consumo mínimo de **20%** da duração da obra (`ConsumoMinimoInsuficienteException`).
-  * A lista de favoritos de cada perfil não aceita títulos duplicados (`FavoritoDuplicadoException`).
+## Documentação e Fluxo Geral
 
----
-
-## 🏗️ Arquitetura Geral
-
-* 🧱 **[Diagramas de Classes UML Detalhados (`docs/diagrama-de-classes.md`)](docs/diagrama-de-classes.md)**
-* 🔀 **[Fluxogramas e Máquina de Estados do Player (`docs/fluxogramas.md`)](docs/fluxogramas.md)**
+- [Diagramas de Classes UML (docs/diagrama-de-classes.md)](docs/diagrama-de-classes.md)
+- [Fluxogramas e Máquina de Estados (docs/fluxogramas.md)](docs/fluxogramas.md)
 
 ```mermaid
 flowchart TD
-    ini(["Main.main()"]) --> carga["RF04: PersistenciaService.carregarDados()<br/>Catálogo, Contas/Perfis e Avaliações"]
-    carga --> login["RF05 / RF02: Autenticação e Seleção de Perfil<br/>(RN01: limite 1 / 3 / 5 perfis por plano)"]
-    login --> menu{"Área da Interface"}
+    ini(["Main.main()"]) --> carga["RF04: PersistenciaArquivoTexto.carregarDados()"]
+    carga --> abertura["RF05: PainelAbertura"]
+    abertura --> login["RF02 / RF05: PainelAutenticacao e PainelSelecaoPerfil"]
+    login --> menu{"Área da Aplicação"}
 
-    menu -->|"Vitrine (RF01)"| detalhe["Detalhes, Busca e Filtros"]
-    menu -->|"Admin / Relatórios (RF01 / RF03)"| admin["CRUD do Catálogo + Top 10, Gêneros e Faturamento"]
+    menu -->|"Catálogo (RF01)"| detalhe["Vitrine, Busca, Detalhes e Minhas Mídias"]
+    menu -->|"Administração (RF01 / RF03)"| admin["CRUD do Catálogo, Top 10, Gêneros, Faturamento e Contas"]
     admin --> menu
 
     detalhe -->|"Favoritar (RN03)"| fav["ServicoAvaliacaoEFavoritos"]
-    detalhe -->|"Avaliar >= 20% (RN03)"| aval["Salva Avaliação e recalcula média"]
-    detalhe -->|"Assistir (RN02 + RF06)"| player["MotorReproducao + Player VLC Portátil<br/>(retoma progresso e notifica PlayerListener)"]
+    detalhe -->|"Avaliar >= 20% (RN03)"| aval["Registra ou atualiza avaliação e recalcula média"]
+    detalhe -->|"Assistir (RN02 / RF06)"| player["MotorReproducao e DialogoReprodutorCineTrinta"]
 
-    menu -->|"Encerrar"| salvar["RF04: PersistenciaService.salvarDados()"]
+    menu -->|"Encerrar"| salvar["RF04: PersistenciaArquivoTexto.salvarDados()"]
     salvar --> fim(["Fim"])
 ```
 
----
-
-> **Aviso:** atualmente a aplicação funciona apenas no **Windows x64** (utiliza **JDK 21+** e o pacote portátil do VLC embutido em `lib/vlc-lite.zip`, extraído automaticamente na primeira execução).
+> **Aviso:** atualmente a aplicação funciona apenas no Windows x64 (utiliza JDK 21+ e o pacote portátil do VLC embutido em `lib/vlc-lite.zip`, extraído automaticamente na primeira execução).

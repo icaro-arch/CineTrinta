@@ -177,7 +177,7 @@ class PainelMinhasMidias extends JPanel {
 
         String textoSituacao = String.format(
             Locale.US,
-            "Progresso: %d/%d min (%.0f%%) — %s  •  %s",
+            "Progresso: %d/%d min (%.0f%%) - %s  •  %s",
             assistido, durTotal, percentual,
             concluido ? "Concluído" : "Em andamento",
             rn03Liberado ? "Avaliação liberada" : "Faltam " + faltaMin + " min para avaliar"
@@ -191,7 +191,7 @@ class PainelMinhasMidias extends JPanel {
             String estrelas = "★".repeat(avaliacao.getEstrelas()) + "☆".repeat(5 - avaliacao.getEstrelas());
             textoAvaliacao = avaliacao.getComentario().isBlank()
                 ? "Sua nota: " + estrelas
-                : "Sua nota: " + estrelas + " — \"" + avaliacao.getComentario() + "\"";
+                : "Sua nota: " + estrelas + " - \"" + avaliacao.getComentario() + "\"";
         } else {
             textoAvaliacao = "Ainda não avaliado por este perfil.";
         }

@@ -1,193 +1,187 @@
-# 🔀 Fluxogramas e Máquina de Estados — CineTrinta
+# Fluxogramas e Máquina de Estados - CineTrinta
 
-> ⬅️ [Voltar para o README principal](../README.md) · 🧱 [Ver Diagramas de Classes UML](diagrama-de-classes.md)
+[Voltar para o README](../README.md) | [Ver Diagramas de Classes UML](diagrama-de-classes.md)
 
-Este documento detalha os fluxos operacionais do **CineTrinta** por caso de uso e requisito funcional (`RF01`–`RF06`), incluindo as validações obrigatórias das regras de negócio (**RN01**, **RN02** e **RN03**) e a máquina de estados do player.
+Fluxos principais dos requisitos funcionais (RF01-RF06), regras de negócio (RN01-RN03) e ciclo de vida do reprodutor no sistema atual.
 
----
+## 1. Inicialização e Persistência em Arquivos (RF04)
 
-## 1. Inicialização e Persistência em Arquivos (`RF04`)
-
-Fluxo executado por `Main.main(...)` e `PersistenciaArquivoTexto` na abertura e no encerramento da aplicação.
-
-### 1.1 Carga Inicial (Startup)
+### 1.1 Carga Inicial
 
 ```mermaid
 flowchart TD
-    ini(["Início: Main.main()"]) --> load["PersistenciaService.carregarDados(dir)"]
-    load --> ioLoad{"Erro de leitura<br/>(IOException)?"}
-    ioLoad -->|"Sim"| errLoad["Exibe alerta e inicia<br/>com DadosSistemaDTO vazio"]
-    ioLoad -->|"Não"| arqExist{"Arquivos existem?<br/>(catalogo.txt, contas_perfis.txt,<br/>avaliacoes.txt)"}
-    arqExist -->|"Não (1º uso)"| dtoVazio["Retorna DadosSistemaDTO vazio"]
-    arqExist -->|"Sim"| ler["BufferedReader lê linhas,<br/>faz split(';') e reconstrói objetos"]
-    errLoad --> initCtrl
-    dtoVazio --> initCtrl
-    ler --> initCtrl["Popula RepositorioCatalogo,<br/>GerenciadorUsuarios e<br/>ServicoAvaliacaoEFavoritos"]
-    initCtrl --> ui(["Inicia TelaPrincipalController (RF05)"])
+    A(["Main.main()"]) --> B["Instancia PersistenciaArquivoTexto, RepositorioCatalogo,\nGerenciadorUsuarios, ServicoAvaliacaoEFavoritos,\nGeradorRelatorios e MotorReproducao"]
+    B --> C["persistencia.carregarDados('dados')"]
+    C --> D{"Diretório 'dados' existe?"}
+    D -->|"Não"| E["Retorna DadosSistemaDTO vazio"]
+    D -->|"Sim"| F["Lê catalogo.txt, contas_perfis.txt e avaliacoes.txt\ne recalcula médias das avaliações"]
+    E --> G["Popula repositórios em memória"]
+    F --> G
+    G --> H{"Contas cadastradas está vazio?"}
+    H -->|"Sim"| I["inicializarContasPadrao()\nCria icaro@cinetrinta.com e demo@cinetrinta.com"]
+    H -->|"Não"| J["Mantém contas carregadas"]
+    I --> K["Inicia TelaPrincipalController na EDT\n(PainelAbertura -> PainelAutenticacao)"]
+    J --> K
 ```
 
-### 1.2 Salvamento (Encerramento)
-
-```mermaid
-flowchart LR
-    sessao(["Usuário encerra a UI"]) --> montarDTO["Monta DadosSistemaDTO<br/>com estado atual"]
-    montarDTO --> salvar["PersistenciaArquivoTexto.<br/>salvarDados(dto, dir)"]
-    salvar --> ioSave{"Gravação via<br/>BufferedWriter OK?"}
-    ioSave -->|"Sim"| fim(["Fim da execução"])
-    ioSave -->|"Não (IOException)"| errSave["Exibe erro de escrita<br/>ao usuário"] --> fim
-```
-
----
-
-## 2. Autenticação, Planos e Gestão de Perfis (`RF02` e `RN01`)
-
-Fluxo de entrada do assinante, criação de conta, seleção/remoção de perfil e validação da cota máxima de perfis por plano (**RN01**).
+### 1.2 Salvamento Automático e Encerramento
 
 ```mermaid
 flowchart TD
-    loginIni(["Tela de Login (RF05)"]) --> acao{"Ação do usuário"}
-
-    acao -->|"Cadastrar Conta"| dadosConta["Informa email, senha,<br/>nomeTitular e TipoPlano"]
-    dadosConta --> cadConta["GerenciadorUsuarios.<br/>cadastrarConta(novaConta)"]
-    cadConta --> emailOk{"E-mail ainda não<br/>cadastrado?"}
-    emailOk -->|"Não"| errEmail["Retorna false:<br/>e-mail já existe"] --> loginIni
-    emailOk -->|"Sim"| salvaConta["Salva ContaAssinante<br/>no Map"] --> telaPerfis
-
-    acao -->|"Entrar"| auth["GerenciadorUsuarios.<br/>autenticar(email, senha)"]
-    auth --> credOk{"Conta existe e<br/>senha confere?"}
-    credOk -->|"Não"| errAuth["Retorna null:<br/>credenciais inválidas"] --> loginIni
-    credOk -->|"Sim"| telaPerfis["Tela: 'Quem está assistindo?'"]
-
-    telaPerfis --> escPerfil{"Ação na conta"}
-    escPerfil -->|"Selecionar Perfil"| perfilAtivo["Define perfilAtivo<br/>(PerfilAdulto ou PerfilInfantil)"] --> vitrine(["Abre Vitrine do Catálogo (RF01)"])
-    escPerfil -->|"Logout / Trocar Conta"| loginIni
-    escPerfil -->|"Remover Perfil"| remPerfil["ContaAssinante.removerPerfil(nome)"] --> telaPerfis
-
-    escPerfil -->|"Criar Novo Perfil"| verLimite["ContaAssinante.<br/>adicionarPerfil(novoPerfil)"]
-    verLimite --> rn01{"perfis.size() >=<br/>plano.getLimiteMaximoPerfis()?<br/>(BASICO=1, PADRAO=3, PREMIUM=5)"}
-    rn01 -->|"Sim (RN01 violada)"| excRN01["Lança<br/>LimitePerfisExcedidoException"] --> avisoPlano["UI exibe aviso<br/>de limite do plano"] --> telaPerfis
-    rn01 -->|"Não"| addPerfil["Adiciona Perfil<br/>à lista da conta"] --> telaPerfis
+    A(["Evento de alteração ou fechamento da janela"]) --> B{"Encerrando aplicação?"}
+    B -->|"Sim"| C{"motorReproducao != PARADO?"}
+    C -->|"Sim"| D["motorReproducao.parar()"]
+    C -->|"Não"| E["Monta DadosSistemaDTO"]
+    D --> E
+    B -->|"Não"| E
+    E --> F["PersistenciaArquivoTexto.salvarDados(dto, 'dados')"]
+    F --> G["Grava catalogo.txt, contas_perfis.txt e avaliacoes.txt em UTF-8"]
+    G --> H{"Encerrando aplicação?"}
+    H -->|"Sim"| I["dispose() e System.exit(0)"]
+    H -->|"Não"| J(["Continua execução"])
 ```
 
----
-
-## 3. Catálogo (`RF01`), Bloqueio Parental (`RN02`) e Player (`RF06`)
-
-### 3.1 Gestão Administrativa e Consultas ao Catálogo (`RF01`)
+## 2. Autenticação, Planos e Gestão de Perfis (RF02 / RN01)
 
 ```mermaid
 flowchart TD
-    catIni(["Módulo Catálogo (RF01)"]) --> modo{"Perfil / Modo de Acesso"}
+    A(["PainelAbertura concluído"]) --> B["PainelAutenticacao"]
+    B --> C{"Ação escolhida"}
 
-    modo -->|"Administração do Acervo"| opAdmin{"Operação CRUD"}
-    opAdmin -->|"Cadastrar"| cadM["RepositorioCatalogo.<br/>cadastrarMidia(midia)"]
-    opAdmin -->|"Atualizar"| updM["RepositorioCatalogo.<br/>atualizarMidia(id, novosDados)"]
-    opAdmin -->|"Remover"| delM["RepositorioCatalogo.<br/>removerMidia(id)"]
-    cadM --> catFim(["Acervo atualizado"])
-    updM --> catFim
-    delM --> catFim
+    C -->|"Entrar"| D["gerenciadorUsuarios.autenticar(email, senha)"]
+    D --> E{"Credenciais válidas?"}
+    E -->|"Não"| F["Exibe mensagem de erro"] --> B
+    E -->|"Sim"| G["Define contaLogada e abre PainelSelecaoPerfil"]
 
-    modo -->|"Vitrine do Espectador"| busca{"Filtro ou Busca"}
-    busca -->|"Por Título"| m1["buscarPorTitulo(termo)"]
-    busca -->|"Por Gênero"| m2["filtrarPorGenero(genero)"]
-    busca -->|"Por Ano"| m3["filtrarPorAno(ano)"]
-    busca -->|"Listar Tudo"| m4["listarTodas()"]
-    busca -->|"Por ID"| m5["buscarPorId(id)"]
+    C -->|"Criar Conta"| H["Escolhe TipoPlano e cadastra ContaAssinante\ncom PerfilAdulto inicial"]
+    H --> I{"E-mail disponível?"}
+    I -->|"Não"| F
+    I -->|"Sim"| J["Salva dados"] --> G
 
-    m1 --> detalhes(["Abre Modal de Detalhes da Mídia"])
-    m2 --> detalhes
-    m3 --> detalhes
-    m4 --> detalhes
-    m5 --> detalhes
+    C -->|"Modo Administrador"| ADM(["PainelAdministracao"])
+
+    G --> K{"Ação em PainelSelecaoPerfil"}
+    K -->|"Selecionar Perfil"| CAT(["PainelCatalogo com perfilAtivo"])
+    K -->|"Novo Perfil"| L["conta.validarLimitePerfis() e conta.adicionarPerfil()"]
+    L --> M{"RN01 respeitada?"}
+    M -->|"Não"| N["Captura LimitePerfisExcedidoException\ne exibe alerta"] --> G
+    M -->|"Sim"| O["Salva e reconstrói cartões"] --> G
+
+    K -->|"Gerenciar Perfis"| P["Remove perfil selecionado com confirmação"] --> O
+    K -->|"Minha Conta"| Q["Edita titular/senha, altera plano (RN01)\nou exclui conta"] --> R{"Conta excluída?"}
+    R -->|"Sim"| S["Remove conta, limpa sessão e salva"] --> B
+    R -->|"Não"| O
+    K -->|"Trocar Conta"| B
 ```
 
-### 3.2 Bloqueio Parental (`RN02`) e Fluxo do Player Integrado (`RF06`)
+## 3. Catálogo (RF01), Bloqueio Parental (RN02) e Player (RF06)
+
+### 3.1 Navegação, Busca e Acesso à Obra
 
 ```mermaid
 flowchart TD
-    playBtn(["Usuário clica em Assistir:<br/>MotorReproducao.iniciarReproducao(perfil, midia)"]) --> tocando{"Já existe mídia<br/>em reprodução?"}
-    tocando -->|"Sim"| salvaAnt["Salva progresso anterior no perfil<br/>e encerra sessão anterior"] --> valIdade
-    tocando -->|"Não"| valIdade
-
-    valIdade["Valida acesso etário (RN02):<br/>GerenciadorUsuarios.validarAcessoEtario /<br/>perfil.podeAcessarMidia(midia)"] --> rn02{"PerfilInfantil e<br/>idadeMinima > 12?"}
-    rn02 -->|"Sim (RN02 violada)"| excRN02["Lança<br/>ClassificacaoIndicativaException"] --> blockUI["UI exibe bloqueio parental<br/>e impede reprodução"] --> fimPlay(["Retorna ao Modal / Vitrine"])
-
-    rn02 -->|"Não (acesso permitido)"| resume["Consulta perfil.getMinutosAssistidos(idMidia)<br/>('Continuar Assistindo') e<br/>incrementa totalVisualizacoes"]
-    resume --> estadoPlay["estadoAtual = REPRODUZINDO<br/>Notifica PlayerListener.onEstadoAlterado"] --> ctrl{"Comando durante<br/>reprodução"}
-
-    ctrl -->|"Pausar / Retomar"| saveProg["pausar() / retomar()<br/>Salva progresso e alterna<br/>PAUSADO ↔ REPRODUZINDO"] --> notifyLoop
-    ctrl -->|"Avançar / Retroceder"| ajustaMin["avancar(min) / retroceder(min)<br/>Atualiza minutoAtual e<br/>registra progresso"] --> notifyLoop["Notifica onEstadoAlterado /<br/>onProgressoAtualizado"] --> ctrl
-
-    ctrl -->|"Parar"| stopPlay["parar(): salva progresso,<br/>estadoAtual = PARADO<br/>e notifica PlayerListener"] --> fimPlay
-
-    ctrl -->|"Fim da mídia (finalizar)"| fimMidia["finalizar(): estadoAtual = FINALIZADO<br/>e salva progresso no perfil"]
-    fimMidia --> ehSerie{"Mídia é Serie e<br/>há próximo Episodio<br/>(na Temporada ou próxima)?"}
-    ehSerie -->|"Sim"| proxEp["Avança para próximo Episodio<br/>e notifica onEpisodioAvancado"] --> estadoPlay
-    ehSerie -->|"Não"| fimPlay
+    A(["PainelCatalogo"]) --> B{"Ação do usuário"}
+    B -->|"Abas / Busca"| C["Filtra por tipo, gênero, ano, título ou autoria\n(Início, Séries, Filmes, Documentários, Minhas Mídias)"] --> A
+    B -->|"Favoritar"| D["AlertasInterface.alternarFavorito()"] --> A
+    B -->|"Trocar Perfil"| E(["PainelSelecaoPerfil"])
+    B -->|"Abrir Detalhes ou Assistir"| F["gerenciadorUsuarios.validarAcessoEtario(perfilAtivo, midia)"]
+    F --> G{"PerfilInfantil e idadeMinima > 12?"}
+    G -->|"Sim (RN02)"| H["Lança ClassificacaoIndicativaException\ne exibe Bloqueio Parental"] --> A
+    G -->|"Não"| I{"Ação solicitada"}
+    I -->|"Detalhes"| J["Abre DialogoDetalhesMidia\n(sinopse, temporadas/episódios, favoritos e avaliações)"]
+    I -->|"Assistir"| K(["Fluxo do MotorReproducao"])
+    J -->|"Clicar Assistir"| K
 ```
 
----
+### 3.2 Reprodução, Progresso e Avanço de Episódio
 
-## 4. Máquina de Estados do Player (`EstadoPlayer` — RF06)
+```mermaid
+flowchart TD
+    A(["iniciarReproducao(perfil, midia [, indTemp, indEp])"]) --> B{"Outra mídia em reprodução?"}
+    B -->|"Sim"| C["parar() encerra sessão anterior"]
+    B -->|"Não"| D["Valida RN02: perfil.podeAcessarMidia(midia)"]
+    C --> D
+    D --> E{"Acesso permitido?"}
+    E -->|"Não"| F["Lança ClassificacaoIndicativaException"]
+    E -->|"Sim"| G["Retoma progresso salvo (ou episódio selecionado)\ne incrementa totalVisualizacoes"]
+    G --> H["Abre DialogoReprodutorCineTrinta (PlayerListener)"]
+    H --> I{"Arquivo local válido + MotorVlcEmbutido disponível?"}
+    I -->|"Sim"| J["Reprodução real via libVLC portátil"]
+    I -->|"Não"| K["Reprodução simulada cronometrada\n(com opção Abrir Vídeo Real se houver arquivo)"]
+    J --> L["Atualiza minutoAtual e perfil.registrarProgresso()"]
+    K --> L
+    L --> M{"Chegou ao fim da sessão?"}
+    M -->|"Não"| L
+    M -->|"Sim"| N["motor.finalizar()"]
+    N --> O{"É Série e existe próximo episódio?"}
+    O -->|"Sim"| P["Avança temporada/episódio,\nnotifica onEpisodioAvancado() e retoma"] --> I
+    O -->|"Não"| Q["Estado FINALIZADO -> salva dados ao fechar"]
+```
 
-Transições válidas controladas por `MotorReproducao` e comunicadas à interface gráfica via `PlayerListener`.
+## 4. Máquina de Estados do Player (`EstadoPlayer` - RF06)
 
 ```mermaid
 stateDiagram-v2
-    direction LR
+    [*] --> PARADO
 
-    [*] --> PARADO : inicialização
     PARADO --> REPRODUZINDO : iniciarReproducao() [RN02 OK]
 
     REPRODUZINDO --> PAUSADO : pausar()
-    PAUSADO --> REPRODUZINDO : retomar() / iniciarReproducao(outraMidia)
-
-    REPRODUZINDO --> REPRODUZINDO : avancar() / retroceder() / trocar mídia
-
     REPRODUZINDO --> PARADO : parar()
-    PAUSADO --> PARADO : parar()
+    REPRODUZINDO --> REPRODUZINDO : avancar() / retroceder() / reiniciarDoInicio() / selecionarEpisodio()
+    REPRODUZINDO --> REPRODUZINDO : finalizar() [Série com próximo episódio]
+    REPRODUZINDO --> FINALIZADO : finalizar() [Filme, Documentário ou último episódio]
 
-    REPRODUZINDO --> FINALIZADO : finalizar() [fim da duração]
-    FINALIZADO --> REPRODUZINDO : próximo episódio (Série) / iniciarReproducao()
+    PAUSADO --> REPRODUZINDO : retomar() / reiniciarDoInicio()
+    PAUSADO --> PARADO : parar()
+    PAUSADO --> FINALIZADO : finalizar() [sem próximo episódio]
+
+    FINALIZADO --> REPRODUZINDO : iniciarReproducao() / reiniciarDoInicio()
     FINALIZADO --> PARADO : parar()
 ```
 
-> *Nota:* Em `pausar()`, `parar()`, `avancar()`, `retroceder()`, `finalizar()` e troca de mídia (`iniciarReproducao` com sessão ativa), o `MotorReproducao` persiste `minutoAtual` em `perfil.registrarProgresso(idMidia, minutoAtual)` antes de concluir a transição.
+## 5. Engajamento (RN03) e Painel Administrativo (RF01 / RF03)
 
----
-
-## 5. Engajamento (`RN03`) e Relatórios Gerenciais (`RF03`)
-
-### 5.1 Favoritos e Avaliações (`ServicoAvaliacaoEFavoritos`)
+### 5.1 Favoritos e Avaliações
 
 ```mermaid
 flowchart TD
-    eng(["Ação no Modal da Mídia (RF03)"]) --> tipo{"Operação solicitada"}
+    A(["DialogoDetalhesMidia / SecaoAvaliacoesMidia"]) --> B{"Ação de engajamento"}
 
-    tipo -->|"Adicionar Favorito"| favCheck{"Mídia já está em<br/>perfil.getMinhaListaFavoritos()?"}
-    favCheck -->|"Sim (RN03 violada)"| excFav["Lança<br/>FavoritoDuplicadoException"] --> retModal(["Retorna ao Modal da Mídia"])
-    favCheck -->|"Não"| addFav["Adiciona Mídia ao Set<br/>de favoritos do perfil"] --> retModal
+    B -->|"Adicionar aos Favoritos"| C["servico.adicionarAosFavoritos(perfil, midia)"]
+    C --> D{"Já existe na Minha Lista?"}
+    D -->|"Sim"| E["Lança FavoritoDuplicadoException (RN03)"]
+    D -->|"Não"| F["Adiciona à lista do perfil e salva"]
 
-    tipo -->|"Remover Favorito"| remFav["removerDosFavoritos(perfil, midia)<br/>Remove do Set do perfil"] --> retModal
-    tipo -->|"Listar Avaliações"| listAv["listarAvaliacoesDaMidia(idMidia)<br/>Exibe notas e resenhas"] --> retModal
-
-    tipo -->|"Avaliar Mídia (1 a 5)"| calcCons["minutos = perfil.getMinutosAssistidos(idMidia)<br/>total = midia.getDuracaoTotalMinutos()"]
-    calcCons --> rn03{"total > 0 e<br/>minutos >= 20% de total?"}
-    rn03 -->|"Não (RN03 violada)"| excCons["Lança<br/>ConsumoMinimoInsuficienteException"] --> retModal
-    rn03 -->|"Sim"| notaVal{"Estrelas entre<br/>1 e 5?"}
-    notaVal -->|"Não"| errNota["Construtor de Avaliacao<br/>rejeita nota inválida"] --> retModal
-    notaVal -->|"Sim"| saveAval["Cria e salva Avaliacao<br/>em todasAvaliacoes"] --> recalc["calcularMediaAvaliacoes(idMidia)<br/>e atualiza midia.mediaAvaliacoes"] --> retModal
+    B -->|"Publicar / Atualizar Avaliação"| G["servico.registrarAvaliacao(perfil, midia, estrelas, comentario)"]
+    G --> H{"duracaoTotal > 0 e assistido >= 20%?"}
+    H -->|"Não (RN03)"| I["Lança ConsumoMinimoInsuficienteException\n(ou IllegalArgumentException se duração inválida)"]
+    H -->|"Sim"| J{"Perfil já avaliou esta obra?"}
+    J -->|"Sim"| K["Atualiza nota e comentário existentes\nsem duplicar registro"]
+    J -->|"Não"| L["Cria nova Avaliacao (valida 1..5 estrelas)\ne adiciona à lista"]
+    K --> M["Recalcula mediaAvaliacoes da mídia e salva"]
+    L --> M
 ```
 
-### 5.2 Relatórios Gerenciais (`GeradorRelatorios`)
+### 5.2 Painel Administrativo (Catálogo, Relatórios e Contas)
 
 ```mermaid
-flowchart LR
-    adm(["Painel Administrativo (RF03)"]) --> relTipo{"Tipo de Relatório"}
-    relTipo -->|"Audiência"| top10["GeradorRelatorios.<br/>gerarTop10MaisAssistidos(catalogo)<br/>Ranking Top 10"]
-    relTipo -->|"Por Gênero"| porGen["GeradorRelatorios.<br/>gerarConsumoPorGenero(catalogo)<br/>Visualizações por Genero"]
-    relTipo -->|"Financeiro"| fin["GeradorRelatorios.<br/>gerarRelatorioFinanceiro(contasAtivas)<br/>Contas por TipoPlano + Faturamento"]
-    top10 --> exibe(["Exibe relatório na UI"])
-    porGen --> exibe
-    fin --> exibe
+flowchart TD
+    A(["PainelAdministracao"]) --> B{"Área utilizada"}
+
+    B -->|"Catálogo (PainelCrudCatalogoAdmin)"| C["Cadastrar, editar ou remover Filme, Série (temporadas/episódios)\nou Documentário; opção Adicionar Catálogo Demo"]
+    C --> D["Atualiza RepositorioCatalogo, sincroniza favoritos e salva"]
+
+    B -->|"Relatórios (GeradorRelatorios)"| E["Top 10 com seletor:\nMais Assistidos ou Mais Bem Avaliados"]
+    B -->|"Relatórios (GeradorRelatorios)"| F["Gráfico Consumo por Gênero\ne resumo financeiro por TipoPlano"]
+
+    B -->|"Contas Cadastradas"| G{"Ação na conta"}
+    G -->|"Alterar Plano"| H["conta.alterarPlano(novoPlano)"]
+    H --> I{"RN01 satisfeita?"}
+    I -->|"Não"| J["Reverte seleção e exibe LimitePerfisExcedidoException"]
+    I -->|"Sim"| K["Salva e recalcula faturamento/contagens na hora"]
+    G -->|"Remover Conta"| L["Confirmação -> gerenciadorUsuarios.removerConta()"]
+    L --> M{"Era a conta logada?"}
+    M -->|"Sim"| N["Limpa sessão ativa e redireciona retorno ao login"] --> K
+    M -->|"Não"| K
 ```

@@ -182,7 +182,7 @@ public class PainelDestaque extends JPanel {
         seloClassificacao.setFont(TemaCineTrinta.FONTE_AVISO_13);
         seloClassificacao.setForeground(TemaCineTrinta.TEXTO_BRANCO);
         seloClassificacao.setOpaque(true);
-        seloClassificacao.setBackground(new Color(22, 22, 28, 210));
+        seloClassificacao.setBackground(new Color(22, 22, 28));
         seloClassificacao.setPreferredSize(new Dimension(52, 32));
         ferramentasDireita.add(seloClassificacao);
 

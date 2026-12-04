@@ -347,7 +347,7 @@ final class PainelCrudCatalogoAdmin extends JPanel {
             AlertasInterface.exibirErro(
                     SwingUtilities.getWindowAncestor(this),
                     "Valores numéricos inválidos",
-                    "Informe um Ano válido (1888–2100) e Duração/Temporadas maior que zero.");
+                    "Informe um Ano válido (1888-2100) e Duração/Temporadas maior que zero.");
             return;
         }
 
@@ -484,7 +484,7 @@ final class PainelCrudCatalogoAdmin extends JPanel {
             for (Temporada temp : rascunhoTemporadas) {
                 for (Episodio ep : temp.getEpisodios()) {
                     modeloListaEp.addElement("T" + temp.getNumeroTemporada() + ":E" + ep.getNumeroEpisodio()
-                            + " — " + ep.getTitulo() + " (" + ep.getDuracaoMinutos() + " min)");
+                            + " - " + ep.getTitulo() + " (" + ep.getDuracaoMinutos() + " min)");
                 }
             }
             campoDuracaoOuTemps.setText(String.valueOf(Math.max(1, rascunhoTemporadas.size())));

@@ -328,7 +328,7 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
         String subtitulo = "";
         if (ep != null) {
             int numeroTemp = temp != null ? temp.getNumeroTemporada() : (motor.getIndiceTemporadaAtual() + 1);
-            subtitulo = "T" + numeroTemp + ":E" + ep.getNumeroEpisodio() + " — " + ep.getTitulo();
+            subtitulo = "T" + numeroTemp + ":E" + ep.getNumeroEpisodio() + " - " + ep.getTitulo();
         }
         rotuloEpisodio.setText(subtitulo);
         botaoEpisodios.setVisible(midia instanceof Serie);
@@ -391,7 +391,7 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
                 reproducaoEmbutidaAtiva = false;
                 telaCinema.definirQuadroVideo(null);
                 botaoAbrirExterno.setVisible(arquivoLocalAtual != null);
-                telaCinema.exibirAviso("Formato não suportado internamente — use Abrir Vídeo Real");
+                telaCinema.exibirAviso("Formato não suportado internamente - use Abrir Vídeo Real");
             } else {
                 BufferedImage quadro = motorVlc.obterQuadroAtual();
                 if (quadro != null) {
@@ -542,7 +542,7 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
                 boolean atual = (t == motor.getIndiceTemporadaAtual() && e == motor.getIndiceEpisodioAtual());
                 JButton item = new JButton(
                     (atual ? "▶ " : "") + "T" + temp.getNumeroTemporada() + ":E" + ep.getNumeroEpisodio()
-                        + " — " + ep.getTitulo() + " (" + ep.getDuracaoMinutos() + "m)"
+                        + " - " + ep.getTitulo() + " (" + ep.getDuracaoMinutos() + "m)"
                 );
                 Color corNormal = atual ? TemaCineTrinta.VERMELHO_MARCA : TemaCineTrinta.FUNDO_SUPERFICIE;
                 Color corHover = atual ? TemaCineTrinta.VERMELHO_MARCA : new Color(52, 54, 68);

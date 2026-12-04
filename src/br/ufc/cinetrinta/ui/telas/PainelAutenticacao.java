@@ -85,7 +85,7 @@ public class PainelAutenticacao extends JPanel {
         add(barraSuperior, BorderLayout.NORTH);
 
         JPanel cartao = new JPanel(new BorderLayout(0, 14));
-        cartao.setBackground(new Color(20, 20, 26, 238));
+        cartao.setBackground(new Color(20, 20, 26));
         cartao.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(new Color(62, 64, 78), 1),
             new EmptyBorder(22, 30, 22, 30)

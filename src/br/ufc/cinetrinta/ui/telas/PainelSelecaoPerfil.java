@@ -353,7 +353,7 @@ public class PainelSelecaoPerfil extends JPanel {
         for (int i = 0; i < tiposPlano.length; i++) {
             TipoPlano plano = tiposPlano[i];
             String textoPlano = String.format(
-                "%s — até %d %s (R$ %.2f/mês)",
+                "%s - até %d %s (R$ %.2f/mês)",
                 plano.getNome(),
                 plano.getLimiteMaximoPerfis(),
                 plano.getLimiteMaximoPerfis() == 1 ? "perfil" : "perfis",

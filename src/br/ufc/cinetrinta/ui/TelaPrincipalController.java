@@ -84,7 +84,7 @@ public class TelaPrincipalController extends JFrame {
         this.diretorioDados = diretorioDados != null ? diretorioDados : "dados";
         this.motorReproducao = Objects.requireNonNull(motorReproducao);
 
-        setTitle("CineTrinta — Streaming & Gestão Audiovisual");
+        setTitle("CineTrinta - Streaming e Gestão Audiovisual");
         // nao fecha bruscamente ao clicar no X
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         setSize(1280, 820);
