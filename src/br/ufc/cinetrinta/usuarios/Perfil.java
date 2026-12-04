@@ -62,7 +62,6 @@ public abstract class Perfil {
         return minhaListaFavoritos.remove(midia);
     }
 
-    // E se idMidia não existir?
     public void registrarProgresso(String idMidia, int minutosAssistidos) {
         if (idMidia == null || idMidia.isBlank()) {
             throw new IllegalArgumentException("O ID da mídia não pode ser vazio.");

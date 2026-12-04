@@ -6,12 +6,11 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
-
-import br.ufc.cinetrinta.exceptions.LimitePerfisExcedidoException;
-
 /*  List: interface de uma lista ordenada que aceita repetidos e permite acessar por posição. Diferente do Set.
  *  Iterator: objeto que percorre uma coleção e permite remover itens com segurança durante o percurso 
  */
+
+import br.ufc.cinetrinta.exceptions.LimitePerfisExcedidoException;
 
 /**
  * Representa a Conta de um cliente assinante do CineTrinta.

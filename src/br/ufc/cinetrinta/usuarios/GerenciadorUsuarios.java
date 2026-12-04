@@ -14,13 +14,13 @@ import br.ufc.cinetrinta.exceptions.ClassificacaoIndicativaException;
  * além da verificação das permissões de acesso de perfis (RF02).
  */
 public class GerenciadorUsuarios {
-    public static final int LIMITE_IDADE_KIDS = 12;
-    public static final int IDADE_PADRAO_BLOQUEIO = 18;
+    static final int LIMITE_IDADE_KIDS = 12;
+    static final int IDADE_PADRAO_BLOQUEIO = 18;
     private final Map<String, ContaAssinante> contasPorEmail = new LinkedHashMap<>();
 
     private static String normalizarEmail(String email) {
         if (email == null || email.isBlank()) {
-            return "";
+            return ""; // Retorna string vazia para indicar e-mail inválido
         }
         return email.trim().toLowerCase(Locale.ROOT);
     }
