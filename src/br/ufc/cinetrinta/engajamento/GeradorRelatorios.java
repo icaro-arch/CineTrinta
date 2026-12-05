@@ -13,8 +13,7 @@ import br.ufc.cinetrinta.usuarios.ContaAssinante;
 import br.ufc.cinetrinta.usuarios.TipoPlano;
 
 /**
- * Classe responsável pela geração dos relatórios gerenciais, rankings de audiência
- * e métricas financeiras da plataforma (RF03).
+ * Relatorios: Ranking de popularidade em relação a views e avaliações, consumo por genero e financeiro
  */
 public class GeradorRelatorios {
 
@@ -38,8 +37,8 @@ public class GeradorRelatorios {
         return new ArrayList<>(ordenadas.subList(0, Math.min(10, ordenadas.size())));
     }
 
-    // novo: ranking Top 10 ordenado pela maior média de avaliações (desempate por visualizações e título)
     public List<Midia> gerarTop10MaisBemAvaliados(List<Midia> catalogoCompleto) {
+        //analogo ao de Mais Assistidos, desempata com visualizações e titulo, respectivamente
         if (catalogoCompleto == null || catalogoCompleto.isEmpty()) {
             return new ArrayList<>();
         }
@@ -56,6 +55,8 @@ public class GeradorRelatorios {
      * Relatorio de Consumo por Genero
      */
 
+    //É interessante que o consumo por genero inclua o numero de visualizações para uma possivel adição de titulos
+    //no catalogo
     public Map<Genero, Integer> gerarConsumoPorGenero(List<Midia> catalogoCompleto) {
         Map<Genero, Integer> mapa = new LinkedHashMap<>();
         //Criamos o mapa com todos os generos
@@ -83,7 +84,7 @@ public class GeradorRelatorios {
      * Calcula os totais financeiros e a contagem por plano
      */
 
-    //"Classe" ResumoFinanceiro. Serve pra armazenar informações sem precisar criar uma classe so pra isso (record)
+    // ResumoFinanceiro serve pra armazenar multiplas informações informações sem precisar criar uma classe so pra isso (record)
 
     public record ResumoFinanceiro(int totalContas, double faturamentoTotal,
                                    Map<TipoPlano, Integer> contasPorPlano) {
@@ -111,7 +112,7 @@ public class GeradorRelatorios {
     }
 
     /**
-     * 3. Relatório Financeiro de Assinaturas Ativas e Faturamento Mensal Estimado.
+     *Relatório Financeiro
      */
     public String gerarRelatorioFinanceiro(List<ContaAssinante> contasAtivas) {
         ResumoFinanceiro resumo = calcularResumoFinanceiro(contasAtivas);

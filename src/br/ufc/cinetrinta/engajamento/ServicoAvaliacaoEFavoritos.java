@@ -9,8 +9,7 @@ import br.ufc.cinetrinta.exceptions.FavoritoDuplicadoException;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
 /**
- * Serviço responsável por gerenciar as avaliações dos títulos, recalcular médias
- * e manipular a lista de favoritos ("Minha Lista") aplicando a RN03.
+ * Parte da Avaliação
  */
 public class ServicoAvaliacaoEFavoritos {
 
@@ -41,7 +40,6 @@ public class ServicoAvaliacaoEFavoritos {
         }
 
         // pra evitar reviewbombing analisamos se ja há um comentario do perfil naquela midia que ele esta tentando comentar
-        // adaptado: comparação case-insensitive consistente com os demais métodos do serviço
         for (Avaliacao existente : todasAvaliacoes) {
             if (existente.getIdMidia().equalsIgnoreCase(midia.getId().trim())
                     && existente.getNomePerfilAutor().equalsIgnoreCase(perfil.getNome().trim())) {
@@ -86,7 +84,6 @@ public class ServicoAvaliacaoEFavoritos {
         return resultado;
     }
 
-    // novo: busca a avaliação já registrada por um perfil específico para uma mídia
     public Avaliacao buscarAvaliacaoDoPerfil(String idMidia, String nomePerfil) {
         if (idMidia == null || idMidia.isBlank() || nomePerfil == null || nomePerfil.isBlank()) {
             return null;
@@ -107,7 +104,6 @@ public class ServicoAvaliacaoEFavoritos {
     }
 
     public void carregarAvaliacoes(List<Avaliacao> avaliacoes) {
-        // adaptado: limpa a lista antes de recarregar para evitar duplicatas
         todasAvaliacoes.clear();
         if (avaliacoes != null) {
             for (Avaliacao av : avaliacoes) {
@@ -119,9 +115,10 @@ public class ServicoAvaliacaoEFavoritos {
     }
 
     /**
-     * Adiciona uma midia a lista de favoritos (Minha Lista) do perfil garantindo unicidade.
+     * Parte dos favoritos (Minha Lista) do perfil. Unicidade garantida.
      */
-    public void adicionarAosFavoritos(Perfil perfil, Midia midia) throws FavoritoDuplicadoException {
+
+    public void adicionarAosFavoritos(Perfil perfil, Midia midia) throws FavoritoDuplicadoException, IllegalArgumentException {
         if (perfil == null || midia == null) {
             throw new IllegalArgumentException("Perfil e mídia são obrigatórios.");
         }
@@ -130,16 +127,13 @@ public class ServicoAvaliacaoEFavoritos {
                 "A obra \"" + midia.getTitulo() + "\" já está na Minha Lista do perfil \"" + perfil.getNome() + "\"."
             );
         }
-        // adaptado: Perfil agora encapsula favoritos com Set imutável
         perfil.adicionarFavorito(midia);
     }
 
     public void removerDosFavoritos(Perfil perfil, Midia midia) {
-        //return (nada) serve pra não dar uma excessão de ponteiro vazio no .remove(midia)
         if (perfil == null || midia == null) {
             return;
         }
-        // adaptado: Perfil agora encapsula favoritos com Set imutável
         perfil.removerFavorito(midia);
     }
 }
