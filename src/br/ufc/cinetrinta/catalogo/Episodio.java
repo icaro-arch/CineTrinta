@@ -74,11 +74,7 @@ public class Episodio {
     }
 
     public void setCaminhoMidia(String caminhoMidia) {
-        if (caminhoMidia == null || caminhoMidia.isBlank()) {
-            throw new IllegalArgumentException("Caminho inválido.");
-        } else {
-            this.caminhoMidia = caminhoMidia.trim();
-        }
+        this.caminhoMidia = caminhoMidia != null ? caminhoMidia.trim() : "";
     }
 
     // Representação textual do episódio.
