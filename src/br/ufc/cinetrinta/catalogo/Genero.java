@@ -2,9 +2,10 @@
 package br.ufc.cinetrinta.catalogo;
 
 /**
- * Enumeração dos gêneros audiovisuais disponíveis no catálogo do CineTrinta.
+ * Representa os gêneros audiovisuais disponíveis no catálogo.
  */
 public enum Genero {
+
     ACAO("Ação"),
     COMEDIA("Comédia"),
     DRAMA("Drama"),
@@ -15,7 +16,7 @@ public enum Genero {
 
     private final String descricao;
 
-    Genero(String descricao) {
+    private Genero(String descricao) {
         this.descricao = descricao;
     }
 
@@ -23,6 +24,7 @@ public enum Genero {
         return descricao;
     }
 
+    // Retorna o nome do gênero para exibição.
     @Override
     public String toString() {
         return descricao;

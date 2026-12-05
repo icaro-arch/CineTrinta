@@ -2,9 +2,7 @@
 package br.ufc.cinetrinta.catalogo;
 
 /**
- * Enumeração das faixas de classificação etária (idade mínima recomendada).
- * Importante para a validação da Regra de Negócio RN02 (Perfil Kids <= 12
- * anos).
+ * Representa as classificações indicativas do catálogo.
  */
 public enum ClassificacaoIndicativa {
 
@@ -15,15 +13,14 @@ public enum ClassificacaoIndicativa {
     DEZESSEIS_ANOS("16+", 16),
     DEZOITO_ANOS("18+", 18);
 
+    // Os atributos não devem ser alterados.
     private final int idadeMinima;
     private final String rotulo;
 
-
+    // Cada constante do enum recebe seus valores pelo construtor.
     private ClassificacaoIndicativa(String rotulo, int idadeMinima) {
-
         this.rotulo = rotulo;
         this.idadeMinima = idadeMinima;
-
     }
 
     public int getIdadeMinima() {
@@ -35,7 +32,7 @@ public enum ClassificacaoIndicativa {
     }
 
     @Override
-    public String toString() { 
+    public String toString() {
         return rotulo;
     }
 }
