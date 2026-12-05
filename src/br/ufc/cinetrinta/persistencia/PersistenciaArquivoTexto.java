@@ -35,14 +35,19 @@ import br.ufc.cinetrinta.usuarios.TipoPlano;
  * Implementação concreta do módulo de Persistência utilizando arquivos de texto
  * via classes do pacote java.io / java.nio (BufferedReader, BufferedWriter, Path).
  *
+ * Isola o acesso a disco das regras de negócio através do contrato PersistenciaService
+ * e do pacote de transferência DadosSistemaDTO.
+ *
  * @author Samuel Lucas Oliveira Santos (RF04)
  */
 public class PersistenciaArquivoTexto implements PersistenciaService {
 
+    // Separa os dados em três arquivos independentes para evitar duplicação
     private static final String ARQUIVO_CATALOGO = "catalogo.txt";
     private static final String ARQUIVO_CONTAS = "contas_perfis.txt";
     private static final String ARQUIVO_AVALIACOES = "avaliacoes.txt";
 
+    // Ponto de entrada para gravação: recebe o DTO com as três listas, cria a pasta e delega a escrita
     @Override
     public void salvarDados(DadosSistemaDTO dados, String diretorioDestino) throws IOException {
         if (dados == null) {
@@ -57,15 +62,20 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         salvarAvaliacoes(dados.getAvaliacoes(), diretorio.resolve(ARQUIVO_AVALIACOES));
     }
 
+    // Ponto de entrada para leitura: respeita a ordem de dependência entre os arquivos
     @Override
     public DadosSistemaDTO carregarDados(String diretorioOrigem) throws IOException {
         Path diretorio = validarDiretorio(diretorioOrigem);
+        // Se for a primeira execução e a pasta não existir, devolve o sistema vazio sem erro
         if (!Files.exists(diretorio)) {
             return new DadosSistemaDTO();
         }
 
+        // Carrega o catálogo em um Map por ID para servir de referência rápida
         Map<String, Midia> catalogoPorId = carregarCatalogo(diretorio.resolve(ARQUIVO_CATALOGO));
+        // Carrega contas e perfis usando o mapa acima para religar os favoritos aos objetos Midia reais
         List<ContaAssinante> contas = carregarContasEPerfis(diretorio.resolve(ARQUIVO_CONTAS), catalogoPorId);
+        // Carrega as avaliações e recalcula as médias de cada obra para garantir integridade
         List<Avaliacao> avaliacoes = carregarAvaliacoes(diretorio.resolve(ARQUIVO_AVALIACOES));
 
         atualizarMediasAvaliacoes(catalogoPorId, avaliacoes);
@@ -73,6 +83,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         return new DadosSistemaDTO(new ArrayList<>(catalogoPorId.values()), contas, avaliacoes);
     }
 
+    // Usa dois HashMaps para somar notas e contar votos por ID de mídia e recalcular a média real
     private static void atualizarMediasAvaliacoes(Map<String, Midia> catalogoPorId, List<Avaliacao> avaliacoes) {
         Map<String, Integer> somaEstrelas = new HashMap<>();
         Map<String, Integer> totalAvaliacoes = new HashMap<>();
@@ -92,6 +103,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         }
     }
 
+    // Garante que o caminho informado não seja nulo nem vazio antes de convertê-lo em Path
     private static Path validarDiretorio(String diretorio) {
         if (diretorio == null || diretorio.trim().isEmpty()) {
             throw new IllegalArgumentException("O caminho do diretório não pode ser vazio.");
@@ -99,6 +111,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         return Paths.get(diretorio);
     }
 
+    // Serializa a lista polimórfica de Midia usando instanceof para gravar os campos específicos de cada subclasse
     private void salvarCatalogo(List<Midia> catalogo, Path arquivo) throws IOException {
         List<String> linhas = new ArrayList<>();
         for (Midia midia : catalogo) {
@@ -111,6 +124,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
             } else if (midia instanceof Serie) {
                 Serie s = (Serie) midia;
                 linhas.add(serializarMidia("SERIE", s, s.getCriador()));
+                // Grava a hierarquia interna da série vinculada pelo ID da série
                 for (Temporada t : s.getTemporadas()) {
                     String numTemp = String.valueOf(t.getNumeroTemporada());
                     linhas.add(unirCampos("TEMPORADA", s.getId(), numTemp));
@@ -126,10 +140,12 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         escreverLinhas(arquivo, linhas);
     }
 
+    // Lê catalogo.txt e remonta as obras em um LinkedHashMap 
     private Map<String, Midia> carregarCatalogo(Path arquivo) throws IOException {
         Map<String, Midia> mapa = new LinkedHashMap<>();
         for (String[] c : lerRegistros(arquivo)) {
             try {
+                // A etiqueta na coluna 0 define qual objeto será instanciado ou encaixado na série pai
                 switch (c[0]) {
                     case "FILME":
                     case "DOC":
@@ -164,6 +180,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         return mapa;
     }
 
+    // Grava contas, seus perfis (Adulto/Infantil), os IDs das mídias favoritas e, no histórico, o ID da mídia com o tempo assistido
     private void salvarContasEPerfis(List<ContaAssinante> contas, Path arquivo) throws IOException {
         List<String> linhas = new ArrayList<>();
         for (ContaAssinante conta : contas) {
@@ -182,6 +199,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         escreverLinhas(arquivo, linhas);
     }
 
+    // Reconstrói contas e perfis e usa catalogoPorId para reconectar cada ID de favorito ao objeto Midia real
     private List<ContaAssinante> carregarContasEPerfis(Path arquivo, Map<String, Midia> catalogoPorId) throws IOException {
         Map<String, ContaAssinante> contasPorEmail = new LinkedHashMap<>();
         for (String[] c : lerRegistros(arquivo)) {
@@ -213,7 +231,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
                             Perfil perfil = buscarPerfil(contasPorEmail, c[1], c[2]);
                             Midia midia = catalogoPorId.get(c[3]);
                             if (perfil != null && midia != null) {
-                                // adaptado: Perfil agora encapsula favoritos com Set imutável
+                                // getMinhaListaFavoritos() devolve um Set somente leitura, então a inclusão passa por adicionarFavorito()
                                 perfil.adicionarFavorito(midia);
                             }
                         }
@@ -234,6 +252,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         return new ArrayList<>(contasPorEmail.values());
     }
 
+    // Grava as avaliações dos usuários (ID da mídia, autor, estrelas e comentário)
     private void salvarAvaliacoes(List<Avaliacao> avaliacoes, Path arquivo) throws IOException {
         List<String> linhas = new ArrayList<>();
         for (Avaliacao av : avaliacoes) {
@@ -242,6 +261,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         escreverLinhas(arquivo, linhas);
     }
 
+    // Lê avaliacoes.txt e reconstrói a lista de objetos Avaliacao
     private List<Avaliacao> carregarAvaliacoes(Path arquivo) throws IOException {
         List<Avaliacao> lista = new ArrayList<>();
         for (String[] c : lerRegistros(arquivo)) {
@@ -256,6 +276,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         return lista;
     }
 
+    // Agrupa a etiqueta do tipo e os 10 atributos comuns de Midia e anexa os campos extras da subclasse via varargs
     private static String serializarMidia(String tipo, Midia m, String... extras) {
         List<String> campos = new ArrayList<>();
         Collections.addAll(campos,
@@ -269,6 +290,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         return unirCampos(campos.toArray(new String[0]));
     }
 
+    // Desserializa uma linha do catálogo instanciando Filme, Documentario ou Serie conforme a etiqueta
     private static Midia reconstruirMidia(String[] c) {
         int minCampos = "SERIE".equals(c[0]) ? 12 : 13;
         if (c.length < minCampos) {
@@ -290,6 +312,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         return null;
     }
 
+    // Escreve as linhas em UTF-8 usando try-with-resources para fechar o arquivo automaticamente
     private static void escreverLinhas(Path arquivo, List<String> linhas) throws IOException {
         try (BufferedWriter escritor = Files.newBufferedWriter(arquivo, StandardCharsets.UTF_8)) {
             for (String linha : linhas) {
@@ -299,6 +322,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         }
     }
 
+    // Lê o arquivo em UTF-8, divide cada linha pelo separador ';' preservando campos vazios e desfaz o escape
     private static List<String[]> lerRegistros(Path arquivo) throws IOException {
         List<String[]> registros = new ArrayList<>();
         if (!Files.exists(arquivo)) {
@@ -320,6 +344,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         return registros;
     }
 
+    // Evita temporadas duplicadas e protege o carregamento caso episódios apareçam sem a linha TEMPORADA
     private static Temporada obterOuCriarTemporada(Serie serie, int numeroTemporada) {
         for (Temporada temp : serie.getTemporadas()) {
             if (temp.getNumeroTemporada() == numeroTemporada) {
@@ -331,11 +356,13 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         return nova;
     }
 
+    // Localiza um perfil específico dentro do mapa de contas indexado por e-mail
     private static Perfil buscarPerfil(Map<String, ContaAssinante> contasPorEmail, String email, String nomePerfil) {
         ContaAssinante conta = contasPorEmail.get(email.toLowerCase());
         return conta != null ? conta.buscarPerfil(nomePerfil) : null;
     }
 
+    // convertem texto em Enum/número e retornam um padrão caso o dado esteja inválido
     private static Genero converterGenero(String valor) {
         try {
             return Genero.valueOf(valor);
@@ -376,6 +403,7 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         }
     }
 
+    // Concatena os campos de um registro separados por ';' já aplicando o escape de texto
     private static String unirCampos(String... campos) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < campos.length; i++) {
@@ -387,11 +415,13 @@ public class PersistenciaArquivoTexto implements PersistenciaService {
         return sb.toString();
     }
 
+    // Substitui '%', ';' e quebras de linha por códigos para que sinopses ou comentários não quebrem as colunas do .txt
     private static String escaparTexto(String texto) {
         if (texto == null) return "";
         return texto.replace("%", "%25").replace(";", "%3B").replace("\r", "%0D").replace("\n", "%0A");
     }
 
+    // Restaura os caracteres originais ao ler os campos do arquivo
     private static String desescaparTexto(String texto) {
         if (texto == null) return "";
         return texto.replace("%0A", "\n").replace("%0D", "\r").replace("%3B", ";").replace("%25", "%");
