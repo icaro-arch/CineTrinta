@@ -15,10 +15,14 @@ public class PerfilInfantil extends Perfil {
 
     @Override
     public boolean podeAcessarMidia(Midia midia) {
-        if (midia == null || midia.getClassificacao() == null) {
+        if (midia == null) {
+            throw new IllegalArgumentException("A mídia não pode ser nula.");
+        }
+        
+        if (midia.getClassificacao() == null) {
             return false;
         }
-        return midia.getClassificacao().getIdadeMinima() <= 12;
+        return midia.getClassificacao().getIdadeMinima() <= GerenciadorUsuarios.LIMITE_IDADE_KIDS;
     }
 
     @Override
