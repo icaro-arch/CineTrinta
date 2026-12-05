@@ -2,7 +2,8 @@
 package br.ufc.cinetrinta.catalogo;
 
 /**
- * Representa um Episódio individual dentro de uma Temporada de uma Série.
+ * Representa um episódio individual dentro de uma temporada, uma temporada
+ * contem eps.
  */
 public class Episodio {
 
@@ -12,34 +13,15 @@ public class Episodio {
     private String titulo;
     private String caminhoMidia;
 
-    public Episodio(int numeroEpisodio, String titulo, String resumo, int duracaoMinutos, String caminhoMidia) {
+    public Episodio(int numeroEpisodio, String titulo, String resumo,
+            int duracaoMinutos, String caminhoMidia) {
 
-        if (numeroEpisodio <= 0) {
-            throw new IllegalArgumentException("Número do episódio inválido.");
-        } else {
-            this.numeroEpisodio = numeroEpisodio;
-        }
-
-        if (titulo == null || titulo.isBlank()) {
-            throw new IllegalArgumentException("Título inválido.");
-        } else {
-            this.titulo = titulo.trim();
-        }
-
-        this.resumo = resumo != null ? resumo.trim() : "";
-
-        if (duracaoMinutos <= 0) {
-            throw new IllegalArgumentException("Duração inválida.");
-        } else {
-            this.duracaoMinutos = duracaoMinutos;
-        }
-
-        if (caminhoMidia == null || caminhoMidia.isBlank()) {
-            throw new IllegalArgumentException("Caminho inválido.");
-        } else {
-            this.caminhoMidia = caminhoMidia.trim();
-        }
-
+        // Reaproveita as validações dos setters.
+        setNumeroEpisodio(numeroEpisodio);
+        setTitulo(titulo);
+        setResumo(resumo);
+        setDuracaoMinutos(duracaoMinutos);
+        setCaminhoMidia(caminhoMidia);
     }
 
     public int getNumeroEpisodio() {
@@ -67,11 +49,11 @@ public class Episodio {
     }
 
     public String getResumo() {
-
         return resumo;
     }
 
     public void setResumo(String resumo) {
+        // O resumo é opcional.
         this.resumo = resumo != null ? resumo.trim() : "";
     }
 
@@ -99,8 +81,10 @@ public class Episodio {
         }
     }
 
+    // Representação textual do episódio.
     @Override
     public String toString() {
-        return "Ep:" + numeroEpisodio + " - " + titulo + " (" + duracaoMinutos + " min)";
+        return "Ep:" + numeroEpisodio + " - " + titulo
+                + " (" + duracaoMinutos + " min)";
     }
 }

@@ -4,11 +4,12 @@ package br.ufc.cinetrinta.catalogo;
 import java.util.Objects;
 
 /**
- * Classe Abstrata base que representa qualquer conteúdo audiovisual do catálogo
- * (Filmes, Séries, Documentários/Curtas).
+ * Classe abstrata que reúne os atributos e métodos comuns
+ * a filmes, séries e documentários.
  */
 public abstract class Midia {
 
+    // Atributos privados para garantir o encapsulamento.
     private String id;
     private String titulo;
     private String sinopse;
@@ -17,37 +18,35 @@ public abstract class Midia {
     private int anoLancamento;
     private String caminhoPoster;
     private String caminhoMidia;
-    private double mediaAvaliacoes;
-    private int totalVisualizacoes;
+    private double mediaAvaliacoes = 0;
+    private int totalVisualizacoes = 0;
 
-    public Midia(
-        String id,
-        String titulo,
-        String sinopse,
-        Genero genero,
-        ClassificacaoIndicativa classificacao,
-        int anoLancamento,
-        String caminhoPoster,
-        String caminhoMidia
-    ) {
-        this.id = Objects.requireNonNull(id, "id não pode ser nulo").trim();
-        this.titulo = titulo != null ? titulo.trim() : "";
-        this.sinopse = sinopse != null ? sinopse.trim() : "";
-        this.genero = genero != null ? genero : Genero.DRAMA;
-        this.classificacao = classificacao != null ? classificacao : ClassificacaoIndicativa.LIVRE;
-        this.anoLancamento = anoLancamento;
-        this.caminhoPoster = caminhoPoster != null ? caminhoPoster : "";
-        this.caminhoMidia = caminhoMidia != null ? caminhoMidia : "";
-        this.mediaAvaliacoes = 0.0;
-        this.totalVisualizacoes = 0;
+    public Midia(String id, String titulo, String sinopse,
+            Genero genero, ClassificacaoIndicativa classificacao,
+            int ano, String poster, String midia) {
+
+        // Utilizamos os setters para reaproveitar as validações e nao ser redundante.
+
+        setId(id);
+        setTitulo(titulo);
+        setSinopse(sinopse);
+        setGenero(genero);
+        setClassificacao(classificacao);
+        setAnoLancamento(ano);
+        setCaminhoPoster(poster);
+        setCaminhoMidia(midia);
     }
 
     public String getId() {
         return id;
     }
 
+    // O ID não deve ser alterado após botar a mídia em um HashSet,
+    // pois equals() e hashCode() dependem dele.
     public void setId(String id) {
-        if (id != null && !id.isBlank()) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("ID inválido.");
+        } else {
             this.id = id.trim();
         }
     }
@@ -57,7 +56,11 @@ public abstract class Midia {
     }
 
     public void setTitulo(String titulo) {
-        this.titulo = titulo != null ? titulo.trim() : "";
+        if (titulo == null || titulo.isBlank()) {
+            throw new IllegalArgumentException("Título inválido.");
+        } else {
+            this.titulo = titulo.trim();
+        }
     }
 
     public String getSinopse() {
@@ -65,6 +68,7 @@ public abstract class Midia {
     }
 
     public void setSinopse(String sinopse) {
+        // Se o parâmetro for nulo, armazena uma String vazia.
         this.sinopse = sinopse != null ? sinopse.trim() : "";
     }
 
@@ -73,7 +77,9 @@ public abstract class Midia {
     }
 
     public void setGenero(Genero genero) {
-        if (genero != null) {
+        if (genero == null) {
+            throw new IllegalArgumentException("Gênero inválido.");
+        } else {
             this.genero = genero;
         }
     }
@@ -83,7 +89,9 @@ public abstract class Midia {
     }
 
     public void setClassificacao(ClassificacaoIndicativa classificacao) {
-        if (classificacao != null) {
+        if (classificacao == null) {
+            throw new IllegalArgumentException("Classificação inválida.");
+        } else {
             this.classificacao = classificacao;
         }
     }
@@ -93,15 +101,11 @@ public abstract class Midia {
     }
 
     public void setAnoLancamento(int anoLancamento) {
-        this.anoLancamento = anoLancamento;
-    }
-
-    public String getCaminhoPoster() {
-        return caminhoPoster;
-    }
-
-    public void setCaminhoPoster(String caminhoPoster) {
-        this.caminhoPoster = caminhoPoster != null ? caminhoPoster : "";
+        if (anoLancamento <= 0) {
+            throw new IllegalArgumentException("Ano inválido.");
+        } else {
+            this.anoLancamento = anoLancamento;
+        }
     }
 
     public String getCaminhoMidia() {
@@ -109,7 +113,16 @@ public abstract class Midia {
     }
 
     public void setCaminhoMidia(String caminhoMidia) {
-        this.caminhoMidia = caminhoMidia != null ? caminhoMidia : "";
+        // Pode ser vazio, pois séries possuem caminhos nos próprios episódios.
+        this.caminhoMidia = caminhoMidia != null ? caminhoMidia.trim() : "";
+    }
+
+    public String getCaminhoPoster() {
+        return caminhoPoster;
+    }
+
+    public void setCaminhoPoster(String caminhoPoster) {
+        this.caminhoPoster = caminhoPoster != null ? caminhoPoster.trim() : "";
     }
 
     public double getMediaAvaliacoes() {
@@ -117,7 +130,13 @@ public abstract class Midia {
     }
 
     public void setMediaAvaliacoes(double mediaAvaliacoes) {
-        this.mediaAvaliacoes = Math.max(0.0, Math.min(5.0, mediaAvaliacoes));
+        // isFinite() impede valores infinitos e NaN.
+        if (!Double.isFinite(mediaAvaliacoes) ||
+                mediaAvaliacoes < 0 || mediaAvaliacoes > 5) {
+            throw new IllegalArgumentException("Média inválida.");
+        } else {
+            this.mediaAvaliacoes = mediaAvaliacoes;
+        }
     }
 
     public int getTotalVisualizacoes() {
@@ -125,7 +144,11 @@ public abstract class Midia {
     }
 
     public void setTotalVisualizacoes(int totalVisualizacoes) {
-        this.totalVisualizacoes = Math.max(0, totalVisualizacoes);
+        if (totalVisualizacoes < 0) {
+            throw new IllegalArgumentException("Total de visualizações inválido.");
+        } else {
+            this.totalVisualizacoes = totalVisualizacoes;
+        }
     }
 
     public void incrementarVisualizacoes() {
@@ -136,20 +159,28 @@ public abstract class Midia {
 
     public abstract String getTipoMidia();
 
+    // Compara mídias pelo ID, ignorando maiúsculas e minúsculas.
     @Override
     public boolean equals(Object objeto) {
-        if (this == objeto) return true;
-        if (!(objeto instanceof Midia outra)) return false;
-        return Objects.equals(this.id, outra.id);
+        if (this == objeto)
+            return true;
+        if (!(objeto instanceof Midia outra))
+            return false;
+        return this.id.equalsIgnoreCase(outra.id);
     }
 
+    // Gera o hash a partir do ID em minúsculas.
+    // Objetos iguais pelo equals() devem possuir o mesmo hashCode().
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(id.toLowerCase());
     }
 
+    // Representação textual da mídia.
+    // getTipoMidia() utiliza polimorfismo para retornar o tipo da subclasse.
     @Override
     public String toString() {
-        return titulo + " (" + anoLancamento + ") [" + getTipoMidia() + "]";
+        return titulo + " (" + anoLancamento + ") - " + getTipoMidia();
     }
+
 }
