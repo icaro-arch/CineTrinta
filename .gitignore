@@ -31,3 +31,8 @@ Thumbs.db
 test/
 *.bat
 *.sh
+
+# Capas personalizadas locais (mantem apenas o fallback padrao no repositorio)
+Capas/*
+!Capas/capa_padrao.png
+!Capas/capa_padrao_backdrop.png

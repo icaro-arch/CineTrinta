@@ -611,13 +611,6 @@ public final class TemaCineTrinta {
         return PARES_PALETA[indice][1];
     }
 
-    public static int obterVarianteArte(Midia midia) {
-        if (midia == null) {
-            return 0;
-        }
-        return Math.abs(midia.getId().hashCode()) % 6;
-    }
-
     public static Color obterCorPrimariaPerfil(Perfil perfil) {
         if (perfil == null) {
             return PALETAS_PERFIL[0][0];

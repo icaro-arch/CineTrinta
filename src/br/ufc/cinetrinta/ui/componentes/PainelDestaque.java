@@ -13,13 +13,10 @@ import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.LinearGradientPaint;
 import java.awt.Point;
-import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,14 +55,12 @@ public class PainelDestaque extends JPanel {
 
     private int indiceAtivo = 0;
     private double tempoDecorridoSlideSeg = 0.0;
-    private double faseAmbiente = 0.0;
     private boolean mouseSobreposto = false;
 
     private BufferedImage capturaAnterior;
     private float opacidadeTransicao = 1.0f;
 
     private final Timer temporizadorAnimacao;
-    private final RenderizadorArteProcedural.Particula[] particulasAmbiente = RenderizadorArteProcedural.criarParticulas(22);
 
     private final JLabel rotuloEtiqueta = new JLabel();
     private final JLabel rotuloTitulo = new JLabel();
@@ -334,16 +329,6 @@ public class PainelDestaque extends JPanel {
         if (!isShowing() || itensDestaque.isEmpty()) {
             return;
         }
-        faseAmbiente += 0.016;
-
-        for (RenderizadorArteProcedural.Particula particula : particulasAmbiente) {
-            particula.x += particula.velocidadeX * 0.016f;
-            particula.y += particula.velocidadeY * 0.016f;
-            if (particula.x < -0.05f) particula.x = 1.05f;
-            if (particula.x > 1.05f) particula.x = -0.05f;
-            if (particula.y < -0.05f) particula.y = 1.05f;
-            if (particula.y > 1.05f) particula.y = -0.05f;
-        }
 
         if (opacidadeTransicao < 1.0f) {
             opacidadeTransicao = Math.min(1.0f, opacidadeTransicao + 0.032f);
@@ -391,79 +376,21 @@ public class PainelDestaque extends JPanel {
             return;
         }
 
-        Color primaria = TemaCineTrinta.obterCorPrimaria(item);
-        Color secundaria = TemaCineTrinta.obterCorSecundaria(item);
-
-        LinearGradientPaint gradienteBase = new LinearGradientPaint(
-            0, 0, largura, altura,
-            new float[]{0.0f, 0.55f, 1.0f},
-            new Color[]{primaria.darker(), TemaCineTrinta.misturarCores(primaria, secundaria, 0.65f), TemaCineTrinta.FUNDO_ESCURO}
-        );
-        g2.setPaint(gradienteBase);
+        g2.setColor(TemaCineTrinta.FUNDO_ESCURO);
         g2.fillRect(0, 0, largura, altura);
 
-        BufferedImage fundoLocal = RenderizadorArteProcedural.carregarImagemLocal(item.getCaminhoPoster());
-        if (fundoLocal != null) {
-            int altDesenho = Math.max(100, altura - 24);
-            int largDesenho = Math.min(largura / 2, Math.max(160, Math.round(altDesenho * (fundoLocal.getWidth() / (float) Math.max(1, fundoLocal.getHeight())))));
-            RenderizadorArteProcedural.desenharImagemPreenchida(g2, fundoLocal, largura - largDesenho - 36, 12, largDesenho, altDesenho);
+        BufferedImage backdropLocal = RenderizadorArteProcedural.carregarBackdropLocal(item);
+        if (backdropLocal != null) {
+            RenderizadorArteProcedural.desenharImagemPreenchida(g2, backdropLocal, 0, 0, largura, altura);
         } else {
-            float pulsoX = largura * (0.76f + 0.03f * (float) Math.cos(faseAmbiente * 0.7));
-            float pulsoY = altura * (0.44f + 0.04f * (float) Math.sin(faseAmbiente * 0.5));
-            RadialGradientPaint holofote = new RadialGradientPaint(
-                pulsoX, pulsoY, Math.max(240, largura * 0.40f),
-                new float[]{0.0f, 0.6f, 1.0f},
-                new Color[]{
-                    new Color(primaria.getRed(), primaria.getGreen(), primaria.getBlue(), 110),
-                    new Color(TemaCineTrinta.VERMELHO_MARCA.getRed(), TemaCineTrinta.VERMELHO_MARCA.getGreen(), TemaCineTrinta.VERMELHO_MARCA.getBlue(), 34),
-                    new Color(16, 16, 20, 0)
-                }
-            );
-            g2.setPaint(holofote);
-            g2.fillRect(0, 0, largura, altura);
-
-            for (int indiceOnda = 0; indiceOnda < 3; indiceOnda++) {
-                Path2D onda = new Path2D.Float();
-                double baseY = altura * (0.48 + indiceOnda * 0.14);
-                onda.moveTo(0, altura);
-                for (int px = 0; px <= largura + 24; px += 24) {
-                    double py = baseY + Math.sin(px * 0.005 + faseAmbiente * (0.9 + indiceOnda * 0.35)) * (16 + indiceOnda * 6);
-                    onda.lineTo(px, py);
-                }
-                onda.lineTo(largura, altura);
-                onda.closePath();
-                g2.setColor(new Color(255, 255, 255, 10 - indiceOnda * 2));
-                g2.fill(onda);
+            BufferedImage posterLocal = RenderizadorArteProcedural.carregarImagemLocal(item.getCaminhoPoster());
+            if (posterLocal != null) {
+                int altDesenho = Math.max(100, altura - 24);
+                int largDesenho = Math.min(largura / 2, Math.max(160, Math.round(altDesenho * (posterLocal.getWidth() / (float) Math.max(1, posterLocal.getHeight())))));
+                RenderizadorArteProcedural.desenharImagemPreenchida(g2, posterLocal, largura - largDesenho - 36, 12, largDesenho, altDesenho);
+            } else {
+                RenderizadorArteProcedural.desenharBackdropPadrao(g2, 0, 0, largura, altura);
             }
-
-            for (RenderizadorArteProcedural.Particula p : particulasAmbiente) {
-                int px = Math.round(p.x * largura);
-                int py = Math.round(p.y * altura);
-                int raio = Math.round(p.tamanho);
-                g2.setColor(new Color(255, 255, 255, p.opacidade));
-                g2.fillOval(px - raio, py - raio, raio * 2, raio * 2);
-            }
-
-            int centroArtX = (int) (largura * 0.78);
-            int centroArtY = (int) (altura * 0.44);
-            g2.setStroke(TemaCineTrinta.TRACO_1_8);
-            g2.setColor(new Color(255, 255, 255, 22));
-            g2.drawOval(centroArtX - 190, centroArtY - 190, 380, 380);
-            g2.setColor(new Color(TemaCineTrinta.VERMELHO_MARCA.getRed(), TemaCineTrinta.VERMELHO_MARCA.getGreen(), TemaCineTrinta.VERMELHO_MARCA.getBlue(), 75));
-            g2.drawOval(centroArtX - 130, centroArtY - 130, 260, 260);
-
-            Graphics2D gCartao = (Graphics2D) g2.create();
-            gCartao.rotate(Math.toRadians(-10 + Math.sin(faseAmbiente * 0.6) * 1.5), centroArtX, centroArtY);
-            gCartao.setColor(new Color(255, 255, 255, 14));
-            gCartao.fillRoundRect(centroArtX - 120, centroArtY - 80, 230, 150, 18, 18);
-            gCartao.setColor(new Color(255, 255, 255, 36));
-            gCartao.drawRoundRect(centroArtX - 120, centroArtY - 80, 230, 150, 18, 18);
-            gCartao.setColor(new Color(229, 9, 20, 170));
-            gCartao.fillRoundRect(centroArtX - 100, centroArtY - 56, 56, 8, 4, 4);
-            gCartao.setColor(new Color(255, 255, 255, 42));
-            gCartao.fillRoundRect(centroArtX - 100, centroArtY - 34, 155, 10, 5, 5);
-            gCartao.fillRoundRect(centroArtX - 100, centroArtY - 16, 115, 10, 5, 5);
-            gCartao.dispose();
         }
 
         GradientPaint sombraEsquerda = new GradientPaint(

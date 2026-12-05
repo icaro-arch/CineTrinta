@@ -33,7 +33,7 @@ CineTrinta/
     ├── player/                      # [RF06] MotorReproducao, PlayerListener, EstadoPlayer
     ├── ui/
     │   ├── tema/                    # Paleta, tipografia e helpers visuais (TemaCineTrinta)
-    │   ├── componentes/             # Cartões, botões, banner de destaque, arte procedural e layouts responsivos
+    │   ├── componentes/             # Cartões, botões, banner de destaque, capas/avatares e layouts responsivos
     │   ├── reprodutor/              # Diálogo do player embutido, HUD e motor VLC portátil
     │   ├── telas/                   # Abertura, login, perfis, catálogo, detalhes, minhas mídias e administração
     │   └── TelaPrincipalController.java

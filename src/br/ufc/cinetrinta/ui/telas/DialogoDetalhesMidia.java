@@ -107,11 +107,14 @@ public class DialogoDetalhesMidia extends JDialog {
             protected void paintComponent(Graphics graficos) {
                 Graphics2D g2 = (Graphics2D) graficos.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                BufferedImage img = RenderizadorArteProcedural.carregarImagemLocal(midia.getCaminhoPoster());
+                BufferedImage img = RenderizadorArteProcedural.carregarBackdropLocal(midia);
+                if (img == null) {
+                    img = RenderizadorArteProcedural.carregarImagemLocal(midia.getCaminhoPoster());
+                }
                 if (img != null) {
                     RenderizadorArteProcedural.desenharImagemPreenchida(g2, img, 0, 0, getWidth(), getHeight());
                 } else {
-                    RenderizadorArteProcedural.pintarArtePosterDireto(g2, midia, 0, 0, getWidth(), getHeight());
+                    RenderizadorArteProcedural.desenharBackdropPadrao(g2, 0, 0, getWidth(), getHeight());
                 }
                 GradientPaint sombra = new GradientPaint(
                     0, 30, new Color(19, 19, 24, 50),

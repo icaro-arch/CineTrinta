@@ -14,6 +14,7 @@ import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.Box;
@@ -191,7 +192,15 @@ final class SecaoTemporadasMidia extends JPanel {
                     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                     RoundRectangle2D recorte = new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 8, 8);
                     g2.clip(recorte);
-                    RenderizadorArteProcedural.pintarArteEpisodio(g2, serie, episodio, 0, 0, getWidth(), getHeight());
+                    BufferedImage imgSerie = RenderizadorArteProcedural.carregarBackdropLocal(serie);
+                    if (imgSerie == null) {
+                        imgSerie = RenderizadorArteProcedural.carregarImagemLocal(serie.getCaminhoPoster());
+                    }
+                    if (imgSerie != null) {
+                        RenderizadorArteProcedural.desenharImagemPreenchida(g2, imgSerie, 0, 0, getWidth(), getHeight());
+                    } else {
+                        RenderizadorArteProcedural.desenharBackdropPadrao(g2, 0, 0, getWidth(), getHeight());
+                    }
 
                     if (sobreposto) {
                         g2.setColor(new Color(0, 0, 0, 110));

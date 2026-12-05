@@ -666,9 +666,18 @@ final class PainelCrudCatalogoAdmin extends JPanel {
     private void sincronizarFavoritosContas(String idMidia, Midia substituta) {
         for (ContaAssinante conta : gerenciadorUsuarios.listarTodasContas()) {
             for (Perfil perfil : conta.getPerfis()) {
-                boolean tinha = perfil.getMinhaListaFavoritos().removeIf(m -> m.getId().equalsIgnoreCase(idMidia));
-                if (tinha && substituta != null) {
-                    perfil.getMinhaListaFavoritos().add(substituta);
+                Midia existente = null;
+                for (Midia m : perfil.getMinhaListaFavoritos()) {
+                    if (m.getId().equalsIgnoreCase(idMidia)) {
+                        existente = m;
+                        break;
+                    }
+                }
+                if (existente != null) {
+                    perfil.removerFavorito(existente);
+                    if (substituta != null) {
+                        perfil.adicionarFavorito(substituta);
+                    }
                 }
             }
         }

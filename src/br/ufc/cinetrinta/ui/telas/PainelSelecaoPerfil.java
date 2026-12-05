@@ -199,10 +199,14 @@ public class PainelSelecaoPerfil extends JPanel {
             return;
         }
         Window proprietario = SwingUtilities.getWindowAncestor(this);
-        try {
-            contaAtiva.validarLimitePerfis();
-        } catch (LimitePerfisExcedidoException ex) {
-            AlertasInterface.exibirErro(proprietario, "Limite de Perfis Atingido", ex.getMessage());
+        int limitePerfis = contaAtiva.getPlano().getLimiteMaximoPerfis();
+        if (contaAtiva.getPerfis().size() >= limitePerfis) {
+            AlertasInterface.exibirErro(
+                proprietario,
+                "Limite de Perfis Atingido",
+                "Limite de perfis atingido para o " + contaAtiva.getPlano().getNome()
+                    + " (máximo de " + limitePerfis + (limitePerfis == 1 ? " perfil)." : " perfis).")
+            );
             return;
         }
         JDialog dialogo = new JDialog(proprietario, "Novo Perfil", Dialog.ModalityType.APPLICATION_MODAL);
@@ -443,8 +447,8 @@ public class PainelSelecaoPerfil extends JPanel {
             }
             if (planoEscolhido != contaAtiva.getPlano()) {
                 try {
-                    contaAtiva.alterarPlano(planoEscolhido);
-                } catch (LimitePerfisExcedidoException ex) {
+                    contaAtiva.setPlano(planoEscolhido);
+                } catch (IllegalStateException ex) {
                     AlertasInterface.exibirErro(dialogo, "Alteração de Plano Bloqueada", ex.getMessage());
                     return;
                 }
