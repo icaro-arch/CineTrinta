@@ -21,72 +21,67 @@ public final class CatalogoDemonstracao {
                                 new Filme(
                                                 "TRINTA-F1", "O Poderoso Trintão",
                                                 "Uma oferta que você não pode recusar: o patriarca da família Trinta comanda o império do cinema.",
-                                                Genero.DRAMA, ClassificacaoIndicativa.DEZESSEIS_ANOS, 2024, "", "",
+                                                Genero.DRAMA, ClassificacaoIndicativa.DEZESSEIS_ANOS, 2024, "Capas/opoderosotrintao.jpg", "",
                                                 "Francis Trintolla", 135),
                                 new Filme(
                                                 "TRINTA-F2", "Clube do Trinta",
                                                 "A primeira regra do Clube do Trinta é nunca falar sobre códigos sem orientação a objetos.",
-                                                Genero.ACAO, ClassificacaoIndicativa.DEZOITO_ANOS, 2025, "", "",
+                                                Genero.ACAO, ClassificacaoIndicativa.DEZOITO_ANOS, 2025, "Capas/clubedotrinta.jpg", "",
                                                 "David Trintcher", 122),
                                 new Filme(
                                                 "TRINTA-F3", "De Volta para os Trinta",
                                                 "Um estudante aciona um DeLorean em Java e volta trinta anos no tempo para corrigir seu diagrama UML.",
-                                                Genero.FICCAO_CIENTIFICA, ClassificacaoIndicativa.LIVRE, 2025, "", "",
+                                                Genero.FICCAO_CIENTIFICA, ClassificacaoIndicativa.LIVRE, 2025, "Capas/devoltaparaostrinta.jpg", "",
                                                 "Robert Zetrinta", 116),
                                 new Filme(
                                                 "TRINTA-F4", "O Senhor dos Trintas",
                                                 "Uma sociedade improváveis de heróis parte em jornada épica para destruir o Bug Supremo no Monte Trinta.",
-                                                Genero.ACAO, ClassificacaoIndicativa.DOZE_ANOS, 2024, "", "",
+                                                Genero.ACAO, ClassificacaoIndicativa.DOZE_ANOS, 2024, "Capas/osenhordostrintas.jpeg", "",
                                                 "Peter Trintson", 148),
                                 new Filme(
                                                 "TRINTA-F5", "Trintanic",
                                                 "Um romance inesquecível a bordo do maior transatlântico já compilado em trinta classes.",
-                                                Genero.DRAMA, ClassificacaoIndicativa.DOZE_ANOS, 2023, "", "",
+                                                Genero.DRAMA, ClassificacaoIndicativa.DOZE_ANOS, 2023, "Capas/trintanic.jpg", "",
                                                 "James Trinteron", 130),
-                                new Filme(
-                                                "TRINTA-F6", "Divertida Trintamente",
-                                                "Dentro da mente de um calouro, cinco emoções disputam o controle a trinta segundos do prazo final.",
-                                                Genero.ANIMACAO, ClassificacaoIndicativa.LIVRE, 2026, "", "",
-                                                "Pete Trintner", 95),
                                 new Filme(
                                                 "TRINTA-F7", "Harry Potter e a Pedra do Trinta",
                                                 "Um jovem bruxo descobre que sua varinha só compila feitiços exatamente às 30 horas da noite.",
-                                                Genero.ACAO, ClassificacaoIndicativa.DEZ_ANOS, 2024, "", "",
+                                                Genero.ACAO, ClassificacaoIndicativa.DEZ_ANOS, 2024, "Capas/harrypottereapedradotrinta.jpg", "",
                                                 "Chris Trintumbus", 152),
                                 new Filme(
                                                 "TRINTA-F8", "Trinta & Furiosos",
                                                 "Racha clandestino de algoritmos onde cada carro precisa atingir trinta mil requisições por segundo.",
-                                                Genero.ACAO, ClassificacaoIndicativa.QUATORZE_ANOS, 2025, "", "",
+                                                Genero.ACAO, ClassificacaoIndicativa.QUATORZE_ANOS, 2025, "Capas/trintaefuriosos.jpg", "",
                                                 "Rob Trinthen", 118),
                                 new Filme(
                                                 "TRINTA-F9", "O Trinta de Wall Street",
                                                 "Um corretor ambicioso fica milionário vendendo ações de trinta centavos em plena bolsa.",
-                                                Genero.DRAMA, ClassificacaoIndicativa.DEZOITO_ANOS, 2024, "", "",
+                                                Genero.DRAMA, ClassificacaoIndicativa.DEZOITO_ANOS, 2024, "Capas/otrintadewallstreet.jpg", "",
                                                 "Martin Trintese", 165),
                                 new Filme(
                                                 "TRINTA-F10", "Trintapool",
                                                 "O anti-herói mais tagarela dos quadrinhos quebra a quarta parede trinta vezes por minuto.",
-                                                Genero.ACAO, ClassificacaoIndicativa.DEZOITO_ANOS, 2025, "", "",
+                                                Genero.ACAO, ClassificacaoIndicativa.DEZOITO_ANOS, 2025, "Capas/trintapool.jpg", "",
                                                 "Tim Trinter", 120),
                                 new Filme(
-                                                "TRINTA-F11", "Homem-Trinta",
+                                                "TRINTA-F11", "Trinta-Aranha",
                                                 "Com grandes poderes vêm trinta tarefas pendentes no backlog antes do fim de semana.",
-                                                Genero.ACAO, ClassificacaoIndicativa.DOZE_ANOS, 2024, "", "",
+                                                Genero.ACAO, ClassificacaoIndicativa.DOZE_ANOS, 2024, "Capas/trintaaranha.jpg", "",
                                                 "Sam Trintaimi", 128),
                                 new Filme(
                                                 "TRINTA-F12", "Trinta Tons de Cinza",
                                                 "Um mistério elegante envolvendo uma paleta minimalista de trinta variações monocromáticas.",
-                                                Genero.DRAMA, ClassificacaoIndicativa.DEZOITO_ANOS, 2023, "", "",
+                                                Genero.DRAMA, ClassificacaoIndicativa.DEZOITO_ANOS, 2023, "Capas/trintatonsdecinza.jpg", "",
                                                 "Sam Trinta-Johnson", 125),
                                 new Filme(
                                                 "TRINTA-F13", "O Fabuloso Destino de Trinta",
                                                 "Uma sonhadora decide transformar a vida de trinta desconhecidos com pequenos gestos cotidianos.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "", "",
+                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "Capas/ofabulosodestinodetrinta.jpg", "",
                                                 "Jean-Pierre Trintet", 122),
                                 new Filme(
                                                 "TRINTA-F14", "Tropa de Trinta",
                                                 "Um esquadrão de elite tem trinta dias para eliminar todos os bugs críticos de produção.",
-                                                Genero.ACAO, ClassificacaoIndicativa.DEZOITO_ANOS, 2024, "", "",
+                                                Genero.ACAO, ClassificacaoIndicativa.DEZOITO_ANOS, 2024, "Capas/tropadetrinta.jpg", "",
                                                 "José Trintilha", 115),
                                 new Filme(
                                                 "TRINTA-F15", "Minha Mãe é O Trinta",
@@ -111,7 +106,7 @@ public final class CatalogoDemonstracao {
                                 new Filme(
                                                 "TRINTA-F19", "Trintanheimer",
                                                 "O físico teórico corre contra o tempo para concluir o projeto secreto em exatos trinta meses.",
-                                                Genero.DRAMA, ClassificacaoIndicativa.QUATORZE_ANOS, 2025, "", "",
+                                                Genero.DRAMA, ClassificacaoIndicativa.QUATORZE_ANOS, 2025, "Capas/trintaheimer.jpg", "",
                                                 "Christopher Trintolan", 180),
                                 new Filme(
                                                 "TRINTA-F20", "Trintastelar",
@@ -166,7 +161,7 @@ public final class CatalogoDemonstracao {
                                 new Filme(
                                                 "TRINTA-F30", "O Auto da Trintadecida",
                                                 "João Grilo e Chicó aprontam trinta confusões pelo sertão até encararem o julgamento final.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "", "",
+                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "Capas/oautodatrintadecidade.jpg", "",
                                                 "Guel Trintaes", 104),
                                 new Filme(
                                                 "TRINTA-F31", "Trintacurau",
@@ -208,6 +203,11 @@ public final class CatalogoDemonstracao {
                                                 "Um jovem leão precisa superar o passado para assumir o trono da savana dos trinta reinos.",
                                                 Genero.ANIMACAO, ClassificacaoIndicativa.LIVRE, 2024, "", "",
                                                 "Roger Trintallers", 90),
+                                new Filme(
+                                                "TRINTA-F39", "Trinta de Neve e os Trinta Anões",
+                                                "Em um reino encantado, o herói mais justo do semestre precisa coordenar trinta anões para entregar o trabalho antes da maçã envenenada.",
+                                                Genero.COMEDIA, ClassificacaoIndicativa.LIVRE, 2025, "Capas/trintadeneveeostrintaanoes.jpg", "",
+                                                "Walt Trintney", 105),
                                 comTemporada(
                                                 criarSerieDemo(
                                                                 "TRINTA-S1", "Breaking Trinta",

@@ -130,7 +130,8 @@ public class ServicoAvaliacaoEFavoritos {
                 "A obra \"" + midia.getTitulo() + "\" já está na Minha Lista do perfil \"" + perfil.getNome() + "\"."
             );
         }
-        perfil.getMinhaListaFavoritos().add(midia);
+        // adaptado: Perfil agora encapsula favoritos com Set imutável
+        perfil.adicionarFavorito(midia);
     }
 
     public void removerDosFavoritos(Perfil perfil, Midia midia) {
@@ -138,6 +139,7 @@ public class ServicoAvaliacaoEFavoritos {
         if (perfil == null || midia == null) {
             return;
         }
-        perfil.getMinhaListaFavoritos().remove(midia);
+        // adaptado: Perfil agora encapsula favoritos com Set imutável
+        perfil.removerFavorito(midia);
     }
 }

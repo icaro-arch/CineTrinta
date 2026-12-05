@@ -5,7 +5,6 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -200,7 +199,7 @@ public class CartaoPoster extends JPanel {
         if (posterCarregado != null) {
             RenderizadorArteProcedural.desenharImagemPreenchida(g2, posterCarregado, x, y, largura, altura);
         } else {
-            RenderizadorArteProcedural.pintarArtePosterEmCache(g2, midia, x, y, largura, altura);
+            RenderizadorArteProcedural.desenharCapaPadrao(g2, x, y, largura, altura);
         }
 
         GradientPaint sombraInferior = new GradientPaint(
@@ -209,19 +208,6 @@ public class CartaoPoster extends JPanel {
         );
         g2.setPaint(sombraInferior);
         g2.fillRect(x, y + altura - 128, largura, 128);
-
-        String rotuloIdade = midia.getClassificacao() != null ? midia.getClassificacao().getRotulo() : "L";
-        int larguraSelo = Math.max(28, g2.getFontMetrics(TemaCineTrinta.FONTE_CARTAO_IDADE).stringWidth(rotuloIdade) + 12);
-        g2.setColor(new Color(14, 14, 18, 185));
-        g2.fillRoundRect(x + largura - larguraSelo - 10, y + 10, larguraSelo, 21, 6, 6);
-        g2.setColor(TemaCineTrinta.obterCorClassificacao(midia.getClassificacao()));
-        g2.setStroke(TemaCineTrinta.TRACO_1_2);
-        g2.drawRoundRect(x + largura - larguraSelo - 10, y + 10, larguraSelo, 21, 6, 6);
-        g2.setColor(TemaCineTrinta.TEXTO_BRANCO);
-        g2.setFont(TemaCineTrinta.FONTE_CARTAO_IDADE);
-        FontMetrics fmIdade = g2.getFontMetrics();
-        int idadeX = x + largura - larguraSelo - 10 + (larguraSelo - fmIdade.stringWidth(rotuloIdade)) / 2;
-        g2.drawString(rotuloIdade, idadeX, y + 24);
 
         boolean bloqueadoKids = perfil != null && !perfil.podeAcessarMidia(midia);
         if (bloqueadoKids) {

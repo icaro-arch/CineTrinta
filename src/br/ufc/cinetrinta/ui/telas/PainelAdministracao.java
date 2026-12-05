@@ -37,7 +37,6 @@ import br.ufc.cinetrinta.catalogo.Genero;
 import br.ufc.cinetrinta.catalogo.Midia;
 import br.ufc.cinetrinta.catalogo.RepositorioCatalogo;
 import br.ufc.cinetrinta.engajamento.GeradorRelatorios;
-import br.ufc.cinetrinta.exceptions.LimitePerfisExcedidoException;
 import br.ufc.cinetrinta.ui.componentes.AlertasInterface;
 import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
 import br.ufc.cinetrinta.ui.componentes.GerenciadorGradeResponsiva;
@@ -598,10 +597,10 @@ public class PainelAdministracao extends JPanel {
                 return;
             }
             try {
-                conta.alterarPlano(novoPlano);
+                conta.setPlano(novoPlano);
                 aoAlterarContas.run();
                 atualizarSecaoFinanceiraEContas();
-            } catch (LimitePerfisExcedidoException ex) {
+            } catch (IllegalStateException ex) {
                 atualizandoCombo[0] = true;
                 comboPlano.setSelectedItem(conta.getPlano());
                 atualizandoCombo[0] = false;
