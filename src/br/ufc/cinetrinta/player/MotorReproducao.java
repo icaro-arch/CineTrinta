@@ -23,8 +23,7 @@ public class MotorReproducao {
     private int indiceEpisodioAtual;
     private final List<PlayerListener> listeners = new ArrayList<>();
 
-    // A interface gráfica aciona o motor pela EDT do Swing, sem concorrência direta
-    // entre threads
+    // interface grafica aciona o motor pela edt do swing sem concorrencia
     public void adicionarListener(PlayerListener ouvinte) {
         if (ouvinte != null && !listeners.contains(ouvinte)) {
             listeners.add(ouvinte);
@@ -35,30 +34,31 @@ public class MotorReproducao {
         listeners.remove(ouvinte);
     }
 
-    // filme
+    // filme ou retomada automatica de serie
     public void iniciarReproducao(Perfil perfil, Midia midia) throws ClassificacaoIndicativaException {
-        iniciarReproducaoInterno(perfil, midia, -1, -1);
+        iniciarReproducaoInterno(perfil, midia, false, 0, 0);
     }
 
-    // serie
+    // episodio especifico de serie
     public void iniciarReproducao(Perfil perfil, Midia midia, int indiceTemporada, int indiceEpisodio)
             throws ClassificacaoIndicativaException {
-        iniciarReproducaoInterno(perfil, midia, Math.max(0, indiceTemporada), Math.max(0, indiceEpisodio));
+        iniciarReproducaoInterno(perfil, midia, true, indiceTemporada, indiceEpisodio);
     }
 
-    private void iniciarReproducaoInterno(Perfil perfil, Midia midia, int temporadaSolicitada, int episodioSolicitado)
+    private void iniciarReproducaoInterno(Perfil perfil, Midia midia, boolean episodioExplicito,
+            int temporadaSolicitada, int episodioSolicitado)
             throws ClassificacaoIndicativaException {
         if (perfil == null || midia == null) {
             throw new IllegalArgumentException("Perfil e mídia são obrigatórios para iniciar reprodução.");
         }
 
-        // Substituição automática da sessão anterior (salva progresso e encerra)
+        // encerra sessao anterior salvando progresso
         if (midiaEmReproducao != null
                 && (estadoAtual == EstadoPlayer.REPRODUZINDO || estadoAtual == EstadoPlayer.PAUSADO)) {
             parar();
         }
 
-        // Validação obrigatória da RN02
+        // validacao parental rn02
         if (!perfil.podeAcessarMidia(midia)) {
             int idade = midia.getClassificacao() != null ? midia.getClassificacao().getIdadeMinima() : 18;
             throw new ClassificacaoIndicativaException(
@@ -76,7 +76,7 @@ public class MotorReproducao {
         int minutosSalvos = perfil.getMinutosAssistidos(midia.getId());
 
         if (midia instanceof Serie serie && !serie.getTemporadas().isEmpty()) {
-            if (temporadaSolicitada >= 0 && episodioSolicitado >= 0) {
+            if (episodioExplicito) {
                 posicionarEpisodioSeguro(serie, temporadaSolicitada, episodioSolicitado);
                 int inicioEpisodioAcumulado = calcularMinutosAnteriores(serie, this.indiceTemporadaAtual,
                         this.indiceEpisodioAtual);
@@ -119,11 +119,7 @@ public class MotorReproducao {
         notificarEstado();
     }
 
-    /**
-     * Reinicia a reprodução da sessão atual (filme/documentário ou episódio atual)
-     * a partir do minuto 0,
-     * independentemente de a mídia já ter alcançado 100% no histórico do perfil.
-     */
+    // reinicia a sessao atual a partir do minuto 0
     public void reiniciarDoInicio() {
         if (midiaEmReproducao == null || perfilAtivo == null) {
             return;
@@ -135,22 +131,11 @@ public class MotorReproducao {
     }
 
     public void avancar(int minutos) {
-        if (midiaEmReproducao == null || estadoAtual == EstadoPlayer.PARADO) {
-            return;
-        }
-        int duracao = getDuracaoSessaoAtual();
-        this.minutoAtual = Math.min(duracao, Math.max(0, this.minutoAtual + Math.max(0, minutos)));
-        salvarProgressoNoPerfil();
-        notificarProgresso();
+        definirMinutoAtual(this.minutoAtual + Math.max(0, minutos));
     }
 
     public void retroceder(int minutos) {
-        if (midiaEmReproducao == null || estadoAtual == EstadoPlayer.PARADO) {
-            return;
-        }
-        this.minutoAtual = Math.max(0, this.minutoAtual - Math.max(0, minutos));
-        salvarProgressoNoPerfil();
-        notificarProgresso();
+        definirMinutoAtual(this.minutoAtual - Math.max(0, minutos));
     }
 
     public void definirMinutoAtual(int minuto) {
@@ -198,7 +183,10 @@ public class MotorReproducao {
         this.estadoAtual = EstadoPlayer.FINALIZADO;
         notificarEstado();
 
-        if (midiaEmReproducao instanceof Serie serie && avancarParaProximoEpisodio(serie)) {
+        int[] proximo = obterIndicesProximoEpisodio();
+        if (proximo != null) {
+            this.indiceTemporadaAtual = proximo[0];
+            this.indiceEpisodioAtual = proximo[1];
             this.minutoAtual = 0;
             this.estadoAtual = EstadoPlayer.REPRODUZINDO;
             Episodio novoEp = getEpisodioAtual();
@@ -297,16 +285,6 @@ public class MotorReproducao {
         return soma;
     }
 
-    private boolean avancarParaProximoEpisodio(Serie serie) {
-        int[] proximo = encontrarProximoEpisodio(serie);
-        if (proximo == null) {
-            return false;
-        }
-        indiceTemporadaAtual = proximo[0];
-        indiceEpisodioAtual = proximo[1];
-        return true;
-    }
-
     public boolean temProximoEpisodio() {
         return obterIndicesProximoEpisodio() != null;
     }
@@ -315,10 +293,6 @@ public class MotorReproducao {
         if (!(midiaEmReproducao instanceof Serie serie)) {
             return null;
         }
-        return encontrarProximoEpisodio(serie);
-    }
-
-    private int[] encontrarProximoEpisodio(Serie serie) {
         List<Temporada> temporadas = serie.getTemporadas();
         if (temporadas.isEmpty() || indiceTemporadaAtual < 0 || indiceTemporadaAtual >= temporadas.size()) {
             return null;
@@ -326,8 +300,7 @@ public class MotorReproducao {
         if (indiceEpisodioAtual + 1 < temporadas.get(indiceTemporadaAtual).getEpisodios().size()) {
             return new int[] { indiceTemporadaAtual, indiceEpisodioAtual + 1 };
         }
-        for (int proximaTemporada = indiceTemporadaAtual + 1; proximaTemporada < temporadas
-                .size(); proximaTemporada++) {
+        for (int proximaTemporada = indiceTemporadaAtual + 1; proximaTemporada < temporadas.size(); proximaTemporada++) {
             if (!temporadas.get(proximaTemporada).getEpisodios().isEmpty()) {
                 return new int[] { proximaTemporada, 0 };
             }
@@ -369,29 +342,34 @@ public class MotorReproducao {
         return Math.max(1, midiaEmReproducao.getDuracaoTotalMinutos());
     }
 
+    public String getRotuloEpisodioAtual() {
+        Episodio ep = getEpisodioAtual();
+        if (ep == null) {
+            return "";
+        }
+        return formatarNomeEpisodio(getTemporadaAtual(), ep);
+    }
+
     private String formatarNomeEpisodio(Temporada temp, Episodio ep) {
         int numeroTemp = temp != null ? temp.getNumeroTemporada() : (indiceTemporadaAtual + 1);
         return "T" + numeroTemp + ":E" + ep.getNumeroEpisodio() + " - " + ep.getTitulo();
     }
 
     private void notificarEstado() {
-        List<PlayerListener> copiaOuvintes = new ArrayList<>(listeners);
-        for (PlayerListener ouvinte : copiaOuvintes) {
+        for (PlayerListener ouvinte : listeners) {
             ouvinte.onEstadoAlterado(estadoAtual, midiaEmReproducao);
         }
     }
 
     private void notificarProgresso() {
         int duracao = getDuracaoSessaoAtual();
-        List<PlayerListener> copiaOuvintes = new ArrayList<>(listeners);
-        for (PlayerListener ouvinte : copiaOuvintes) {
+        for (PlayerListener ouvinte : listeners) {
             ouvinte.onProgressoAtualizado(minutoAtual, duracao);
         }
     }
 
     private void notificarEpisodioAvancado(String nomeProximo) {
-        List<PlayerListener> copiaOuvintes = new ArrayList<>(listeners);
-        for (PlayerListener ouvinte : copiaOuvintes) {
+        for (PlayerListener ouvinte : listeners) {
             ouvinte.onEpisodioAvancado(nomeProximo);
         }
     }

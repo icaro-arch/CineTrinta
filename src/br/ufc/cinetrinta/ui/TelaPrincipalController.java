@@ -6,7 +6,6 @@ import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
-import java.util.Objects;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import br.ufc.cinetrinta.catalogo.Midia;
@@ -33,7 +32,7 @@ import br.ufc.cinetrinta.usuarios.GerenciadorUsuarios;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
 // controlador principal da interface grafica
-// orquestra abertura -> autenticacaoo -> perfis -> catalogo -> reprodutor / administracao
+// orquestra abertura -> autenticacao -> perfis -> catalogo -> reprodutor / administracao
 public class TelaPrincipalController extends JFrame {
 
     private static final String CARTAO_ABERTURA = "ABERTURA";
@@ -75,14 +74,14 @@ public class TelaPrincipalController extends JFrame {
         String diretorioDados,
         MotorReproducao motorReproducao
     ) {
-        this.repositorioCatalogo = Objects.requireNonNull(repositorioCatalogo);
-        this.gerenciadorUsuarios = Objects.requireNonNull(gerenciadorUsuarios);
-        this.servicoEngajamento = Objects.requireNonNull(servicoEngajamento);
-        this.geradorRelatorios = Objects.requireNonNull(geradorRelatorios);
-        this.persistenciaService = Objects.requireNonNull(persistenciaService);
+        this.repositorioCatalogo = repositorioCatalogo;
+        this.gerenciadorUsuarios = gerenciadorUsuarios;
+        this.servicoEngajamento = servicoEngajamento;
+        this.geradorRelatorios = geradorRelatorios;
+        this.persistenciaService = persistenciaService;
         // caso nulo assume a pasta dados como padrao
         this.diretorioDados = diretorioDados != null ? diretorioDados : "dados";
-        this.motorReproducao = Objects.requireNonNull(motorReproducao);
+        this.motorReproducao = motorReproducao;
 
         setTitle("CineTrinta - Streaming e Gestão Audiovisual");
         // nao fecha bruscamente ao clicar no X
@@ -132,22 +131,14 @@ public class TelaPrincipalController extends JFrame {
                 painelCatalogo.aoAtivar(perfil); // carrega daquele perfil logado
                 cartoesPrincipais.show(conteinerPrincipal, CARTAO_CATALOGO);
             },
-            () -> { // runnable chamado pelo botao sair do perfil
-                this.contaLogada = null;
-                this.perfilAtivo = null;
-                painelAutenticacao.limparCampos();
-                cartoesPrincipais.show(conteinerPrincipal, CARTAO_AUTENTICACAO);
-            },
+            this::deslogarParaAutenticacao,
             () -> abrirModoAdministracao(CARTAO_PERFIS), // anota que veio da selecao de perfis em um runnable
             contaExcluida -> {
                 if (contaExcluida != null) {
                     gerenciadorUsuarios.removerConta(contaExcluida.getEmail());
                 }
-                this.contaLogada = null;
-                this.perfilAtivo = null;
                 salvarDadosSilenciosamente();
-                painelAutenticacao.limparCampos();
-                cartoesPrincipais.show(conteinerPrincipal, CARTAO_AUTENTICACAO);
+                deslogarParaAutenticacao();
             },
             this::salvarDadosSilenciosamente
         );
@@ -204,6 +195,13 @@ public class TelaPrincipalController extends JFrame {
         conteinerPrincipal.add(painelSelecaoPerfil, CARTAO_PERFIS);
         conteinerPrincipal.add(painelCatalogo, CARTAO_CATALOGO);
         conteinerPrincipal.add(painelAdministracao, CARTAO_ADMINISTRACAO);
+    }
+
+    private void deslogarParaAutenticacao() {
+        this.contaLogada = null;
+        this.perfilAtivo = null;
+        painelAutenticacao.limparCampos();
+        cartoesPrincipais.show(conteinerPrincipal, CARTAO_AUTENTICACAO);
     }
 
     private void abrirModoAdministracao(String cartaoOrigem) {
@@ -271,21 +269,20 @@ public class TelaPrincipalController extends JFrame {
         salvarDadosSilenciosamente();
     }
 
-    private void salvarDadosSilenciosamente() {
+    private boolean salvarDadosSilenciosamente() {
         try {
             salvarSistema();
+            return true;
         } catch (IOException ex) {
             AlertasInterface.exibirErro(this, "Erro ao Salvar", "Não foi possível salvar os arquivos: " + ex.getMessage());
+            return false;
         }
     }
 
     // botao salvar do painel admin
     private void salvarDadosComRetorno() {
-        try {
-            salvarSistema();
+        if (salvarDadosSilenciosamente()) {
             AlertasInterface.exibirInformacao(this, "Dados Salvos", "Dados salvos com sucesso em \"" + diretorioDados + "\".");
-        } catch (IOException ex) {
-            AlertasInterface.exibirErro(this, "Erro ao Salvar", "Não foi possível salvar os arquivos: " + ex.getMessage());
         }
     }
 
@@ -305,23 +302,15 @@ public class TelaPrincipalController extends JFrame {
         if (motorReproducao.getEstadoAtual() != EstadoPlayer.PARADO) {
             motorReproducao.parar();
         }
-        try {
-            salvarSistema();
-        } catch (IOException ex) {
-            AlertasInterface.exibirErro(this, "Erro ao Salvar", "Falha ao gravar dados no encerramento: " + ex.getMessage());
-        }
+        salvarDadosSilenciosamente();
         dispose();
         System.exit(0);
     }
 
     @Override
-    public void dispose() { // para o teste funcionar, ja que ele chama dispose() para fechar
-        if (painelAbertura != null) {
-            painelAbertura.pararAnimacao();
-        }
-        if (painelCatalogo != null) {
-            painelCatalogo.pararTemporizadores();
-        }
+    public void dispose() { // interrompe animacoes e timers ao fechar a janela
+        painelAbertura.pararAnimacao();
+        painelCatalogo.pararTemporizadores();
         super.dispose();
     }
 }

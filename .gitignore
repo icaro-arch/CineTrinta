@@ -1,4 +1,4 @@
-# Compilados Java e arquivos temporários de build
+# compilados java e arquivos temporarios de build
 *.class
 *.log
 bin/
@@ -9,13 +9,13 @@ build/
 sources.txt
 sources-test.txt
 
-# Runtime extraído automaticamente do VLC portátil e dados locais
+# runtime extraido automaticamente do vlc portatil e dados locais
 lib/.vlc-runtime/
 dados/
 dados_teste/
 *.tmp
 
-# IDEs
+# ides
 .idea/
 *.iml
 .vscode/
@@ -23,16 +23,16 @@ dados_teste/
 .classpath
 .settings/
 
-# Sistema Operacional
+# sistema operacional
 .DS_Store
 Thumbs.db
 
-# Testes e scripts locais
+# testes e scripts locais
 test/
 *.bat
 *.sh
 
-# Capas personalizadas locais (mantem apenas o fallback padrao no repositorio)
+# capas personalizadas locais (mantem apenas o fallback padrao no repositorio)
 Capas/*
 !Capas/capa_padrao.png
 !Capas/capa_padrao_backdrop.png

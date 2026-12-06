@@ -47,9 +47,7 @@ import br.ufc.cinetrinta.usuarios.ContaAssinante;
 import br.ufc.cinetrinta.usuarios.GerenciadorUsuarios;
 import br.ufc.cinetrinta.usuarios.TipoPlano;
 
-/**
- * Painel administrativo com CRUD do catálogo (RF01), relatórios (RF03) e controle de contas.
- */
+// painel administrativo com crud do catalogo, relatorios e contas
 public class PainelAdministracao extends JPanel {
     private static final Locale PORTUGUES_BR = Locale.forLanguageTag("pt-BR");
 

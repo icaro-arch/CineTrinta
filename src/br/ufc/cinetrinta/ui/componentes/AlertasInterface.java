@@ -29,9 +29,7 @@ import br.ufc.cinetrinta.exceptions.FavoritoDuplicadoException;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Diálogos modais padronizados com o tema escuro do CineTrinta e seletor nativo de arquivos.
- */
+// dialogos modais e seletor de arquivos da interface
 public final class AlertasInterface {
 
     private AlertasInterface() {
@@ -45,9 +43,7 @@ public final class AlertasInterface {
         exibirDialogo(proprietario, titulo, mensagem, TemaCineTrinta.VERDE_DESTAQUE);
     }
 
-    /**
-     * Alterna uma mídia na lista de favoritos do perfil sem duplicar a lógica entre controlador e modais.
-     */
+    // alterna midia na lista de favoritos do perfil
     public static boolean alternarFavorito(Window proprietario, Perfil perfil, Midia midia, ServicoAvaliacaoEFavoritos engajamento) {
         if (perfil == null || midia == null || engajamento == null) {
             return false;
@@ -64,9 +60,7 @@ public final class AlertasInterface {
         return perfil.getMinhaListaFavoritos().contains(midia);
     }
 
-    /**
-     * Abre o seletor de arquivos nativo do sistema operacional ({@link FileDialog}) com filtro de extensões.
-     */
+    // abre o seletor de arquivos nativo do sistema com filtro de extensoes
     public static File escolherArquivoLocal(Window proprietario, String titulo, String caminhoInicial, String... extensoes) {
         FileDialog seletor;
         if (proprietario instanceof Dialog dialogo) {

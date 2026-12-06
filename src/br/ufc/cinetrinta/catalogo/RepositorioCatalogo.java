@@ -13,7 +13,7 @@ public class RepositorioCatalogo {
 
     private final List<Midia> acervo = new ArrayList<>();
 
-    public synchronized void cadastrarMidia(Midia midia) {
+    public void cadastrarMidia(Midia midia) {
 
         if (midia == null || midia.getId() == null || midia.getId().isBlank()) {
             return;
@@ -25,7 +25,7 @@ public class RepositorioCatalogo {
         }
     }
 
-    public synchronized Midia buscarPorId(String id) {
+    public Midia buscarPorId(String id) {
         if (id == null) {
             return null;
         }
@@ -42,7 +42,7 @@ public class RepositorioCatalogo {
         return null;
     }
 
-    public synchronized boolean atualizarMidia(String id, Midia novosDados) {
+    public boolean atualizarMidia(String id, Midia novosDados) {
         if (id == null || novosDados == null) {
             return false;
         }
@@ -65,7 +65,7 @@ public class RepositorioCatalogo {
         return false;
     }
 
-    public synchronized boolean removerMidia(String id) {
+    public boolean removerMidia(String id) {
 
         Midia midia = buscarPorId(id);
 
@@ -76,7 +76,7 @@ public class RepositorioCatalogo {
         }
     }
 
-    public synchronized List<Midia> buscarPorTitulo(String termoBusca) {
+    public List<Midia> buscarPorTitulo(String termoBusca) {
         if (termoBusca == null || termoBusca.isBlank()) {
             return listarTodas();
         }
@@ -94,7 +94,7 @@ public class RepositorioCatalogo {
         return resultados;
     }
 
-    public synchronized List<Midia> filtrarPorGenero(Genero genero) {
+    public List<Midia> filtrarPorGenero(Genero genero) {
 
         List<Midia> resultados = new ArrayList<>();
 
@@ -112,7 +112,7 @@ public class RepositorioCatalogo {
         return resultados;
     }
 
-    public synchronized List<Midia> filtrarPorAno(int ano) {
+    public List<Midia> filtrarPorAno(int ano) {
 
         List<Midia> resultados = new ArrayList<>();
 
@@ -125,7 +125,7 @@ public class RepositorioCatalogo {
         return resultados;
     }
 
-    public synchronized List<Midia> listarTodas() {
+    public List<Midia> listarTodas() {
 
         // Retorna uma cópia da lista para proteger o acervo original.
         return new ArrayList<>(acervo);

@@ -39,9 +39,7 @@ import br.ufc.cinetrinta.catalogo.Serie;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Banner rotativo em destaque na vitrine do catálogo.
- */
+// banner rotativo em destaque na vitrine do catalogo
 public class PainelDestaque extends JPanel {
 
     private static final double DURACAO_SLIDE_SEG = 8.0;
@@ -379,17 +377,17 @@ public class PainelDestaque extends JPanel {
         g2.setColor(TemaCineTrinta.FUNDO_ESCURO);
         g2.fillRect(0, 0, largura, altura);
 
-        BufferedImage backdropLocal = RenderizadorArteProcedural.carregarBackdropLocal(item);
+        BufferedImage backdropLocal = CarregadorImagens.carregarBackdropLocal(item);
         if (backdropLocal != null) {
-            RenderizadorArteProcedural.desenharImagemPreenchida(g2, backdropLocal, 0, 0, largura, altura);
+            CarregadorImagens.desenharImagemPreenchida(g2, backdropLocal, 0, 0, largura, altura);
         } else {
-            BufferedImage posterLocal = RenderizadorArteProcedural.carregarImagemLocal(item.getCaminhoPoster());
+            BufferedImage posterLocal = CarregadorImagens.carregarImagemLocal(item.getCaminhoPoster());
             if (posterLocal != null) {
                 int altDesenho = Math.max(100, altura - 24);
                 int largDesenho = Math.min(largura / 2, Math.max(160, Math.round(altDesenho * (posterLocal.getWidth() / (float) Math.max(1, posterLocal.getHeight())))));
-                RenderizadorArteProcedural.desenharImagemPreenchida(g2, posterLocal, largura - largDesenho - 36, 12, largDesenho, altDesenho);
+                CarregadorImagens.desenharImagemPreenchida(g2, posterLocal, largura - largDesenho - 36, 12, largDesenho, altDesenho);
             } else {
-                RenderizadorArteProcedural.desenharBackdropPadrao(g2, 0, 0, largura, altura);
+                CarregadorImagens.desenharBackdropPadrao(g2, 0, 0, largura, altura);
             }
         }
 

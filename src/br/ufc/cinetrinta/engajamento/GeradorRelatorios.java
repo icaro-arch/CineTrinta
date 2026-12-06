@@ -84,7 +84,7 @@ public class GeradorRelatorios {
      * Calcula os totais financeiros e a contagem por plano
      */
 
-    // ResumoFinanceiro serve pra armazenar multiplas informações informações sem precisar criar uma classe so pra isso (record)
+    // ResumoFinanceiro serve pra armazenar multiplas informações sem precisar criar uma classe so pra isso (record)
 
     public record ResumoFinanceiro(int totalContas, double faturamentoTotal,
                                    Map<TipoPlano, Integer> contasPorPlano) {

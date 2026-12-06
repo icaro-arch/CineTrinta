@@ -39,7 +39,7 @@ import br.ufc.cinetrinta.exceptions.LimitePerfisExcedidoException;
 import br.ufc.cinetrinta.ui.componentes.AlertasInterface;
 import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
 import br.ufc.cinetrinta.ui.componentes.GerenciadorLayoutQuebra;
-import br.ufc.cinetrinta.ui.componentes.RenderizadorArteProcedural;
+import br.ufc.cinetrinta.ui.componentes.CarregadorImagens;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta.PainelRolavel;
 import br.ufc.cinetrinta.usuarios.ContaAssinante;
@@ -48,9 +48,7 @@ import br.ufc.cinetrinta.usuarios.PerfilAdulto;
 import br.ufc.cinetrinta.usuarios.PerfilInfantil;
 import br.ufc.cinetrinta.usuarios.TipoPlano;
 
-/**
- * Tela 2: Seleção, Criação (RN01) e Remoção de Perfis da Conta Assinante.
- */
+// tela de selecao, criacao e remocao de perfis da conta
 public class PainelSelecaoPerfil extends JPanel {
 
     private ContaAssinante contaAtiva;
@@ -570,7 +568,7 @@ public class PainelSelecaoPerfil extends JPanel {
                 }
             }
 
-            RenderizadorArteProcedural.pintarAvatarPerfil(g2, perfil, espaco, deslocamentoY, tamanho, tamanho, 18);
+            CarregadorImagens.pintarAvatarPerfil(g2, perfil, espaco, deslocamentoY, tamanho, tamanho, 18);
 
             if (perfil.isInfantil()) {
                 g2.setColor(TemaCineTrinta.CIANO_INFANTIL);

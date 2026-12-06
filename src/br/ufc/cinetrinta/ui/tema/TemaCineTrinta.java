@@ -45,14 +45,11 @@ import javax.swing.plaf.basic.ComboPopup;
 import br.ufc.cinetrinta.catalogo.ClassificacaoIndicativa;
 import br.ufc.cinetrinta.catalogo.Documentario;
 import br.ufc.cinetrinta.catalogo.Filme;
-import br.ufc.cinetrinta.catalogo.Genero;
 import br.ufc.cinetrinta.catalogo.Midia;
 import br.ufc.cinetrinta.catalogo.Serie;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Paleta de cores, fontes e helpers visuais usados nas telas do CineTrinta.
- */
+// paleta de cores, fontes e helpers visuais do sistema
 public final class TemaCineTrinta {
 
     public static final Color FUNDO_ESCURO = new Color(16, 16, 20);
@@ -98,19 +95,6 @@ public final class TemaCineTrinta {
     private static final Color FUNDO_CAMPO = new Color(14, 14, 19);
     private static final Color BORDA_CAMPO = new Color(56, 58, 72);
 
-    private static final Color[][] PARES_PALETA = {
-        {new Color(175, 24, 38), new Color(28, 12, 22)},
-        {new Color(24, 86, 170), new Color(10, 22, 52)},
-        {new Color(142, 34, 148), new Color(32, 10, 44)},
-        {new Color(205, 92, 18), new Color(48, 20, 8)},
-        {new Color(22, 132, 92), new Color(10, 36, 26)},
-        {new Color(156, 118, 24), new Color(38, 28, 10)},
-        {new Color(215, 28, 104), new Color(36, 10, 26)},
-        {new Color(38, 52, 78), new Color(10, 12, 20)},
-        {new Color(26, 138, 138), new Color(10, 34, 42)},
-        {new Color(126, 62, 158), new Color(30, 15, 42)}
-    };
-
     private static final Color[][] PALETAS_PERFIL = {
         {new Color(229, 9, 20), new Color(138, 12, 24)},
         {new Color(24, 120, 215), new Color(14, 58, 125)},
@@ -122,9 +106,7 @@ public final class TemaCineTrinta {
     private TemaCineTrinta() {
     }
 
-    /**
-     * Painel rolável que acompanha automaticamente a largura da área visível.
-     */
+    // painel rolavel que acompanha a largura visivel
     public static class PainelRolavel extends JPanel implements Scrollable {
         @Override
         public Dimension getPreferredScrollableViewportSize() {
@@ -581,34 +563,6 @@ public final class TemaCineTrinta {
             return String.format(Locale.US, "★ %.1f", midia.getMediaAvaliacoes());
         }
         return midia.getAnoLancamento() + " • " + obterRotuloDuracaoMidia(midia);
-    }
-
-    public static Color obterCorPrimaria(Midia midia) {
-        if (midia == null) {
-            return PARES_PALETA[0][0];
-        }
-        int indice = Math.abs((midia.getId() + "|" + midia.getGenero().name()).hashCode()) % PARES_PALETA.length;
-        if (midia.getGenero() == Genero.TERROR) {
-            return PARES_PALETA[0][0];
-        }
-        if (midia.getGenero() == Genero.DOCUMENTARIO) {
-            return new Color(34, 128, 152);
-        }
-        return PARES_PALETA[indice][0];
-    }
-
-    public static Color obterCorSecundaria(Midia midia) {
-        if (midia == null) {
-            return PARES_PALETA[0][1];
-        }
-        int indice = Math.abs((midia.getId() + "|" + midia.getGenero().name()).hashCode()) % PARES_PALETA.length;
-        if (midia.getGenero() == Genero.TERROR) {
-            return PARES_PALETA[0][1];
-        }
-        if (midia.getGenero() == Genero.DOCUMENTARIO) {
-            return new Color(12, 30, 42);
-        }
-        return PARES_PALETA[indice][1];
     }
 
     public static Color obterCorPrimariaPerfil(Perfil perfil) {

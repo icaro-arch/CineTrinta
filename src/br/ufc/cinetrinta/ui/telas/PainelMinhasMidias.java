@@ -29,9 +29,7 @@ import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Painel dedicado à área pessoal "Minhas Mídias" (Continuar Assistindo, Favoritos e Histórico).
- */
+// painel da area pessoal minhas midias (continuar assistindo, favoritos e historico)
 class PainelMinhasMidias extends JPanel {
 
     private final ServicoAvaliacaoEFavoritos servicoEngajamento;
@@ -125,7 +123,7 @@ class PainelMinhasMidias extends JPanel {
         List<Midia> consumidos = new ArrayList<>();
         for (Midia midia : todosItens) {
             int assistido = perfil.getMinutosAssistidos(midia.getId());
-            Avaliacao avPerfil = encontrarAvaliacaoPerfil(perfil.getNome(), midia.getId());
+            Avaliacao avPerfil = servicoEngajamento.buscarAvaliacaoDoPerfil(midia.getId(), perfil.getNome());
             if (assistido > 0 || avPerfil != null) {
                 consumidos.add(midia);
             }
@@ -164,7 +162,7 @@ class PainelMinhasMidias extends JPanel {
         boolean concluido = midia.getDuracaoTotalMinutos() > 0 && assistido >= durTotal;
         boolean rn03Liberado = midia.getDuracaoTotalMinutos() > 0 && assistido * 5 >= durTotal;
         int faltaMin = Math.max(0, (int) Math.ceil(durTotal * 0.20) - assistido);
-        Avaliacao avaliacao = encontrarAvaliacaoPerfil(perfil.getNome(), midia.getId());
+        Avaliacao avaliacao = servicoEngajamento.buscarAvaliacaoDoPerfil(midia.getId(), perfil.getNome());
 
         JPanel infoEsquerda = new JPanel(new GridLayout(3, 1, 0, 3));
         infoEsquerda.setOpaque(false);
@@ -230,11 +228,6 @@ class PainelMinhasMidias extends JPanel {
         linha.add(infoEsquerda, BorderLayout.CENTER);
         linha.add(botoesDireita, BorderLayout.EAST);
         return linha;
-    }
-
-    // adaptado: consulta centralizada no serviço de engajamento (avaliação única por perfil e mídia)
-    private Avaliacao encontrarAvaliacaoPerfil(String nomePerfil, String idMidia) {
-        return servicoEngajamento.buscarAvaliacaoDoPerfil(idMidia, nomePerfil);
     }
 
     private static JPanel criarDicaSecao(String titulo, String subtitulo) {

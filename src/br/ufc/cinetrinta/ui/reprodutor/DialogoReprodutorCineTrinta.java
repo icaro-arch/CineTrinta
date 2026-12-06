@@ -1,11 +1,12 @@
 // Responsável pelo código e apresentação: Paulo Ícaro Matias Franco (RF05 / RF06)
 package br.ufc.cinetrinta.ui.reprodutor;
 
-import java.awt.AWTEvent;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Cursor;
+import java.awt.Desktop;
 import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -14,9 +15,7 @@ import java.awt.GraphicsEnvironment;
 import java.awt.GridLayout;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.Toolkit;
 import java.awt.Window;
-import java.awt.event.AWTEventListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -24,7 +23,9 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Locale;
 import javax.swing.AbstractAction;
@@ -49,6 +50,7 @@ import br.ufc.cinetrinta.catalogo.Temporada;
 import br.ufc.cinetrinta.player.EstadoPlayer;
 import br.ufc.cinetrinta.player.MotorReproducao;
 import br.ufc.cinetrinta.player.PlayerListener;
+import br.ufc.cinetrinta.ui.componentes.AlertasInterface;
 import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
 import br.ufc.cinetrinta.ui.reprodutor.ComponentesHudReprodutor.BarraLinhaTempo;
 import br.ufc.cinetrinta.ui.reprodutor.ComponentesHudReprodutor.BotaoControleReprodutor;
@@ -57,10 +59,7 @@ import br.ufc.cinetrinta.ui.reprodutor.ComponentesHudReprodutor.TelaCinemaAmbien
 import br.ufc.cinetrinta.ui.reprodutor.ComponentesHudReprodutor.TipoIconeHud;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 
-/**
- * Reprodutor integrado Swing ligado ao MotorReproducao (RF06),
- * com VLC portátil embutido, HUD clicável e controles agrupados na barra inferior.
- */
+// reprodutor swing integrado ao motor de reproducao com vlc portatil embutido
 public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListener {
 
     private static final double[] VELOCIDADES_DISPONIVEIS = {0.75, 1.0, 1.25, 1.5, 2.0};
@@ -83,7 +82,6 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
     private final BotaoControleReprodutor botaoEpisodios = new BotaoControleReprodutor(TipoIconeHud.EPISODIOS, 36);
 
     private final Timer temporizadorAtualizacao;
-    private final AWTEventListener ouvinteGlobalMouse;
     private Path arquivoLocalAtual;
     private MotorVlcEmbutido motorVlc;
     private boolean reproducaoEmbutidaAtiva = false;
@@ -110,23 +108,7 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
         construirHud();
         setContentPane(telaCinema);
 
-        this.ouvinteGlobalMouse = evento -> {
-            if (!(evento instanceof MouseEvent eventoMouse)) {
-                return;
-            }
-            int idEvento = eventoMouse.getID();
-            if (idEvento != MouseEvent.MOUSE_MOVED && idEvento != MouseEvent.MOUSE_DRAGGED && idEvento != MouseEvent.MOUSE_PRESSED) {
-                return;
-            }
-            if (eventoMouse.getSource() instanceof Component componente && SwingUtilities.isDescendingFrom(componente, DialogoReprodutorCineTrinta.this)) {
-                revelarHud();
-            }
-        };
-        Toolkit.getDefaultToolkit().addAWTEventListener(
-            ouvinteGlobalMouse,
-            AWTEvent.MOUSE_MOTION_EVENT_MASK | AWTEvent.MOUSE_EVENT_MASK
-        );
-
+        registrarAtividadeMouse(telaCinema);
         instalarInteracoes();
         motor.adicionarListener(this);
         carregarFonteMidiaAtual();
@@ -177,7 +159,7 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
                     }
                     motor.pausar();
                 }
-                AuxiliarArquivoMidia.abrirNoReprodutorDoSistema(this, arquivoLocalAtual);
+                abrirArquivoNoSistema(arquivoLocalAtual);
             }
         });
 
@@ -317,26 +299,46 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
         }
     }
 
+    private void registrarAtividadeMouse(Component componente) {
+        MouseAdapter detector = new MouseAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent evento) {
+                revelarHud();
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent evento) {
+                revelarHud();
+            }
+
+            @Override
+            public void mousePressed(MouseEvent evento) {
+                revelarHud();
+            }
+        };
+        componente.addMouseMotionListener(detector);
+        componente.addMouseListener(detector);
+        if (componente instanceof Container conteiner) {
+            for (Component filho : conteiner.getComponents()) {
+                registrarAtividadeMouse(filho);
+            }
+        }
+    }
+
     private void carregarFonteMidiaAtual() {
         Midia midia = motor.getMidiaEmReproducao();
         if (midia == null) {
             return;
         }
         Episodio ep = motor.getEpisodioAtual();
-        Temporada temp = motor.getTemporadaAtual();
         rotuloTitulo.setText(midia.getTitulo());
-        String subtitulo = "";
-        if (ep != null) {
-            int numeroTemp = temp != null ? temp.getNumeroTemporada() : (motor.getIndiceTemporadaAtual() + 1);
-            subtitulo = "T" + numeroTemp + ":E" + ep.getNumeroEpisodio() + " - " + ep.getTitulo();
-        }
-        rotuloEpisodio.setText(subtitulo);
+        rotuloEpisodio.setText(motor.getRotuloEpisodioAtual());
         botaoEpisodios.setVisible(midia instanceof Serie);
 
         String caminhoBruto = (ep != null && ep.getCaminhoMidia() != null && !ep.getCaminhoMidia().isBlank())
             ? ep.getCaminhoMidia()
             : midia.getCaminhoMidia();
-        arquivoLocalAtual = AuxiliarArquivoMidia.resolverArquivoLocalExistente(caminhoBruto);
+        arquivoLocalAtual = resolverArquivoLocal(caminhoBruto);
         telaCinema.definirQuadroVideo(null);
         reproducaoEmbutidaAtiva = false;
 
@@ -369,6 +371,39 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
 
         telaCinema.definirContexto(midia, construirDicaLocal(), motor.getEstadoAtual() == EstadoPlayer.REPRODUZINDO);
         sincronizarIconeBotaoPlay();
+    }
+
+    private Path resolverArquivoLocal(String caminhoTexto) {
+        if (caminhoTexto == null || caminhoTexto.isBlank()) {
+            return null;
+        }
+        String limpo = caminhoTexto.trim();
+        String minusculo = limpo.toLowerCase(Locale.ROOT);
+        if (minusculo.startsWith("http://") || minusculo.startsWith("https://")) {
+            return null;
+        }
+        try {
+            Path caminho = Paths.get(limpo);
+            return Files.isRegularFile(caminho) ? caminho : null;
+        } catch (InvalidPathException ignorado) {
+            return null;
+        }
+    }
+
+    private void abrirArquivoNoSistema(Path arquivo) {
+        if (arquivo == null || !Files.exists(arquivo)) {
+            AlertasInterface.exibirErro(this, "Arquivo não encontrado", "O arquivo de mídia local não existe mais no disco.");
+            return;
+        }
+        try {
+            if (Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().open(arquivo.toFile());
+            } else {
+                AlertasInterface.exibirErro(this, "Player do Sistema", "Abertura automática pelo sistema operacional não suportada.");
+            }
+        } catch (Exception ex) {
+            AlertasInterface.exibirErro(this, "Erro ao Abrir Vídeo", "Não foi possível abrir o arquivo:\n" + ex.getMessage());
+        }
     }
 
     private String construirDicaLocal() {
@@ -422,8 +457,8 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
                 }
             }
 
-            double fracao = totalSeg > 0 ? Math.max(0.0, Math.min(1.0, segundosSimulados / totalSeg)) : 0.0;
-            int minutoAlvo = Math.max(0, Math.min(motor.getDuracaoSessaoAtual(), (int) Math.round(fracao * motor.getDuracaoSessaoAtual())));
+            double fracao = segundosSimulados / totalSeg;
+            int minutoAlvo = (int) Math.round(fracao * motor.getDuracaoSessaoAtual());
             if (estado == EstadoPlayer.REPRODUZINDO && minutoAlvo != motor.getMinutoAtual()) {
                 motor.definirMinutoAtual(minutoAlvo);
             }
@@ -625,7 +660,6 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
     @Override
     public void dispose() {
         temporizadorAtualizacao.stop();
-        Toolkit.getDefaultToolkit().removeAWTEventListener(ouvinteGlobalMouse);
         motor.removerListener(this);
         if (motorVlc != null) {
             motorVlc.liberar();
@@ -642,10 +676,6 @@ public class DialogoReprodutorCineTrinta extends JDialog implements PlayerListen
                 revelarHud();
             }
         });
-    }
-
-    @Override
-    public void onProgressoAtualizado(int minutoAtual, int duracaoTotal) {
     }
 
     @Override

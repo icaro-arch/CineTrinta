@@ -57,10 +57,7 @@ import br.ufc.cinetrinta.usuarios.ContaAssinante;
 import br.ufc.cinetrinta.usuarios.GerenciadorUsuarios;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Painel esquerdo do modo administrador responsável pelo CRUD do catálogo
- * (RF01).
- */
+// painel do modo administrador para crud do catalogo
 final class PainelCrudCatalogoAdmin extends JPanel {
     private final RepositorioCatalogo repositorio;
     private final GerenciadorUsuarios gerenciadorUsuarios;

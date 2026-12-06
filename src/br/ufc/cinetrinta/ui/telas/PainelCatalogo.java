@@ -29,9 +29,7 @@ import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta.PainelRolavel;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Tela 3: Vitrine Principal do Catálogo coordenando navegação, busca, carrosséis e área "Minhas Mídias".
- */
+// vitrine principal do catalogo com navegacao, busca e carrosseis
 public class PainelCatalogo extends JPanel {
 
     private final RepositorioCatalogo repositorio;
@@ -121,42 +119,30 @@ public class PainelCatalogo extends JPanel {
     }
 
     public void aoAtivar(Perfil perfil) {
-        if (barraNavegacao != null) {
-            barraNavegacao.definirPerfil(perfil);
-        }
+        barraNavegacao.definirPerfil(perfil);
         this.destaquesAtivos = selecionarDestaques();
-        if (painelDestaque != null) {
-            painelDestaque.definirItensDestaque(destaquesAtivos);
-            painelDestaque.sincronizarBotoesSlideAtual();
-        }
+        painelDestaque.definirItensDestaque(destaquesAtivos);
+        painelDestaque.sincronizarBotoesSlideAtual();
         alternarAbaNavegacao("Início");
         rolagemPrincipal.getVerticalScrollBar().setValue(0);
         requestFocusInWindow();
     }
 
     public void pararTemporizadores() {
-        if (painelDestaque != null) {
-            painelDestaque.pararTemporizadores();
-        }
+        painelDestaque.pararTemporizadores();
     }
 
     public void atualizarAposMudancaCatalogo() {
         this.destaquesAtivos = selecionarDestaques();
-        if (painelDestaque != null) {
-            painelDestaque.definirItensDestaque(destaquesAtivos);
-            painelDestaque.sincronizarBotoesSlideAtual();
-        }
-        int posicaoRolagem = rolagemPrincipal != null ? rolagemPrincipal.getVerticalScrollBar().getValue() : 0;
+        painelDestaque.definirItensDestaque(destaquesAtivos);
+        painelDestaque.sincronizarBotoesSlideAtual();
+        int posicaoRolagem = rolagemPrincipal.getVerticalScrollBar().getValue();
         reconstruirSecoesCatalogo();
-        if (rolagemPrincipal != null) {
-            SwingUtilities.invokeLater(() -> rolagemPrincipal.getVerticalScrollBar().setValue(posicaoRolagem));
-        }
+        SwingUtilities.invokeLater(() -> rolagemPrincipal.getVerticalScrollBar().setValue(posicaoRolagem));
     }
 
     public void repintarApenasCartoes() {
-        if (painelDestaque != null) {
-            painelDestaque.sincronizarBotoesSlideAtual();
-        }
+        painelDestaque.sincronizarBotoesSlideAtual();
         for (JComponent cartao : cartoesAtivos) {
             cartao.repaint();
         }
@@ -188,9 +174,7 @@ public class PainelCatalogo extends JPanel {
 
     private void alternarAbaNavegacao(String aba) {
         abaAtiva = aba;
-        if (barraNavegacao != null) {
-            barraNavegacao.definirAbaAtiva(aba);
-        }
+        barraNavegacao.definirAbaAtiva(aba);
         reconstruirSecoesCatalogo();
         rolagemPrincipal.getVerticalScrollBar().setValue(0);
         requestFocusInWindow();
@@ -204,13 +188,11 @@ public class PainelCatalogo extends JPanel {
         Perfil perfil = fornecedorPerfil != null ? fornecedorPerfil.get() : null;
         boolean buscando = !termoBusca.isEmpty();
 
-        if (painelDestaque != null) {
-            if (!buscando && "Início".equals(abaAtiva) && !destaquesAtivos.isEmpty()) {
-                painelDestaque.iniciarTemporizadoresSeNecessario();
-                painelDestaque.sincronizarBotoesSlideAtual();
-            } else {
-                painelDestaque.pararTemporizadores();
-            }
+        if (!buscando && "Início".equals(abaAtiva) && !destaquesAtivos.isEmpty()) {
+            painelDestaque.iniciarTemporizadoresSeNecessario();
+            painelDestaque.sincronizarBotoesSlideAtual();
+        } else {
+            painelDestaque.pararTemporizadores();
         }
 
         if (buscando) {
@@ -261,9 +243,7 @@ public class PainelCatalogo extends JPanel {
                 "Tente buscar por outro título, gênero, ano ou direção.",
                 "Limpar busca",
                 () -> {
-                    if (barraNavegacao != null) {
-                        barraNavegacao.limparBusca();
-                    }
+                    barraNavegacao.limparBusca();
                 }
             ));
         } else {

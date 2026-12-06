@@ -27,9 +27,7 @@ import br.ufc.cinetrinta.catalogo.Midia;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Cartão unificado de pôster (padrão ou Top 10 numerado) com animação hover 60 FPS e ação rápida na Minha Lista.
- */
+// cartao unificado de poster com animacao hover e acao na minha lista
 public class CartaoPoster extends JPanel {
 
     private final int posicaoTop10;
@@ -195,11 +193,11 @@ public class CartaoPoster extends JPanel {
         Shape recorteAnterior = g2.getClip();
         g2.clip(formaCartao);
 
-        BufferedImage posterCarregado = RenderizadorArteProcedural.carregarImagemLocal(midia.getCaminhoPoster());
+        BufferedImage posterCarregado = CarregadorImagens.carregarImagemLocal(midia.getCaminhoPoster());
         if (posterCarregado != null) {
-            RenderizadorArteProcedural.desenharImagemPreenchida(g2, posterCarregado, x, y, largura, altura);
+            CarregadorImagens.desenharImagemPreenchida(g2, posterCarregado, x, y, largura, altura);
         } else {
-            RenderizadorArteProcedural.desenharCapaPadrao(g2, x, y, largura, altura);
+            CarregadorImagens.desenharCapaPadrao(g2, x, y, largura, altura);
         }
 
         GradientPaint sombraInferior = new GradientPaint(

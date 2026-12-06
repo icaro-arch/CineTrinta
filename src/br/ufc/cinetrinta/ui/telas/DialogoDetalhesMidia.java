@@ -33,14 +33,12 @@ import br.ufc.cinetrinta.engajamento.ServicoAvaliacaoEFavoritos;
 import br.ufc.cinetrinta.ui.componentes.AlertasInterface;
 import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
 import br.ufc.cinetrinta.ui.componentes.GerenciadorLayoutQuebra;
-import br.ufc.cinetrinta.ui.componentes.RenderizadorArteProcedural;
+import br.ufc.cinetrinta.ui.componentes.CarregadorImagens;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta.PainelRolavel;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Diálogo de Detalhes da Mídia: sinopse, episódios (Séries), Favoritos (RN03) e Avaliações 1-5 estrelas (RN03).
- */
+// dialogo de detalhes da midia com sinopse, episodios, favoritos e avaliacoes
 public class DialogoDetalhesMidia extends JDialog {
 
     @FunctionalInterface
@@ -107,14 +105,14 @@ public class DialogoDetalhesMidia extends JDialog {
             protected void paintComponent(Graphics graficos) {
                 Graphics2D g2 = (Graphics2D) graficos.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                BufferedImage img = RenderizadorArteProcedural.carregarBackdropLocal(midia);
+                BufferedImage img = CarregadorImagens.carregarBackdropLocal(midia);
                 if (img == null) {
-                    img = RenderizadorArteProcedural.carregarImagemLocal(midia.getCaminhoPoster());
+                    img = CarregadorImagens.carregarImagemLocal(midia.getCaminhoPoster());
                 }
                 if (img != null) {
-                    RenderizadorArteProcedural.desenharImagemPreenchida(g2, img, 0, 0, getWidth(), getHeight());
+                    CarregadorImagens.desenharImagemPreenchida(g2, img, 0, 0, getWidth(), getHeight());
                 } else {
-                    RenderizadorArteProcedural.desenharBackdropPadrao(g2, 0, 0, getWidth(), getHeight());
+                    CarregadorImagens.desenharBackdropPadrao(g2, 0, 0, getWidth(), getHeight());
                 }
                 GradientPaint sombra = new GradientPaint(
                     0, 30, new Color(19, 19, 24, 50),

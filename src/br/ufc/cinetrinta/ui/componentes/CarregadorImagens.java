@@ -15,29 +15,27 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.Normalizer;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import javax.imageio.ImageIO;
 import br.ufc.cinetrinta.catalogo.Midia;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Utilitário de carregamento de imagens locais (pôsteres, backdrops e capa padrão)
- * e desenho de partículas do reprodutor e avatares de perfil.
- */
-public final class RenderizadorArteProcedural {
+// carregador de imagens locais (capas e backdrops) e avatares de perfil
+public final class CarregadorImagens {
 
     public static final String CAMINHO_CAPA_PADRAO = "Capas/capa_padrao.png";
     public static final String CAMINHO_BACKDROP_PADRAO = "Capas/capa_padrao_backdrop.png";
     private static final String[] EXTENSOES_IMAGEM = {".jpg", ".jpeg", ".png"};
 
-    private static final Map<String, BufferedImage> CACHE_IMAGENS_LOCAIS = new ConcurrentHashMap<>();
-    private static final Set<String> IMAGENS_NAO_ENCONTRADAS = ConcurrentHashMap.newKeySet();
+    private static final Map<String, BufferedImage> CACHE_IMAGENS_LOCAIS = new HashMap<>();
+    private static final Set<String> IMAGENS_NAO_ENCONTRADAS = new HashSet<>();
 
-    private RenderizadorArteProcedural() {
+    private CarregadorImagens() {
     }
 
     public static BufferedImage carregarImagemLocal(String caminhoOuUri) {
@@ -153,38 +151,6 @@ public final class RenderizadorArteProcedural {
         }
         g2.setColor(TemaCineTrinta.FUNDO_ESCURO);
         g2.fillRect(x, y, largura, altura);
-    }
-
-    public static class Particula {
-        public float x;
-        public float y;
-        public final float velocidadeX;
-        public final float velocidadeY;
-        public final float tamanho;
-        public final int opacidade;
-
-        public Particula(float x, float y, float velocidadeX, float velocidadeY, float tamanho, int opacidade) {
-            this.x = x;
-            this.y = y;
-            this.velocidadeX = velocidadeX;
-            this.velocidadeY = velocidadeY;
-            this.tamanho = tamanho;
-            this.opacidade = opacidade;
-        }
-    }
-
-    public static Particula[] criarParticulas(int quantidade) {
-        Particula[] lista = new Particula[quantidade];
-        for (int i = 0; i < quantidade; i++) {
-            float x = ((i * 37) % 100) / 100.0f;
-            float y = ((i * 61 + 17) % 100) / 100.0f;
-            float vx = ((i % 2 == 0) ? 1 : -1) * (0.008f + (i % 5) * 0.004f);
-            float vy = -0.006f - (i % 4) * 0.003f;
-            float tamanho = 2.0f + (i % 5) * 1.4f;
-            int opacidade = 16 + (i % 4) * 9;
-            lista[i] = new Particula(x, y, vx, vy, tamanho, opacidade);
-        }
-        return lista;
     }
 
     public static void desenharImagemPreenchida(Graphics2D g2, BufferedImage imagem, int dx, int dy, int dw, int dh) {

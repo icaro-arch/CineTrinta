@@ -7,9 +7,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Insets;
 
-/**
- * FlowLayout com quebra automática de linha compatível com BoxLayout e JScrollPane.
- */
+// flowlayout com quebra automatica de linha
 public class GerenciadorLayoutQuebra extends FlowLayout {
 
     public GerenciadorLayoutQuebra(int alinhamento, int espacoHorizontal, int espacoVertical) {

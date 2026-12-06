@@ -37,8 +37,6 @@ import br.ufc.cinetrinta.usuarios.TipoPlano;
  *
  * Isola o acesso a disco das regras de negócio através do contrato PersistenciaService
  * e do pacote de transferência DadosSistemaDTO.
- *
- * @author Samuel Lucas Oliveira Santos (RF04)
  */
 public class PersistenciaArquivoTexto implements PersistenciaService {
 

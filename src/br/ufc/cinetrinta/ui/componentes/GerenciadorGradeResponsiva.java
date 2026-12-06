@@ -9,9 +9,7 @@ import java.awt.LayoutManager;
 import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
 
-/**
- * Grade responsiva que alterna automaticamente o número de colunas conforme a largura disponível.
- */
+// grade responsiva que alterna o numero de colunas conforme a largura
 public class GerenciadorGradeResponsiva implements LayoutManager {
     private final int colunasLargas;
     private final int colunasEstreitas;

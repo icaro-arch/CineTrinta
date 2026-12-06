@@ -34,9 +34,7 @@ import br.ufc.cinetrinta.usuarios.GerenciadorUsuarios;
 import br.ufc.cinetrinta.usuarios.PerfilAdulto;
 import br.ufc.cinetrinta.usuarios.TipoPlano;
 
-/**
- * Tela 1: Autenticação e Cadastro de Assinantes com escolha de TipoPlano (RF02).
- */
+// tela de autenticacao e cadastro de assinantes
 public class PainelAutenticacao extends JPanel {
 
     private final GerenciadorUsuarios gerenciadorUsuarios;

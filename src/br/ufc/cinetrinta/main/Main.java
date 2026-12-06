@@ -1,8 +1,8 @@
 // Responsável pelo código e apresentação: Paulo Ícaro Matias Franco (RF05 / RF06)
 package br.ufc.cinetrinta.main;
 
-import java.io.IOException; // usada para gerenciar possiveis erros com arquivos
-import javax.swing.SwingUtilities; // usada para abrir a interface grafica (bibliotetaca grafica do swing)
+import java.io.IOException;
+import javax.swing.SwingUtilities;
 import br.ufc.cinetrinta.catalogo.Midia;
 import br.ufc.cinetrinta.catalogo.RepositorioCatalogo;
 import br.ufc.cinetrinta.engajamento.GeradorRelatorios;
@@ -58,9 +58,8 @@ public class Main {
             inicializarContasPadrao(usuarios);
         }
 
-        final String erroFinal = erroCarga; // precisa ser final para ser usada na lambda
-        SwingUtilities.invokeLater(() -> { // lambda que agenda a criacao da interface grafica na thread de eventos do
-                                           // swing
+        final String erroFinal = erroCarga;
+        SwingUtilities.invokeLater(() -> {
             TelaPrincipalController janelaPrincipal = new TelaPrincipalController(
                     repositorio,
                     usuarios,
@@ -78,21 +77,19 @@ public class Main {
     }
 
     private static void inicializarContasPadrao(GerenciadorUsuarios usuarios) {
-        ContaAssinante contaPremium = new ContaAssinante("icaro@cinetrinta.com", "123456", "Icaro",
-                TipoPlano.PREMIUM);
         try {
+            ContaAssinante contaPremium = new ContaAssinante("icaro@cinetrinta.com", "123456", "Icaro",
+                    TipoPlano.PREMIUM);
             contaPremium.adicionarPerfil(new PerfilAdulto("Trintao"));
             contaPremium.adicionarPerfil(new PerfilInfantil("Filho do Trinta"));
-        } catch (LimitePerfisExcedidoException ignorado) {
-        }
-        usuarios.cadastrarConta(contaPremium);
+            usuarios.cadastrarConta(contaPremium);
 
-        ContaAssinante contaBasica = new ContaAssinante("demo@cinetrinta.com", "123456", "Conta Básica Demo",
-                TipoPlano.BASICO);
-        try {
+            ContaAssinante contaBasica = new ContaAssinante("demo@cinetrinta.com", "123456", "Conta Básica Demo",
+                    TipoPlano.BASICO);
             contaBasica.adicionarPerfil(new PerfilAdulto("Assinante"));
-        } catch (LimitePerfisExcedidoException ignorado) {
+            usuarios.cadastrarConta(contaBasica);
+        } catch (LimitePerfisExcedidoException ex) {
+            throw new IllegalStateException(ex);
         }
-        usuarios.cadastrarConta(contaBasica);
     }
 }

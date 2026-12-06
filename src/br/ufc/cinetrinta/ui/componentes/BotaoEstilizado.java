@@ -10,9 +10,7 @@ import javax.swing.JButton;
 import javax.swing.border.EmptyBorder;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 
-/**
- * Botão customizado com cantos arredondados e ícone vetorial Java2D.
- */
+// botao estilizado com cantos arredondados e icone java2d
 public class BotaoEstilizado extends JButton {
 
     public enum TipoIcone {

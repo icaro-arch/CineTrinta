@@ -504,8 +504,8 @@ classDiagram
 | :--- | :--- | :--- |
 | `ui/` | `TelaPrincipalController` | Janela principal (`JFrame`) com `CardLayout` gerenciando o fluxo entre telas, sessão ativa e persistência |
 | `ui/tema/` | `TemaCineTrinta` | Paleta de cores, fontes, estilos de controles Swing e formatadores |
-| `ui/componentes/` | `AlertasInterface`, `BotaoEstilizado`, `CartaoPoster`, `GerenciadorGradeResponsiva`, `GerenciadorLayoutQuebra`, `PainelDestaque`, `RenderizadorArteProcedural` | Componentes reutilizáveis, layouts responsivos, carregamento de capas/backdrops (com capa padrão) e avatares |
-| `ui/reprodutor/` | `DialogoReprodutorCineTrinta`, `ComponentesHudReprodutor`, `MotorVlcEmbutido`, `AuxiliarArquivoMidia` | Janela do reprodutor, controles de HUD, decodificação via VLCJ portátil e fallback para player do SO |
+| `ui/componentes/` | `AlertasInterface`, `BotaoEstilizado`, `CartaoPoster`, `GerenciadorGradeResponsiva`, `GerenciadorLayoutQuebra`, `PainelDestaque`, `CarregadorImagens` | Componentes reutilizáveis, layouts responsivos, carregamento de capas/backdrops (com capa padrão) e avatares |
+| `ui/reprodutor/` | `DialogoReprodutorCineTrinta`, `ComponentesHudReprodutor`, `MotorVlcEmbutido` | Janela do reprodutor, controles de HUD, decodificação via VLCJ portátil e abertura opcional no player do SO |
 | `ui/telas/` | `PainelAbertura`, `PainelAutenticacao`, `PainelSelecaoPerfil`, `PainelCatalogo`, `BarraNavegacaoCatalogo`, `FabricaSecoesCatalogo`, `PainelMinhasMidias`, `DialogoDetalhesMidia`, `SecaoTemporadasMidia`, `SecaoAvaliacoesMidia`, `PainelAdministracao`, `PainelCrudCatalogoAdmin` | Telas e diálogos do fluxo de abertura, autenticação, perfis, catálogo, detalhes e administração |
 
 ## 7. Hierarquia de Exceções (`br.ufc.cinetrinta.exceptions`)

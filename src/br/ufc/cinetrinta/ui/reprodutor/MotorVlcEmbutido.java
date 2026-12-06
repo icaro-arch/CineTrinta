@@ -33,10 +33,8 @@ import uk.co.caprica.vlcj.player.embedded.videosurface.callback.BufferFormatCall
 import uk.co.caprica.vlcj.player.embedded.videosurface.callback.RenderCallbackAdapter;
 import uk.co.caprica.vlcj.player.embedded.videosurface.callback.format.RV32BufferFormat;
 
-/**
- * Motor embutido baseado em VLCJ + pacote portátil lib/vlc-lite.zip (sem exigir VLC instalado).
- * Decodifica quadros em memória via CallbackVideoSurface para BufferedImage sem bloquear a EDT.
- */
+// motor embutido com vlcj e pacote portatil lib/vlc-lite.zip
+// decodifica quadros em memoria para bufferedimage sem bloquear a edt
 public final class MotorVlcEmbutido {
     private static final int LARGURA_MAXIMA_QUADRO = 1920;
     private static final int ALTURA_MAXIMA_QUADRO = 1080;

@@ -25,13 +25,11 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import br.ufc.cinetrinta.ui.componentes.RenderizadorArteProcedural;
+import br.ufc.cinetrinta.ui.componentes.CarregadorImagens;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Barra superior do catálogo com navegação por abas, busca em tempo real e avatar do perfil.
- */
+// barra superior do catalogo com abas, busca e avatar do perfil
 class BarraNavegacaoCatalogo extends JPanel {
 
     private static final String TEXTO_DICA_BUSCA = "Títulos, gênero ou direção";
@@ -115,16 +113,12 @@ class BarraNavegacaoCatalogo extends JPanel {
     }
 
     public void definirPerfil(Perfil perfil) {
-        if (visualizacaoAvatar != null) {
-            visualizacaoAvatar.definirPerfil(perfil);
-        }
+        visualizacaoAvatar.definirPerfil(perfil);
     }
 
     public void limparBusca() {
-        if (campoBusca != null) {
-            campoBusca.setText("");
-            campoBusca.requestFocusInWindow();
-        }
+        campoBusca.setText("");
+        campoBusca.requestFocusInWindow();
     }
 
     private JPanel criarBarraBusca() {
@@ -133,7 +127,7 @@ class BarraNavegacaoCatalogo extends JPanel {
             protected void paintComponent(Graphics graficos) {
                 Graphics2D g2 = (Graphics2D) graficos.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                boolean focado = campoBusca != null && campoBusca.hasFocus();
+                boolean focado = campoBusca.hasFocus();
                 g2.setColor(TemaCineTrinta.FUNDO_SUPERFICIE);
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
                 g2.setColor(focado ? new Color(210, 212, 222) : new Color(68, 68, 78));
@@ -313,7 +307,7 @@ class BarraNavegacaoCatalogo extends JPanel {
             Graphics2D g2 = (Graphics2D) graficos.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             if (perfil != null) {
-                RenderizadorArteProcedural.pintarAvatarPerfil(g2, perfil, 1, 1, getWidth() - 2, getHeight() - 2, 8);
+                CarregadorImagens.pintarAvatarPerfil(g2, perfil, 1, 1, getWidth() - 2, getHeight() - 2, 8);
                 if (perfil.isInfantil()) {
                     g2.setColor(TemaCineTrinta.CIANO_INFANTIL);
                     g2.fillRoundRect(getWidth() - 14, getHeight() - 12, 13, 11, 4, 4);

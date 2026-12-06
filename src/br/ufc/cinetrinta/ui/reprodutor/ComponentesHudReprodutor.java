@@ -11,12 +11,10 @@ import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
-import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Arc2D;
-import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.util.function.DoubleConsumer;
 import javax.swing.JButton;
@@ -24,12 +22,9 @@ import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import br.ufc.cinetrinta.catalogo.Midia;
-import br.ufc.cinetrinta.ui.componentes.RenderizadorArteProcedural;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 
-/**
- * Componentes visuais Java2D do reprodutor: tela de vídeo/ambiente, linha do tempo, botões vetoriais e controle de volume.
- */
+// componentes visuais do reprodutor
 final class ComponentesHudReprodutor {
 
     enum TipoIconeHud {
@@ -40,10 +35,8 @@ final class ComponentesHudReprodutor {
     }
 
     static final class TelaCinemaAmbiente extends JPanel {
-        private final RenderizadorArteProcedural.Particula[] particulas = RenderizadorArteProcedural.criarParticulas(26);
         private Midia midia;
         private String dicaLocal = "";
-        private double fase = 0.0;
         private boolean reproduzindo = true;
         private boolean sombraHudVisivel = true;
         private BufferedImage quadroVideo;
@@ -87,17 +80,6 @@ final class ComponentesHudReprodutor {
         }
 
         void atualizarQuadro(double dtSeg) {
-            if (reproduzindo) {
-                fase += dtSeg;
-                for (RenderizadorArteProcedural.Particula p : particulas) {
-                    p.x += p.velocidadeX * (float) dtSeg;
-                    p.y += p.velocidadeY * (float) dtSeg;
-                    if (p.x < -0.05f) p.x = 1.05f;
-                    if (p.x > 1.05f) p.x = -0.05f;
-                    if (p.y < -0.05f) p.y = 1.05f;
-                    if (p.y > 1.05f) p.y = -0.05f;
-                }
-            }
             if (opacidadeAviso > 0f) {
                 opacidadeAviso = Math.max(0f, opacidadeAviso - (float) (dtSeg * 0.55));
             }
@@ -128,51 +110,29 @@ final class ComponentesHudReprodutor {
                 g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
                 g2.drawImage(quadro, dx, dy, dw, dh, null);
             } else {
-                Color primaria = TemaCineTrinta.obterCorPrimaria(midia);
-                Color secundaria = TemaCineTrinta.obterCorSecundaria(midia);
-
-                g2.setPaint(new GradientPaint(0, 0, secundaria.darker(), largura, altura, new Color(8, 8, 12)));
+                g2.setPaint(new GradientPaint(0, 0, new Color(18, 19, 25), 0, altura, new Color(8, 8, 12)));
                 g2.fillRect(0, 0, largura, altura);
 
-                float cx = largura * (0.5f + 0.14f * (float) Math.cos(fase * 0.45));
-                float cy = altura * (0.46f + 0.08f * (float) Math.sin(fase * 0.35));
-                g2.setPaint(new RadialGradientPaint(
-                    cx, cy, Math.max(260, largura * 0.48f),
-                    new float[]{0.0f, 0.55f, 1.0f},
-                    new Color[]{
-                        new Color(primaria.getRed(), primaria.getGreen(), primaria.getBlue(), 115),
-                        new Color(TemaCineTrinta.VERMELHO_MARCA.getRed(), TemaCineTrinta.VERMELHO_MARCA.getGreen(), TemaCineTrinta.VERMELHO_MARCA.getBlue(), 28),
-                        new Color(6, 6, 10, 0)
+                String statusTexto = reproduzindo ? "REPRODUÇÃO SIMULADA" : "PAUSADO";
+                g2.setColor(TemaCineTrinta.TEXTO_SUAVE);
+                g2.setFont(TemaCineTrinta.FONTE_CARTAO_SUBTITULO);
+                FontMetrics sfm = g2.getFontMetrics();
+                g2.drawString(statusTexto, (largura - sfm.stringWidth(statusTexto)) / 2, altura / 2 - 22);
+
+                if (midia != null) {
+                    g2.setColor(TemaCineTrinta.TEXTO_BRANCO);
+                    g2.setFont(TemaCineTrinta.FONTE_PERFIL_NEGRITO);
+                    FontMetrics tfmTitulo = g2.getFontMetrics();
+                    String titulo = TemaCineTrinta.truncarTexto(midia.getTitulo(), tfmTitulo, Math.max(200, largura - 120));
+                    g2.drawString(titulo, (largura - tfmTitulo.stringWidth(titulo)) / 2, altura / 2 + 4);
+
+                    if (!dicaLocal.isBlank()) {
+                        g2.setColor(new Color(255, 255, 255, 130));
+                        g2.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
+                        FontMetrics hfm = g2.getFontMetrics();
+                        String dica = TemaCineTrinta.truncarTexto(dicaLocal, hfm, Math.max(200, largura - 120));
+                        g2.drawString(dica, (largura - hfm.stringWidth(dica)) / 2, altura / 2 + 30);
                     }
-                ));
-                g2.fillRect(0, 0, largura, altura);
-
-                for (int idxOnda = 0; idxOnda < 3; idxOnda++) {
-                    Path2D onda = new Path2D.Float();
-                    double baseY = altura * (0.52 + idxOnda * 0.11);
-                    onda.moveTo(0, altura);
-                    for (int px = 0; px <= largura + 28; px += 28) {
-                        double py = baseY + Math.sin(px * 0.0045 + fase * (0.75 + idxOnda * 0.25)) * (18 + idxOnda * 7);
-                        onda.lineTo(px, py);
-                    }
-                    onda.lineTo(largura, altura);
-                    onda.closePath();
-                    g2.setColor(new Color(255, 255, 255, 11 - idxOnda * 3));
-                    g2.fill(onda);
-                }
-
-                for (RenderizadorArteProcedural.Particula p : particulas) {
-                    int pr = Math.round(p.tamanho);
-                    g2.setColor(new Color(255, 255, 255, p.opacidade));
-                    g2.fillOval(Math.round(p.x * largura) - pr, Math.round(p.y * altura) - pr, pr * 2, pr * 2);
-                }
-
-                if (midia != null && !dicaLocal.isBlank()) {
-                    g2.setColor(new Color(255, 255, 255, 110));
-                    g2.setFont(TemaCineTrinta.FONTE_MENU_NORMAL);
-                    FontMetrics hfm = g2.getFontMetrics();
-                    String dica = TemaCineTrinta.truncarTexto(dicaLocal, hfm, Math.max(200, largura - 120));
-                    g2.drawString(dica, (largura - hfm.stringWidth(dica)) / 2, altura / 2 + 8);
                 }
             }
 

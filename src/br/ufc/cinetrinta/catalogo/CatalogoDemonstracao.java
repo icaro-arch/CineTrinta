@@ -8,10 +8,7 @@ public final class CatalogoDemonstracao {
         private CatalogoDemonstracao() {
         }
 
-        /**
-         * @param repositorio repositorio de destino do catalogo
-         * @return quantidade de novos titulos adicionados
-         */
+        // preenche o catalogo com titulos de demonstracao
         public static int popular(RepositorioCatalogo repositorio) {
                 if (repositorio == null) {
                         return 0;
@@ -30,17 +27,17 @@ public final class CatalogoDemonstracao {
                                                 "David Trintcher", 122),
                                 new Filme(
                                                 "TRINTA-F3", "De Volta para os Trinta",
-                                                "Um estudante aciona um DeLorean em Java e volta trinta anos no tempo para corrigir seu diagrama UML.",
+                                                "Um estudante aciona um DeLorean modificado e volta trinta anos no tempo para corrigir o passado.",
                                                 Genero.FICCAO_CIENTIFICA, ClassificacaoIndicativa.LIVRE, 2025, "Capas/devoltaparaostrinta.jpg", "",
                                                 "Robert Zetrinta", 116),
                                 new Filme(
                                                 "TRINTA-F4", "O Senhor dos Trintas",
-                                                "Uma sociedade improváveis de heróis parte em jornada épica para destruir o Bug Supremo no Monte Trinta.",
+                                                "Uma sociedade improvável de heróis parte em jornada épica para destruir um artefato ancestral no Monte Trinta.",
                                                 Genero.ACAO, ClassificacaoIndicativa.DOZE_ANOS, 2024, "Capas/osenhordostrintas.jpeg", "",
                                                 "Peter Trintson", 148),
                                 new Filme(
                                                 "TRINTA-F5", "Trintanic",
-                                                "Um romance inesquecível a bordo do maior transatlântico já compilado em trinta classes.",
+                                                "Um romance inesquecível a bordo do maior transatlântico já construído na história.",
                                                 Genero.DRAMA, ClassificacaoIndicativa.DOZE_ANOS, 2023, "Capas/trintanic.jpg", "",
                                                 "James Trinteron", 130),
                                 new Filme(
@@ -80,29 +77,19 @@ public final class CatalogoDemonstracao {
                                                 "Jean-Pierre Trintet", 122),
                                 new Filme(
                                                 "TRINTA-F14", "Tropa de Trinta",
-                                                "Um esquadrão de elite tem trinta dias para eliminar todos os bugs críticos de produção.",
+                                                "Um esquadrão de elite tem trinta dias para concluir uma operação arriscada na capital.",
                                                 Genero.ACAO, ClassificacaoIndicativa.DEZOITO_ANOS, 2024, "Capas/tropadetrinta.jpg", "",
                                                 "José Trintilha", 115),
                                 new Filme(
                                                 "TRINTA-F15", "Minha Mãe é O Trinta",
                                                 "Dona Hermínia descobre que seus filhos esqueceram seu aniversário de trinta anos de casada.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2025, "", "",
+                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2025, "Capas/minhamaeeotrinta.jpg", "",
                                                 "André Trintão", 98),
-                                new Filme(
-                                                "TRINTA-F16", "Diário de uma Trintona",
-                                                "Cartas perdidas por trinta verões revelam uma história de amor que resistiu ao tempo.",
-                                                Genero.DRAMA, ClassificacaoIndicativa.QUATORZE_ANOS, 2024, "", "",
-                                                "Nick Trintavetes", 123),
                                 new Filme(
                                                 "TRINTA-F17", "De Repente Trinta",
                                                 "Uma adolescente faz um pedido e acorda misteriosamente com trinta anos e boletos para pagar.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "", "",
+                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "Capas/derepentetrinta.jpg", "",
                                                 "Gary Trintick", 98),
-                                new Filme(
-                                                "TRINTA-F18", "Trintarbie",
-                                                "Após crise existencial na Trintalândia, a boneca mais famosa do mundo parte para o mundo real.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2025, "", "",
-                                                "Greta Trintwig", 114),
                                 new Filme(
                                                 "TRINTA-F19", "Trintanheimer",
                                                 "O físico teórico corre contra o tempo para concluir o projeto secreto em exatos trinta meses.",
@@ -111,98 +98,53 @@ public final class CatalogoDemonstracao {
                                 new Filme(
                                                 "TRINTA-F20", "Trintastelar",
                                                 "Exploradores atravessam um buraco de minhoca onde cada hora equivale a trinta anos na Terra.",
-                                                Genero.FICCAO_CIENTIFICA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "",
+                                                Genero.FICCAO_CIENTIFICA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "Capas/trintastelar.jpg",
                                                 "", "Christopher Trintolan", 169),
                                 new Filme(
                                                 "TRINTA-F21", "Piratas do Trinta",
                                                 "Um capitão excêntrico navega pelos sete mares em busca do lendário baú dos trinta dobrões.",
-                                                Genero.ACAO, ClassificacaoIndicativa.DOZE_ANOS, 2024, "", "",
+                                                Genero.ACAO, ClassificacaoIndicativa.DOZE_ANOS, 2024, "Capas/piratasdotrinta.jpg", "",
                                                 "Gore Trintbinski", 143),
                                 new Filme(
                                                 "TRINTA-F22", "Trinta em Pânico",
                                                 "Uma sátira escrachada de terror onde o telefone sempre toca depois de trinta segundos de silêncio.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.QUATORZE_ANOS, 2024, "", "",
+                                                Genero.COMEDIA, ClassificacaoIndicativa.QUATORZE_ANOS, 2024, "Capas/trintaempanico.jpg", "",
                                                 "Keenen Trintwayans", 92),
-                                new Filme(
-                                                "TRINTA-F23", "O Diabo Veste Trinta",
-                                                "Uma recém-formada sobrevive a trinta dias infernais trabalhando para a editora mais temida da moda.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "", "",
-                                                "David Trintel", 109),
-                                new Filme(
-                                                "TRINTA-F24", "As Branquelas do Trinta",
-                                                "Dois agentes disfarçados precisam proteger herdeiras durante um evento de trinta milhões.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.QUATORZE_ANOS, 2024, "", "",
-                                                "Keenen Trintwayans", 109),
-                                new Filme(
-                                                "TRINTA-F25", "Meninas Trintonas",
-                                                "Às quartas-feiras o grupo inteiro usa rosa e segue trinta regras rígidas de popularidade.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "", "",
-                                                "Mark Trintwaters", 97),
                                 new Filme(
                                                 "TRINTA-F26", "Trinta a Qualquer Custo",
                                                 "Dois irmãos planejam trinta golpes calculados para salvar a fazenda da família no Texas.",
-                                                Genero.DRAMA, ClassificacaoIndicativa.QUATORZE_ANOS, 2025, "", "",
+                                                Genero.DRAMA, ClassificacaoIndicativa.QUATORZE_ANOS, 2025, "Capas/trintaaqualquercusto.jpg", "",
                                                 "David Trintkenzie", 102),
                                 new Filme(
                                                 "TRINTA-F27", "Missão Impossível: Efeito Trinta",
                                                 "Um agente secreto tem apenas trinta segundos antes da mensagem se autodestruir.",
-                                                Genero.ACAO, ClassificacaoIndicativa.QUATORZE_ANOS, 2025, "", "",
+                                                Genero.ACAO, ClassificacaoIndicativa.QUATORZE_ANOS, 2025, "Capas/missaoimpossivelefeitotrinta.jpg", "",
                                                 "Christopher McTrinta", 147),
                                 new Filme(
                                                 "TRINTA-F28", "Vingadores: Guerra do Trinta",
                                                 "Os maiores heróis da galáxia se reúnem para impedir que trinta por cento do universo desapareça.",
-                                                Genero.ACAO, ClassificacaoIndicativa.DOZE_ANOS, 2025, "", "",
+                                                Genero.ACAO, ClassificacaoIndicativa.DOZE_ANOS, 2025, "Capas/vingadoresguerradotrinta.jpg", "",
                                                 "Irmãos Trintusso", 149),
                                 new Filme(
                                                 "TRINTA-F29", "Cidade do Trinta",
                                                 "Um jovem fotógrafo registra durante trinta anos as transformações e conflitos de sua comunidade.",
-                                                Genero.DRAMA, ClassificacaoIndicativa.DEZESSEIS_ANOS, 2024, "", "",
+                                                Genero.DRAMA, ClassificacaoIndicativa.DEZESSEIS_ANOS, 2024, "Capas/cidadedotrinta.jpg", "",
                                                 "Fernando Trintelles", 130),
-                                new Filme(
-                                                "TRINTA-F30", "O Auto da Trintadecida",
-                                                "João Grilo e Chicó aprontam trinta confusões pelo sertão até encararem o julgamento final.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "Capas/oautodatrintadecidade.jpg", "",
-                                                "Guel Trintaes", 104),
-                                new Filme(
-                                                "TRINTA-F31", "Trintacurau",
-                                                "Um vilarejo no interior desaparece do mapa e seus moradores defendem o território por trinta dias.",
-                                                Genero.ACAO, ClassificacaoIndicativa.DOZE_ANOS, 2024, "", "",
-                                                "Kleber Trintaço", 131),
-                                new Filme(
-                                                "TRINTA-F32", "Ainda Estou nos Trinta",
-                                                "Uma família brasileira enfrenta tempos difíceis mantendo a memória viva por mais de trinta anos.",
-                                                Genero.DRAMA, ClassificacaoIndicativa.QUATORZE_ANOS, 2025, "", "",
-                                                "Walter Trintalles", 135),
                                 new Filme(
                                                 "TRINTA-F33", "Trintarassic Park",
                                                 "Cientistas clonam dinossauros em uma ilha remota, mas a energia cai por trinta minutos fatais.",
-                                                Genero.FICCAO_CIENTIFICA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "",
+                                                Genero.FICCAO_CIENTIFICA, ClassificacaoIndicativa.DOZE_ANOS, 2024, "Capas/trintarassicpark.jpg",
                                                 "", "Steven Trintberg", 127),
                                 new Filme(
                                                 "TRINTA-F34", "Star Wars: Episódio XXX: A Vingança do Trinta",
                                                 "Na galáxia muito distante, a Ordem dos Trinta enfrenta o retorno sombrio dos Sith.",
-                                                Genero.FICCAO_CIENTIFICA, ClassificacaoIndicativa.DOZE_ANOS, 2025, "",
+                                                Genero.FICCAO_CIENTIFICA, ClassificacaoIndicativa.DOZE_ANOS, 2025, "Capas/starwarsepisodioxxxavingancadotrinta.jpg",
                                                 "", "George Trintcas", 140),
-                                new Filme(
-                                                "TRINTA-F35", "Shrek para Sempre Trinta",
-                                                "O ogro assina um contrato mágico por um dia e tem trinta horas para desfazer o acordo.",
-                                                Genero.ANIMACAO, ClassificacaoIndicativa.LIVRE, 2024, "", "",
-                                                "Mike Trintchell", 93),
-                                new Filme(
-                                                "TRINTA-F36", "Trinta Story",
-                                                "Quando o quarto fica vazio, trinta brinquedos ganham vida para resgatar seu amigo perdido.",
-                                                Genero.ANIMACAO, ClassificacaoIndicativa.LIVRE, 2024, "", "",
-                                                "John Trintseter", 92),
                                 new Filme(
                                                 "TRINTA-F37", "Procurando Trinta",
                                                 "Um peixe-palhaço cruza trinta mil léguas oceânicas para reencontrar o filho desaparecido.",
-                                                Genero.ANIMACAO, ClassificacaoIndicativa.LIVRE, 2024, "", "",
+                                                Genero.ANIMACAO, ClassificacaoIndicativa.LIVRE, 2024, "Capas/procurandotrinta.jpg", "",
                                                 "Andrew Trintanton", 100),
-                                new Filme(
-                                                "TRINTA-F38", "O Rei dos Trinta",
-                                                "Um jovem leão precisa superar o passado para assumir o trono da savana dos trinta reinos.",
-                                                Genero.ANIMACAO, ClassificacaoIndicativa.LIVRE, 2024, "", "",
-                                                "Roger Trintallers", 90),
                                 new Filme(
                                                 "TRINTA-F39", "Trinta de Neve e os Trinta Anões",
                                                 "Em um reino encantado, o herói mais justo do semestre precisa coordenar trinta anões para entregar o trabalho antes da maçã envenenada.",
@@ -211,21 +153,21 @@ public final class CatalogoDemonstracao {
                                 comTemporada(
                                                 criarSerieDemo(
                                                                 "TRINTA-S1", "Breaking Trinta",
-                                                                "Um professor de POO descobre que precisa entregar trinta trabalhos finais em uma única semana.",
+                                                                "Um professor de química descobre que precisa mudar de vida em trinta semanas.",
                                                                 Genero.DRAMA, ClassificacaoIndicativa.QUATORZE_ANOS,
-                                                                2025, "Vince Trintigan",
-                                                                "Trinta Linhas de Código",
-                                                                "O primeiro commit antes da meia-noite.", 45,
+                                                                2025, "Capas/breakingtrinta.jpg", "Vince Trintigan",
+                                                                "Trinta Dias Contados",
+                                                                "O primeiro acordo antes da meia-noite.", 45,
                                                                 "Eu Sou o Trinta",
-                                                                "A defesa do projeto começa sem bugs.", 48),
+                                                                "A disputa pelo território começa sem trégua.", 48),
                                                 2,
                                                 new Episodio(1, "Trinta Por Cento",
-                                                                "A regra RN03 entra em ação na última hora.", 50, "")),
+                                                                "O plano entra em ação na última hora.", 50, "")),
                                 criarSerieDemo(
                                                 "TRINTA-S2", "Stranger Trinta",
                                                 "Jovens descobrem um laboratório secreto onde todos os relógios param exatamente aos trinta minutos.",
                                                 Genero.FICCAO_CIENTIFICA, ClassificacaoIndicativa.DOZE_ANOS, 2026,
-                                                "Irmãos Trinter",
+                                                "Capas/strangertrinta.jpg", "Irmãos Trinter",
                                                 "O Portal dos Trinta",
                                                 "Sinais estranhos surgem no bloco da computação.", 42,
                                                 "Mundo Trinvertido",
@@ -234,7 +176,7 @@ public final class CatalogoDemonstracao {
                                                 "TRINTA-S3", "Game of Trinta",
                                                 "Sete reinos disputam o Trono de Trinta enquanto o inverno se aproxima.",
                                                 Genero.DRAMA, ClassificacaoIndicativa.DEZESSEIS_ANOS, 2024,
-                                                "D. B. Trintweiss",
+                                                "Capas/gameoftrinta.jpg", "D. B. Trintweiss",
                                                 "O Inverno dos Trinta",
                                                 "As grandes casas recebem o chamado para a capital.", 55,
                                                 "A Batalha dos Trinta",
@@ -243,7 +185,7 @@ public final class CatalogoDemonstracao {
                                                 "TRINTA-S4", "Trinta's Anatomy",
                                                 "Residentes de cirurgia enfrentam plantões de trinta horas entre casos raros e dramas pessoais.",
                                                 Genero.DRAMA, ClassificacaoIndicativa.QUATORZE_ANOS, 2024,
-                                                "Shonda Trintmes",
+                                                "Capas/trintasanatomy.jpg", "Shonda Trintmes",
                                                 "Primeiro Plantão",
                                                 "Os novos internos chegam ao Hospital Trinta Grace.", 44,
                                                 "Código Trinta", "Uma emergência simultânea testa toda a equipe.", 45),
@@ -251,7 +193,7 @@ public final class CatalogoDemonstracao {
                                                 "TRINTA-S5", "La Casa de Trinta",
                                                 "Um gênio misterioso recruta especialistas para imprimir trinta bilhões sem deixar rastros.",
                                                 Genero.ACAO, ClassificacaoIndicativa.DEZESSEIS_ANOS, 2024,
-                                                "Álex Trintina",
+                                                "Capas/lacasadetrinta.jpg", "Álex Trintina",
                                                 "Plano Trinta", "Os codinomes são revelados na casa de treinamento.",
                                                 48,
                                                 "Bella Trinta", "A polícia cerca o prédio e começa a negociação.", 50),
@@ -259,25 +201,16 @@ public final class CatalogoDemonstracao {
                                                 "TRINTA-S6", "The Trinta",
                                                 "O cotidiano absurdo dos funcionários de uma distribuidora de papel com trinta metas impossíveis.",
                                                 Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2024,
-                                                "Greg Trintiels",
+                                                "Capas/thetrinta.jpg", "Greg Trintiels",
                                                 "Dia de Avaliação",
                                                 "O gerente anuncia a semana da produtividade trinta.", 24,
                                                 "O Treinamento",
                                                 "Uma simulação de incêndio sai completamente do controle.", 25),
                                 criarSerieDemo(
-                                                "TRINTA-S7", "How I Met Your Trinta",
-                                                "Um pai leva trinta temporadas para contar aos filhos como conheceu a mãe deles.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2023,
-                                                "Carter Trintbays",
-                                                "O Guarda-Chuva Amarelo", "Tudo começa em uma mesa do bar MacTrinta's.",
-                                                22,
-                                                "A Regra dos Trinta", "Barney apresenta mais um teorema infalível.",
-                                                23),
-                                criarSerieDemo(
                                                 "TRINTA-S8", "Trinta Blindados",
                                                 "Uma família ambiciosa expande seu império pelas ruas industriais usando boinas com lâminas.",
                                                 Genero.DRAMA, ClassificacaoIndicativa.DEZESSEIS_ANOS, 2024,
-                                                "Steven Trintight",
+                                                "Capas/trintablindados.jpg", "Steven Trintight",
                                                 "Ordem dos Trinta", "Thomas negocia uma remessa perigosa no porto.", 54,
                                                 "Aposta Dobrada", "Um novo inspetor chega à cidade para investigar.",
                                                 56),
@@ -285,7 +218,7 @@ public final class CatalogoDemonstracao {
                                                 "TRINTA-S9", "Black Trinta",
                                                 "Histórias independentes sobre o impacto sombrio de telas e algoritmos no cotidiano moderno.",
                                                 Genero.FICCAO_CIENTIFICA, ClassificacaoIndicativa.DEZESSEIS_ANOS, 2025,
-                                                "Charlie Trintoker",
+                                                "Capas/blacktrinta.jpg", "Charlie Trintoker",
                                                 "Trinta Estrelas", "A reputação social decide tudo em um aplicativo.",
                                                 52,
                                                 "Memória em Loop", "Um implante grava os últimos trinta dias em HD.",
@@ -294,7 +227,7 @@ public final class CatalogoDemonstracao {
                                                 "TRINTA-S10", "Trinta Friends",
                                                 "Seis amigos dividem cafés gigantes e perrengues adultos tentando pagar trinta contas por mês.",
                                                 Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2023,
-                                                "Marta Trintauffman",
+                                                "Capas/trintafriends.jpg", "Marta Trintauffman",
                                                 "Aquele do Sofá", "O grupo reserva a mesma mesa do Central Trinta.", 23,
                                                 "Aquele dos Trinta Anos", "Todos entram em crise ao virar a década.",
                                                 24),
@@ -302,7 +235,7 @@ public final class CatalogoDemonstracao {
                                                 "TRINTA-S11", "A Casa do Trintão",
                                                 "Séculos antes do trono cair, a dinastia dos dragões se divide por trinta sucessores.",
                                                 Genero.DRAMA, ClassificacaoIndicativa.DEZESSEIS_ANOS, 2025,
-                                                "Ryan Trintdal",
+                                                "Capas/acasadotrintao.jpg", "Ryan Trintdal",
                                                 "Herdeiros do Fogo",
                                                 "Um torneio real define o novo equilíbrio na corte.", 56,
                                                 "Dança dos Dragões", "Alianças antigas se rompem em Pedra do Trinta.",
@@ -311,7 +244,7 @@ public final class CatalogoDemonstracao {
                                                 "TRINTA-S12", "Trintinha",
                                                 "Uma estudante gótica investiga trinta desaparecimentos misteriosos na Academia Nunca Mais.",
                                                 Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2025,
-                                                "Alfred Trintough",
+                                                "Capas/trintinha.jpg", "Alfred Trintough",
                                                 "Mãozinha em Ação", "A chegada ao internato rende atritos imediatos.",
                                                 46,
                                                 "Baile das Sombras", "Uma pista oculta aparece na biblioteca secreta.",
@@ -340,22 +273,6 @@ public final class CatalogoDemonstracao {
                                                 "Dias Passados", "Rick acorda no hospital e encontra a cidade deserta.",
                                                 48,
                                                 "Cercados", "A fazenda deixa de ser segura durante a noite.", 45),
-                                criarSerieDemo(
-                                                "TRINTA-S16", "Trintagerton",
-                                                "Bailes suntuosos e fofocas anônimas agitam a alta sociedade londrina durante trinta noites.",
-                                                Genero.DRAMA, ClassificacaoIndicativa.DEZESSEIS_ANOS, 2024,
-                                                "Chris Trintdusen",
-                                                "Diamante da Temporada",
-                                                "Lady Whistledown publica sua primeira coluna.", 52,
-                                                "Valsa Proibida", "Um pacto de conveniência vira sentimento real.", 54),
-                                criarSerieDemo(
-                                                "TRINTA-S17", "Emily em Trinta",
-                                                "Uma profissional de marketing muda de país com trinta ideias ousadas e nenhum francês.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2024,
-                                                "Darren Trintar",
-                                                "Bonjour Paris", "Primeiro dia caótico na nova agência europeia.", 29,
-                                                "Campanha Viral", "Uma postagem improvisada conquista milhares de fãs.",
-                                                30),
                                 criarSerieDemo(
                                                 "TRINTA-S18", "Round Trinta",
                                                 "Competidores endividados encaram brincadeiras infantis valendo um prêmio de trinta bilhões.",
@@ -389,30 +306,6 @@ public final class CatalogoDemonstracao {
                                                 "O Biscoito da Sorte",
                                                 "Rochelle não aceita ser desrespeitada no bairro.", 22),
                                 criarSerieDemo(
-                                                "TRINTA-S22", "Eu, a Patroa e o Trinta",
-                                                "Um pai moderno inventa lições mirabolantes para ensinar responsabilidade aos três filhos.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.LIVRE, 2023, "Damon Trintayans",
-                                                "É Tudo Minha Culpa",
-                                                "Michael testa a paciência de Júnior com um desafio.", 22,
-                                                "Férias em Família",
-                                                "A viagem programada vira uma sequência de confusões.", 23),
-                                criarSerieDemo(
-                                                "TRINTA-S23", "Chaves dos Trinta",
-                                                "Moradores de uma vila humilde vivem situações inesquecíveis entre sanduíches de presunto.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.LIVRE, 2023,
-                                                "Roberto Trintolaños",
-                                                "O Desjejum",
-                                                "Seu Madruga tenta escapar do aluguel pela trigésima vez.", 24,
-                                                "Acapulco", "Toda a vila embarca para um feriado ensolarado.", 25),
-                                criarSerieDemo(
-                                                "TRINTA-S24", "A Grande Trinta",
-                                                "Lineu, Nenê e família enfrentam confusões diárias no subúrbio carioca há trinta temporadas.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.DOZE_ANOS, 2023,
-                                                "Cláudio Trintova",
-                                                "Agostinho Empreendedor",
-                                                "Mais um negócio genial coloca a casa em apuros.", 32,
-                                                "Jantar de Domingo", "A repartição inteira aparece sem avisar.", 34),
-                                criarSerieDemo(
                                                 "TRINTA-S25", "Sob Pressão do Trinta",
                                                 "Médicos de um hospital público salvam vidas em condições extremas sem perder a humanidade.",
                                                 Genero.DRAMA, ClassificacaoIndicativa.QUATORZE_ANOS, 2024,
@@ -421,24 +314,6 @@ public final class CatalogoDemonstracao {
                                                 46,
                                                 "Escolha Difícil",
                                                 "Um acidente grave mobiliza todo o centro cirúrgico.", 48),
-                                criarSerieDemo(
-                                                "TRINTA-S26", "Os Trinta",
-                                                "Uma família amarela de Springfield prevê o futuro em mais de trinta temporadas seguidas.",
-                                                Genero.ANIMACAO, ClassificacaoIndicativa.DOZE_ANOS, 2024,
-                                                "Matt Trintening",
-                                                "Rosquinhas Infinitas",
-                                                "Homer assume o turno noturno na usina nuclear.", 22,
-                                                "Pegadinha de Bart", "A escola inteira cai em mais uma travessura.",
-                                                22),
-                                criarSerieDemo(
-                                                "TRINTA-S27", "Gossip Trinta",
-                                                "Um blog misterioso expõe segredos da elite estudantil de Manhattan em tempo real.",
-                                                Genero.DRAMA, ClassificacaoIndicativa.QUATORZE_ANOS, 2024,
-                                                "Josh Trintwartz",
-                                                "Beijinhos, Garota",
-                                                "O retorno de Serena agita os corredores da escola.", 42,
-                                                "Baile de Máscaras",
-                                                "Mensagens anônimas mudam todos os casais da noite.", 43),
                                 criarSerieDemo(
                                                 "TRINTA-S28", "The Trinta Diaries",
                                                 "Dois irmãos vampiros disputam o mesmo destino em uma cidade cheia de mistérios sobrenaturais.",
@@ -457,19 +332,10 @@ public final class CatalogoDemonstracao {
                                                 44,
                                                 "O Diário do Pai", "Um símbolo antigo aponta para um demônio poderoso.",
                                                 45),
-                                criarSerieDemo(
-                                                "TRINTA-S30", "Sex and the Trinta",
-                                                "Quatro amigas compartilham conquistas, carreiras e desventuras amorosas em Nova York.",
-                                                Genero.COMEDIA, ClassificacaoIndicativa.DEZOITO_ANOS, 2024,
-                                                "Darren Trintar",
-                                                "Coluna Semanal",
-                                                "Carrie transforma um encontro desastroso em crônica.", 30,
-                                                "Brunch de Domingo",
-                                                "O grupo debate as novas regras dos relacionamentos.", 31),
                                 new Documentario(
                                                 "TRINTA-D1", "Planeta Trinta",
                                                 "Uma expedição por ecossistemas fascinantes filmada inteiramente a trinta quadros por segundo.",
-                                                Genero.DOCUMENTARIO, ClassificacaoIndicativa.LIVRE, 2025, "", "",
+                                                Genero.DOCUMENTARIO, ClassificacaoIndicativa.LIVRE, 2025, "Capas/planetatrinta.jpg", "",
                                                 "Natureza em 30 FPS", 78));
 
                 int adicionados = 0;
@@ -487,7 +353,16 @@ public final class CatalogoDemonstracao {
                         ClassificacaoIndicativa classificacao, int ano, String criador,
                         String ep1Titulo, String ep1Sinopse, int ep1Duracao,
                         String ep2Titulo, String ep2Sinopse, int ep2Duracao) {
-                Serie serie = new Serie(id, titulo, sinopse, genero, classificacao, ano, "", "", criador);
+                return criarSerieDemo(id, titulo, sinopse, genero, classificacao, ano, "", criador,
+                                ep1Titulo, ep1Sinopse, ep1Duracao, ep2Titulo, ep2Sinopse, ep2Duracao);
+        }
+
+        private static Serie criarSerieDemo(
+                        String id, String titulo, String sinopse, Genero genero,
+                        ClassificacaoIndicativa classificacao, int ano, String caminhoPoster, String criador,
+                        String ep1Titulo, String ep1Sinopse, int ep1Duracao,
+                        String ep2Titulo, String ep2Sinopse, int ep2Duracao) {
+                Serie serie = new Serie(id, titulo, sinopse, genero, classificacao, ano, caminhoPoster, "", criador);
                 Temporada temporada = new Temporada(1);
                 temporada.adicionarEpisodio(new Episodio(1, ep1Titulo, ep1Sinopse, ep1Duracao, ""));
                 temporada.adicionarEpisodio(new Episodio(2, ep2Titulo, ep2Sinopse, ep2Duracao, ""));

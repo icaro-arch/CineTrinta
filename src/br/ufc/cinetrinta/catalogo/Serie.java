@@ -49,7 +49,7 @@ public class Serie extends Midia {
     }
 
     // Substitui a lista de temporadas, ignorando elementos nulos.
-    // Utilizado na edição de séries e na integração com o Stremio.
+    // Utilizado na edição de séries.
     public void setTemporadas(List<Temporada> temporadas) {
         List<Temporada> novaLista = new ArrayList<>();
 

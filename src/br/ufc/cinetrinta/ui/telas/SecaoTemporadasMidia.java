@@ -30,13 +30,11 @@ import br.ufc.cinetrinta.catalogo.Temporada;
 import br.ufc.cinetrinta.player.MotorReproducao;
 import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
 import br.ufc.cinetrinta.ui.componentes.GerenciadorLayoutQuebra;
-import br.ufc.cinetrinta.ui.componentes.RenderizadorArteProcedural;
+import br.ufc.cinetrinta.ui.componentes.CarregadorImagens;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Seção de seleção de temporadas e lista de episódios no diálogo de detalhes de séries.
- */
+// secao de selecao de temporadas e episodios nos detalhes de series
 final class SecaoTemporadasMidia extends JPanel {
     private final Perfil perfilAtivo;
     private final DialogoDetalhesMidia.ManipuladorReproducao manipuladorReproducao;
@@ -192,14 +190,14 @@ final class SecaoTemporadasMidia extends JPanel {
                     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                     RoundRectangle2D recorte = new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 8, 8);
                     g2.clip(recorte);
-                    BufferedImage imgSerie = RenderizadorArteProcedural.carregarBackdropLocal(serie);
+                    BufferedImage imgSerie = CarregadorImagens.carregarBackdropLocal(serie);
                     if (imgSerie == null) {
-                        imgSerie = RenderizadorArteProcedural.carregarImagemLocal(serie.getCaminhoPoster());
+                        imgSerie = CarregadorImagens.carregarImagemLocal(serie.getCaminhoPoster());
                     }
                     if (imgSerie != null) {
-                        RenderizadorArteProcedural.desenharImagemPreenchida(g2, imgSerie, 0, 0, getWidth(), getHeight());
+                        CarregadorImagens.desenharImagemPreenchida(g2, imgSerie, 0, 0, getWidth(), getHeight());
                     } else {
-                        RenderizadorArteProcedural.desenharBackdropPadrao(g2, 0, 0, getWidth(), getHeight());
+                        CarregadorImagens.desenharBackdropPadrao(g2, 0, 0, getWidth(), getHeight());
                     }
 
                     if (sobreposto) {

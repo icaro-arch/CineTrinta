@@ -16,7 +16,7 @@ public class ServicoAvaliacaoEFavoritos {
     private final List<Avaliacao> todasAvaliacoes = new ArrayList<>();
 
     public void registrarAvaliacao(Perfil perfil, Midia midia, int estrelas, String comentario)
-            throws ConsumoMinimoInsuficienteException,IllegalArgumentException {
+            throws ConsumoMinimoInsuficienteException {
         if (perfil == null || midia == null || perfil.getNome() == null || perfil.getNome().isBlank()) {
             throw new IllegalArgumentException("Perfil e mídia são obrigatórios para avaliar.");
         }
@@ -118,7 +118,7 @@ public class ServicoAvaliacaoEFavoritos {
      * Parte dos favoritos (Minha Lista) do perfil. Unicidade garantida.
      */
 
-    public void adicionarAosFavoritos(Perfil perfil, Midia midia) throws FavoritoDuplicadoException, IllegalArgumentException {
+    public void adicionarAosFavoritos(Perfil perfil, Midia midia) throws FavoritoDuplicadoException {
         if (perfil == null || midia == null) {
             throw new IllegalArgumentException("Perfil e mídia são obrigatórios.");
         }

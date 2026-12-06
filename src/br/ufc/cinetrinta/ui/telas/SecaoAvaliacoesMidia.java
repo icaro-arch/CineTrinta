@@ -31,9 +31,7 @@ import br.ufc.cinetrinta.ui.componentes.BotaoEstilizado;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Seção de avaliações e resenhas do diálogo de detalhes (RF03 / RN03).
- */
+// secao de avaliacoes e resenhas nos detalhes da midia
 final class SecaoAvaliacoesMidia extends JPanel {
     private final Window proprietario;
     private final Midia midia;
@@ -45,7 +43,6 @@ final class SecaoAvaliacoesMidia extends JPanel {
     private final JLabel rotuloSituacao = new JLabel();
     private final JPanel painelListaAvaliacoes = new JPanel();
     private final List<JButton> botoesEstrelas = new ArrayList<>();
-    // adaptado: referências promovidas a campos para preencher/atualizar avaliação já existente do perfil
     private JTextField campoComentario;
     private BotaoEstilizado botaoPublicar;
     private int estrelasSelecionadas = 5;
@@ -86,7 +83,7 @@ final class SecaoAvaliacoesMidia extends JPanel {
         );
     }
 
-    // adaptado: indica quando o perfil ativo já possui avaliação registrada para esta obra
+    // indica se o perfil ativo ja avaliou esta obra
     private void atualizarRotuloSituacaoAvaliacao() {
         int durTotal = Math.max(1, midia.getDuracaoTotalMinutos());
         int assistido = perfilAtivo != null ? perfilAtivo.getMinutosAssistidos(midia.getId()) : 0;
@@ -180,7 +177,6 @@ final class SecaoAvaliacoesMidia extends JPanel {
         }
         atualizarBotoesEstrelas();
 
-        // adaptado: campos de instância usados para pré-carregar/atualizar avaliação existente do perfil
         campoComentario = TemaCineTrinta.estilizarCampoTexto(new JTextField());
 
         botaoPublicar = new BotaoEstilizado(
@@ -202,7 +198,7 @@ final class SecaoAvaliacoesMidia extends JPanel {
         return cartaoFormulario;
     }
 
-    // novo: pré-carrega nota, comentário e rótulo do botão caso o perfil ativo já tenha avaliado
+    // pre-carrega nota, comentario e rotulo do botao se o perfil ja avaliou
     private void sincronizarFormularioComAvaliacaoExistente() {
         Avaliacao existente = perfilAtivo != null
             ? servicoEngajamento.buscarAvaliacaoDoPerfil(midia.getId(), perfilAtivo.getNome())
@@ -210,20 +206,16 @@ final class SecaoAvaliacoesMidia extends JPanel {
         if (existente != null) {
             estrelasSelecionadas = existente.getEstrelas();
             atualizarBotoesEstrelas();
-            if (campoComentario != null) {
-                campoComentario.setText(existente.getComentario());
-            }
-            if (botaoPublicar != null) {
-                botaoPublicar.setText("Atualizar Avaliação");
-            }
-        } else if (botaoPublicar != null) {
+            campoComentario.setText(existente.getComentario());
+            botaoPublicar.setText("Atualizar Avaliação");
+        } else {
             botaoPublicar.setText("Publicar Avaliação");
         }
     }
 
-    // adaptado: suporta publicação inicial ou atualização da avaliação única do perfil (RF03)
+    // publica nova avaliacao ou atualiza a avaliacao existente do perfil
     private void publicarAvaliacao() {
-        if (perfilAtivo == null || campoComentario == null) {
+        if (perfilAtivo == null) {
             return;
         }
         String comentario = campoComentario.getText().trim();

@@ -37,9 +37,7 @@ import br.ufc.cinetrinta.ui.componentes.CartaoPoster;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 import br.ufc.cinetrinta.usuarios.Perfil;
 
-/**
- * Fábrica de seções de carrossel horizontal (arraste + Shift+Scroll), estados vazios e filtros de catálogo.
- */
+// fabrica de carrosseis, estados vazios e filtros do catalogo
 final class FabricaSecoesCatalogo {
 
     private FabricaSecoesCatalogo() {

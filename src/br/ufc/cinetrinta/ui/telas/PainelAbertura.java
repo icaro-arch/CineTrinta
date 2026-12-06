@@ -22,9 +22,7 @@ import javax.swing.KeyStroke;
 import javax.swing.Timer;
 import br.ufc.cinetrinta.ui.tema.TemaCineTrinta;
 
-/**
- * Tela de abertura animada com a marca CINETRINTA que transita automaticamente para o acesso.
- */
+// tela de abertura animada com a marca do sistema
 public class PainelAbertura extends JPanel {
 
     private final Runnable aoConcluir;
